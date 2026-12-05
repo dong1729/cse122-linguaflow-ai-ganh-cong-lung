@@ -40,7 +40,7 @@ Mốc 1 chuẩn bị tổ chức nhóm, cấu trúc kho mã, phân tích nghiệ
 | Tài liệu đề xuất, phân công, kiểm kê, đặc tả thiết kế | Đã soạn; chờ nhóm rà soát/phê duyệt |
 | 32 khung wireframe SVG Desktop/Mobile | Có tệp cục bộ; chưa đồng nghĩa đã dựng/duyệt trên Figma |
 | Kho Git cục bộ | Xem `docs/milestone-1-checklist.md` và trạng thái Git thực tế |
-| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | Chưa xác minh; không có URL được cung cấp |
+| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mới đăng 5 tệp bắt buộc Mốc 1, mã nguồn ứng dụng vẫn ở workspace cục bộ; chưa có PR. |
 | File Figma/Canva và prototype tương tác trực tuyến | Chưa có link xác nhận; xem `design/figma-link.txt` |
 | Thẻ công việc và báo cáo trên LMS | Đã chuẩn bị nội dung; chưa đăng lên LMS |
 | Tự sửa của từng SV, peer review, video OBS | Nhóm cần thực hiện và gắn bằng chứng thật |
@@ -146,7 +146,7 @@ Bản Sites tĩnh vẫn dùng đăng nhập demo. Các học liệu ngoài kho k
 
 ## Quy ước Git/GitHub
 
-Tên repo đề xuất: `cse122-67ttnt02-linguaflow-ai-ganh-cong-lung`. Đây là tên đề xuất, không phải URL repo đã được tạo.
+Kho GitHub Public đã tạo: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung`. Tại ngày 05/12/2026, kho mới chứa bộ 5 tệp bắt buộc của Mốc 1; phần mã nguồn ứng dụng chưa được đẩy lên. Link nộp Mốc 1: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/blob/main/docs/screen-list.md`.
 
 - `main`: phiên bản ổn định đã được nhóm kiểm tra.
 - `dev`: nhánh tích hợp; nhận PR từ các nhánh công việc.
