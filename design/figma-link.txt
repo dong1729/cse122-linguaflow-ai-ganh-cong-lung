@@ -1,0 +1,22 @@
+Project: LinguaFlow_CSE122_67TTNT02_M1
+Group: AI Gánh Còng Lưng
+Class: CSE122-67TTNT02
+Status: Chưa có link Figma/Canva của bộ Mốc 1 được xác nhận trong yêu cầu này.
+Design URL: Chưa xác nhận
+Prototype URL: Chưa xác nhận
+Tool selected: Nhóm chọn Figma hoặc Canva
+Owner: NGUYEN ANH DUONG phối hợp cả nhóm
+Reviewer: NGUYỄN HOÀ ĐÔNG; PHAM XUAN PHU
+Last reviewed: Chưa review file online
+
+Local starter assets:
+- design/wireframes/index.html
+- design/wireframes/*-desktop.svg
+- design/wireframes/*-mobile.svg
+- design/wireframe-spec.md
+- design/component-spec.md
+- design/prototype-flows.md
+
+Khi điền link thật, ghi đúng quyền truy cập, người sở hữu, phiên bản/ngày review và starting points.
+Không coi SVG cục bộ hoặc tài liệu hướng dẫn là bằng chứng đã có mockup/prototype online.
+Nếu tái sử dụng file thiết kế trước đây, xác nhận đúng file/phiên bản và kiểm kê lại 16 màn trước khi gắn link.
