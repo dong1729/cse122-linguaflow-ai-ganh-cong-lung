@@ -1,0 +1,259 @@
+import { localizeLesson } from "./lesson-vi.js";
+import { suggest, checkQuestion } from "./studio-ai.js";
+import { DatabaseSync } from "node:sqlite";
+import { createReadStream, mkdirSync, existsSync, unlinkSync, statSync, statfsSync } from "node:fs";
+import { open, rm } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildLesson, normalizeCues, readCaptions, alignTranslations } from "../js/domain/studio.js";
+import { youtubeVideoId } from "../js/domain/video.js";
+
+const exec = promisify(execFile);
+const run = async (tool,args,timeout=30000) =>
+  (await exec(tool,args,{timeout,maxBuffer:2_000_000,killSignal:"SIGKILL"})).stdout;
+const fail = (message,status=400)=>{throw Object.assign(Error(message),{status});};
+const limit = 100*1024**2;
+const worker = fileURLToPath(new URL("captions.py",import.meta.url));
+const input = ["-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mov,mp4,m4a,3gp,3g2,mj2"];
+
+// Only public YouTube previews. No user files or edited lessons are cached.
+export function captionCache(now=Date.now) {
+  const entries=new Map();
+  function prune(){
+    for(const [key,row] of entries)if(row.until <= now())entries.delete(key);
+  }
+  function get(owner,id,fetchPreview){
+    prune();
+    const key=owner+":"+id;
+    const hit=entries.get(key);
+    if(hit)return hit.preview;
+    const preview=Promise.resolve().then(fetchPreview);
+    if(entries.size>=20)entries.delete(entries.keys().next().value);
+    entries.set(key,{preview,until:now()+300000});
+    preview.catch(()=>{if(entries.get(key)?.preview===preview)entries.delete(key)});
+    return preview;
+  }
+  return {get,prune,clear:()=>entries.clear()};
+}
+
+export function createStudio(dir,{body,json,removeProgress}) {
+  const previews=captionCache();
+  const folder = join(dir,"private-media");
+  const tools = process.env.LF_VIDEO_TOOLS || join(dir,"video-tools");
+  const python = join(tools,"bin/python");
+  const viDir=process.env.LF_VI_TOOLS||join(tools,"vi");
+  const viPython=join(viDir,"bin/python");
+  const viScript=fileURLToPath(new URL("vietnamese.py",import.meta.url));
+  const hasVi=()=>existsSync(viPython)&&existsSync(join(viDir,"translate-en_vi-1_9/model/model.bin"));
+
+  // No student text in command-line arguments, temporary files or remote services.
+  async function translate(lines) {
+    if(!Array.isArray(lines)||!lines.length||lines.length>40||
+       lines.some(line=>typeof line!=="string"||!line.trim()||line.length>600)||lines.join("").length>6000)
+      fail("Mỗi lần dịch tối đa 40 câu và 6.000 ký tự.",422);
+    if(!hasVi())fail("Máy chủ chưa cài bộ dịch Anh–Việt.",503);
+    return task(async()=>{
+      try{
+        const pending=exec(viPython,["-I","-B",viScript],{timeout:45000,maxBuffer:300000,killSignal:"SIGKILL"});
+        pending.child.stdin.on("error",()=>{}); // Child exit is handled by the awaited promise.
+        pending.child.stdin.end(JSON.stringify(lines));
+        const translations=JSON.parse((await pending).stdout);
+        if(!Array.isArray(translations)||translations.length!==lines.length)throw Error();
+        return {translations:translations.map(v=>typeof v==="string"&&v.trim()&&v.length<=600?v.trim():"")};
+      }catch{fail("Bộ dịch tiếng Việt chưa phản hồi. Hãy thử lại.",503)}
+    });
+  }
+  let probe;
+  function capabilities(){
+    return probe??=Promise.all([
+      run("ffmpeg",["-version"],5000).then(()=>true,()=>false),
+      run("ffprobe",["-version"],5000).then(()=>true,()=>false),
+      run(python,["-B","-c","import importlib.util as u; print(int(u.find_spec('youtube_transcript_api')!=None),int(u.find_spec('pywhispercpp')!=None))"],5000)
+        .then(s=>s.trim().split(" "),()=>[])
+    ]).then(([ffmpeg,ffprobe,[yt,voice]])=>({
+      vietnamese:hasVi(),subtitles:true,upload:ffprobe,embedded:ffprobe&&ffmpeg,youtube:yt==="1",
+      whisper:ffmpeg&&ffprobe&&voice==="1"&&existsSync(join(tools,"ggml-base.en.bin"))
+    }));
+  }
+  mkdirSync(folder,{recursive:true,mode:0o700});
+  const db = new DatabaseSync(join(dir,"studio.sqlite"));
+  db.exec(`CREATE TABLE IF NOT EXISTS studio (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
+    media TEXT UNIQUE, duration REAL NOT NULL, payload TEXT, created INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS studio_owner ON studio(owner)`);
+  const discard = row => {
+    if (row.media && existsSync(join(folder,row.media))) unlinkSync(join(folder,row.media));
+    db.prepare("DELETE FROM studio WHERE id=? AND owner=?").run(row.id,row.owner);
+  };
+  function expire() {
+    for(const row of db.prepare("SELECT * FROM studio WHERE payload IS NULL AND created < ?").all(Date.now()-3600000)) discard(row);
+  }
+  expire();
+  const timer=setInterval(expire, 900000).unref();
+  const purge=setInterval(previews.prune,60000).unref();
+  let active = 0;
+  async function task(fn) {
+    if (active>=(process.env.LF_HOSTED==="1"?1:2)) fail("Máy chủ đang xử lý video. Hãy thử lại sau.",429);
+    active++;
+    try {return await fn();} finally {active--;}
+  }
+  async function upload(req,owner,auto) {
+    const bytes = Number(req.headers["content-length"]);
+    if (!Number.isSafeInteger(bytes) || bytes<1 || bytes>limit) fail("Mỗi video tối đa 100 MB.",413);
+    const ext = {"video/mp4":"mp4","video/webm":"webm"}[req.headers["content-type"]];
+    if (!ext || typeof ext !== "string") fail("Chọn tệp MP4 hoặc WebM.",415);
+    if (db.prepare("SELECT count(*) n FROM studio WHERE owner=? AND media IS NOT NULL").get(owner).n >= 20) fail("Thư viện tối đa 20 tệp. Hãy xóa video cũ trước.");
+    const disk=statfsSync(folder);
+    if (disk.bavail*disk.bsize < bytes+128*1024*1024) fail("Kho video gần đầy. Hãy xóa video cũ hoặc liên hệ quản trị viên.",507);
+    const media = randomUUID()+"."+ext, file = join(folder,media);
+    let kept=false;
+    try {
+      const target = await open(file,"wx",0o600);
+      try {await target.writeFile(req);} finally {await target.close();}
+      if (statSync(file).size!==bytes) fail("Tệp tải lên chưa hoàn tất.");
+      let info;
+      try {
+        info = JSON.parse(await run("ffprobe",[...input,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name:stream_tags=language","-of","json",file]));
+      } catch(e) {fail(e.code==="ENOENT"?"Máy chủ thiếu FFprobe.":"Không đọc được tệp. Hãy dùng MP4 hoặc WebM hợp lệ.");}
+      const duration = Math.ceil(Number(info.format.duration)*1000)/1000;
+      if (!info.streams.some(s=>s.codec_type==="video") || !Number.isFinite(duration) || duration<1 || duration>600 ||
+          !info.format.format_name.includes(ext)) fail("Cần video đúng định dạng dài từ 1 giây đến 10 phút.");
+      let segments=[], origin="", warning="";
+      if (auto) {
+        const sub = info.streams.find(s=>s.codec_type==="subtitle" && /^(eng?|und)$/i.test(s.tags?.language||"und") &&
+          ["mov_text","subrip","webvtt","ass"].includes(s.codec_name));
+        if (sub) {
+          try {
+            segments=readCaptions(await run("ffmpeg",[...input,"-i",file,"-map","0:"+sub.index,"-f","srt","-"]),duration);
+            origin="Phụ đề nhúng";
+          } catch { /* Try speech if the text track cannot be used. */ }
+        }
+        if (!segments.length && info.streams.some(s=>s.codec_type==="audio") && existsSync(python)) {
+          try {
+            await run("ffmpeg",[...input,"-i",file,"-map","0:a:0","-t","600","-ac","1","-ar","16000","-c:a","pcm_s16le",file+".wav"],60000);
+            const raw=JSON.parse(await run(python,[worker,"audio",file+".wav"],240000));
+            segments=normalizeCues(raw,duration,true);
+            origin="Whisper · tiếng Anh";
+          } catch {warning="Chưa nhận dạng được lời thoại rõ ràng.";}
+        }
+        if (!segments.length) warning=(warning || "Không có phụ đề dùng được hoặc máy chủ thiếu Whisper.")+" Hãy nhập SRT/VTT cho video này.";
+      }
+      db.prepare("INSERT INTO studio(owner,media,duration,created) VALUES (?,?,?,?)").run(owner,media,duration,Date.now());
+      kept=true;
+      return {media,duration,segments,origin,warning};
+    } finally {
+      await rm(file+".wav",{force:true});
+      if (!kept) await rm(file,{force:true});
+    }
+  }
+  async function stream(req,res,row) {
+    const file = join(folder,row.media), size = statSync(file).size;
+    const range = req.headers.range, match = range?.match(/^bytes=(\d*)-(\d*)$/);
+    const start = !range ? 0 : match?.[1] ? Number(match[1]) : Math.max(0,size-Number(match?.[2]));
+    const end = match?.[2] && match[1] ? Math.min(size-1,Number(match[2])) : size-1;
+    if ((range && (!match||(!match[1]&&!match[2]))) || !Number.isSafeInteger(start) || start<0 || start>end) {
+      res.writeHead(416,{"Content-Range":"bytes */"+size});return res.end();
+    }
+    res.writeHead(range?206:200,{"Content-Type":row.media.endsWith(".mp4")?"video/mp4":"video/webm",
+      "Cache-Control":"private, no-store","Accept-Ranges":"bytes","Content-Length":end-start+1,
+      "X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin",
+      ...(range?{"Content-Range":`bytes ${start}-${end}/${size}`}:{})});
+    if(req.method==="HEAD") return res.end();
+    await pipeline(createReadStream(file,{start,end}),res).catch(()=>res.destroy());
+  }
+  const handler=async (req,res,url,owner) => {
+    const route=url.pathname.slice("/api/studio".length), method=req.method;
+    const reply=data=>json(res,200,data);
+    if(route==="/status"&&method==="GET")return reply(await capabilities());
+    if(route==="/vietnamese"&&method==="POST")return reply(await translate((await body(req))?.lines));
+    if(route==="/analyze"&&method==="POST"){
+      const data=await body(req);
+      try{
+        const duration=Number(data?.duration);
+        const rows=typeof data?.subtitles==="string"?readCaptions(data.subtitles,duration):data?.segments;
+        const seconds=duration||Math.ceil(rows.at(-1)?.end);
+        const info=buildLesson(rows,seconds);
+        if(data?.vietnamese){
+          const aligned=alignTranslations(info.segments,data.vietnamese,seconds);
+          info.segments=aligned.segments;
+          info.alignment={matched:aligned.matched,total:aligned.total};
+        }
+        return reply({...info,duration:seconds});
+      }catch(e){fail(e instanceof TypeError?"Kiểm tra dữ liệu phụ đề.":e.message,422)}
+    }
+    if(route==="/upload" && method==="POST")
+      return reply(await task(()=>upload(req,owner,url.searchParams.get("mode")!=="manual")));
+    const media=route.match(/^\/media\/([a-f0-9-]{36}\.(?:mp4|webm))$/)?.[1];
+    if(media) {
+      const row=db.prepare("SELECT * FROM studio WHERE owner=? AND media=?").get(owner,media);
+      if(!row) fail("Không tìm thấy video.",404);
+      if(method==="GET" || method==="HEAD") return stream(req,res,row);
+      if(method==="DELETE" && !row.payload) {discard(row);return reply({ok:true});}
+    }
+    if(route==="/suggest" && method==="POST")return reply(await task(async()=>suggest(await body(req))));
+    if(route==="/captions" && method==="POST") {
+      const id=youtubeVideoId((await body(req))?.url);
+      if(!id) fail("Cần liên kết YouTube HTTPS hợp lệ.");
+      if(!(await capabilities()).youtube)fail("Máy chủ thiếu bộ đọc YouTube. Hãy dùng phụ đề SRT/VTT.",503);
+      return reply(await previews.get(owner,id,()=>task(async()=>{
+        let cues;
+        try {cues=JSON.parse(await run(python,["-B",worker,"youtube",id],30000));}
+        catch(error){
+          if(error.killed||error.code===75)
+            fail("YouTube phản hồi chậm. Thử lại hoặc nhập phụ đề SRT/VTT.",504);
+          fail("Không đọc được phụ đề tiếng Anh công khai. Chọn Nhập phụ đề để dùng SRT/VTT.",422);
+        }
+        if(!Array.isArray(cues)||!cues.length||cues.length>1000)fail("Cần 1–1000 dòng phụ đề. Hãy dùng tệp SRT/VTT ngắn hơn.",422);
+        const duration=Math.ceil(Math.max(...cues.map(s=>s.end)));
+        try {
+          const lesson=buildLesson(normalizeCues(cues,duration,true),duration);
+          return {...localizeLesson(id,lesson),duration,rawCount:cues.length,origin:"Phụ đề YouTube"};
+        }
+        catch(e){fail(e.message,422);}
+      })));
+    }
+    if(!route && method==="GET") return reply({lessons:db.prepare("SELECT payload FROM studio WHERE owner=? AND payload IS NOT NULL ORDER BY id DESC").all(owner).map(row=>{
+      const saved=JSON.parse(row.payload);
+      return localizeLesson(youtubeVideoId(saved.sourceUrl),saved);
+    })});
+    if(!route && method==="POST") {
+      const data=await body(req);
+      const title=String(data.title||"").trim(), yt=youtubeVideoId(data.url);
+      const draft=typeof data.media==="string" && db.prepare("SELECT * FROM studio WHERE owner=? AND media=? AND payload IS NULL").get(owner,data.media);
+      if(!draft && (!yt || data.media)) fail("Video chưa hợp lệ hoặc bản tạm đã hết hạn. Hãy tải lại.");
+      if(!title || title.length>120) fail("Đặt tên bài học từ 1 đến 120 ký tự.");
+      if(db.prepare("SELECT count(*) n FROM studio WHERE owner=? AND payload IS NOT NULL").get(owner).n>=60) fail("Thư viện đã đủ 60 bài học.");
+      const duration=draft?.duration || Number(data.duration);
+      if(!Number.isFinite(duration)||duration<1)fail("Thời lượng cần từ 1 giây.");
+      let content;
+      try {content=buildLesson(data.segments,duration);}
+      catch(e){fail(e.message,422);}
+      if(data.question) {
+        const q=checkQuestion(data.question,content.segments.map(s=>s.text));
+        content.questions.push({id:content.questions.length+1,type:"mcq",question:q.question,options:q.options,answer:q.answer,
+          segment:q.line,explain:`Câu ${q.line+1} · ${content.segments[q.line].text}`});
+      }
+      const key=draft?.id || db.prepare("INSERT INTO studio(owner,duration,created) VALUES(?,?,?)").run(owner,duration,Date.now()).lastInsertRowid;
+      const lesson={...content,id:2000000000+key,title,sourceUrl:draft?"/api/studio/media/"+draft.media:"https://www.youtube.com/watch?v="+yt,
+        sourceCredit:draft?"Video cá nhân":"YouTube · "+yt,channelName:"Bài của tôi",duration_sec:duration,status:"active",studio:true};
+      db.prepare("UPDATE studio SET payload=? WHERE id=? AND owner=?").run(JSON.stringify(lesson),key,owner);
+      return reply({lesson:localizeLesson(yt,lesson)});
+    }
+    if(method==="DELETE" && /^\/\d+$/.test(route)) {
+      const row=db.prepare("SELECT * FROM studio WHERE id=? AND owner=? AND payload IS NOT NULL").get(Number(route.slice(1))-2000000000,owner);
+      if(!row) fail("Không tìm thấy bài học.",404);
+      discard(row);
+      await removeProgress?.(owner,row.id+2000000000);
+      return reply({ok:true});
+    }
+    fail("Không có thao tác này.",404);
+  };
+  handler.owns=(owner,id)=>!!db.prepare("SELECT 1 FROM studio WHERE owner=? AND id=? AND payload IS NOT NULL").get(owner,id-2000000000);
+  handler.ready=()=>!!db.prepare("SELECT 1 FROM studio LIMIT 1").all();
+  handler.close=()=>{clearInterval(timer);clearInterval(purge);previews.clear();db.close();};
+  return handler;
+}
