@@ -1,0 +1,14 @@
+{
+  "name": "linguaflow-btl07",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BTL-07 CSE122 - multi-page vanilla JS learning prototype",
+  "scripts": {
+    "setup:video": "sh scripts/setup-video.sh",
+    "start:ai": "LF_USE_CODEX_KEY=1 node server.js",
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs",
+    "create-admin": "node scripts/create-admin.mjs"
+  }
+}

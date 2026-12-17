@@ -1,0 +1,1156 @@
+{
+  "schemaVersion": 1,
+  "users": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Nguyễn Hoà Đông",
+      "email": "dong@linguaflow.demo",
+      "role": "student",
+      "level": "B1"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Trần Minh Anh",
+      "email": "anh@linguaflow.demo",
+      "role": "student",
+      "level": "A2"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Lê Quang Huy",
+      "email": "huy@linguaflow.demo",
+      "role": "student",
+      "level": "B2"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Phạm Ngọc Linh",
+      "email": "linh@linguaflow.demo",
+      "role": "student",
+      "level": "C1"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Nguyễn Thu Hà",
+      "email": "ha@linguaflow.demo",
+      "role": "teacher",
+      "level": "C1"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Trần Đức Nam",
+      "email": "nam@linguaflow.demo",
+      "role": "admin",
+      "level": "C1"
+    }
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Daily life",
+      "level": "A2"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Campus & study",
+      "level": "B1"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Travel & culture",
+      "level": "B1"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Work & career",
+      "level": "B2"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Environment",
+      "level": "B2"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "name": "Academic English",
+      "level": "C1"
+    }
+  ],
+  "vocabSets": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Everyday essentials",
+      "topicId": 1,
+      "level": "A2",
+      "ownerId": 5
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "A day on campus",
+      "topicId": 2,
+      "level": "B1",
+      "ownerId": 5
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Around the world",
+      "topicId": 3,
+      "level": "B1",
+      "ownerId": 5
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Your next career",
+      "topicId": 4,
+      "level": "B2",
+      "ownerId": 5
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "A greener future",
+      "topicId": 5,
+      "level": "B2",
+      "ownerId": 5
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Think academically",
+      "topicId": 6,
+      "level": "C1",
+      "ownerId": 5
+    }
+  ],
+  "flashcards": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 1,
+      "word": "routine",
+      "meaning": "thói quen hằng ngày",
+      "phonetic": "/ruːˈtiːn/",
+      "type": "noun",
+      "example": "Reading is part of my daily routine."
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 2,
+      "word": "deadline",
+      "meaning": "hạn chót",
+      "phonetic": "/ˈded.laɪn/",
+      "type": "noun",
+      "example": "The deadline for our project is Friday."
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 3,
+      "word": "destination",
+      "meaning": "điểm đến",
+      "phonetic": "/ˌdes.tɪˈneɪ.ʃən/",
+      "type": "noun",
+      "example": "Our next destination is London."
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 4,
+      "word": "collaborate",
+      "meaning": "hợp tác",
+      "phonetic": "/kəˈlæb.ə.reɪt/",
+      "type": "verb",
+      "example": "We collaborate on projects every week."
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 5,
+      "word": "sustainable",
+      "meaning": "bền vững",
+      "phonetic": "/səˈsteɪ.nə.bəl/",
+      "type": "adjective",
+      "example": "Cycling is a sustainable way to travel."
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "setId": 6,
+      "word": "hypothesis",
+      "meaning": "giả thuyết",
+      "phonetic": "/haɪˈpɒθ.ə.sɪs/",
+      "type": "noun",
+      "example": "The experiment supports our hypothesis."
+    },
+    {
+      "id": 7,
+      "setId": 1,
+      "word": "curious",
+      "meaning": "tò mò",
+      "phonetic": "/ˈkjʊə.ri.əs/",
+      "type": "adjective",
+      "example": "Stay curious and keep learning.",
+      "status": "active",
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 8,
+      "setId": 1,
+      "word": "habit",
+      "meaning": "thói quen",
+      "phonetic": "/ˈhæb.ɪt/",
+      "type": "noun",
+      "example": "Learning one new word a day is a good habit.",
+      "status": "active",
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00"
+    }
+  ],
+  "listeningLessons": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "A morning routine",
+      "level": "A2",
+      "transcript": "I usually read a book before breakfast.",
+      "sentences": [
+        "I usually read a book before breakfast."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "I usually _____ a book before breakfast.",
+          "answer": "read"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "At the library",
+      "level": "B1",
+      "transcript": "The library closes at eight in the evening.",
+      "sentences": [
+        "The library closes at eight in the evening."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "The library closes at _____ in the evening.",
+          "answer": "eight"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Planning a trip",
+      "level": "B1",
+      "transcript": "We will travel to London by train.",
+      "sentences": [
+        "We will travel to London by train."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "We will travel to London by _____.",
+          "answer": "train"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "A team meeting",
+      "level": "B2",
+      "transcript": "Our team will collaborate on the new project.",
+      "sentences": [
+        "Our team will collaborate on the new project."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "Our team will _____ on the new project.",
+          "answer": "collaborate"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Green living",
+      "level": "B2",
+      "transcript": "Using public transport reduces air pollution.",
+      "sentences": [
+        "Using public transport reduces air pollution."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "Using public transport reduces air _____.",
+          "answer": "pollution"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Research methods",
+      "level": "C1",
+      "transcript": "The evidence supports our original hypothesis.",
+      "sentences": [
+        "The evidence supports our original hypothesis."
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "The evidence supports our original _____.",
+          "answer": "hypothesis"
+        }
+      ],
+      "ownerId": 5,
+      "audioMode": "speech-synthesis"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Daily grammar",
+      "level": "A2",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "She ___ to school every day.",
+          "options": [
+            "go",
+            "goes",
+            "going"
+          ],
+          "answer": 1,
+          "explain": "She là ngôi thứ ba số ít, hiện tại đơn thêm -s.",
+          "optionExplanations": [
+            "Sai: “go” không phù hợp trong câu. She là ngôi thứ ba số ít, hiện tại đơn thêm -s.",
+            "Đúng: She là ngôi thứ ba số ít, hiện tại đơn thêm -s.",
+            "Sai: “going” không phù hợp trong câu. She là ngôi thứ ba số ít, hiện tại đơn thêm -s."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Campus vocabulary",
+      "level": "B1",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "Please submit your work before the ___.",
+          "options": [
+            "deadline",
+            "holiday",
+            "weekend"
+          ],
+          "answer": 0,
+          "explain": "Deadline là hạn cuối phải hoàn thành công việc.",
+          "optionExplanations": [
+            "Đúng: Deadline là hạn cuối phải hoàn thành công việc.",
+            "Sai: “holiday” không phù hợp trong câu. Deadline là hạn cuối phải hoàn thành công việc.",
+            "Sai: “weekend” không phù hợp trong câu. Deadline là hạn cuối phải hoàn thành công việc."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Present perfect",
+      "level": "B1",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "She ___ to London twice.",
+          "options": [
+            "has been",
+            "have been",
+            "is"
+          ],
+          "answer": 0,
+          "explain": "Chủ ngữ số ít dùng has; trải nghiệm dùng hiện tại hoàn thành.",
+          "optionExplanations": [
+            "Đúng: Chủ ngữ số ít dùng has; trải nghiệm dùng hiện tại hoàn thành.",
+            "Sai: “have been” không phù hợp trong câu. Chủ ngữ số ít dùng has; trải nghiệm dùng hiện tại hoàn thành.",
+            "Sai: “is” không phù hợp trong câu. Chủ ngữ số ít dùng has; trải nghiệm dùng hiện tại hoàn thành."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Working together",
+      "level": "B2",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "To collaborate means to ___.",
+          "options": [
+            "work alone",
+            "work together",
+            "leave early"
+          ],
+          "answer": 1,
+          "explain": "Collaborate có nghĩa là hợp tác, làm việc cùng nhau.",
+          "optionExplanations": [
+            "Sai: “work alone” không phù hợp trong câu. Collaborate có nghĩa là hợp tác, làm việc cùng nhau.",
+            "Đúng: Collaborate có nghĩa là hợp tác, làm việc cùng nhau.",
+            "Sai: “leave early” không phù hợp trong câu. Collaborate có nghĩa là hợp tác, làm việc cùng nhau."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Environment",
+      "level": "B2",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "Which choice is sustainable?",
+          "options": [
+            "Wasting water",
+            "Cycling to work",
+            "Burning plastic"
+          ],
+          "answer": 1,
+          "explain": "Đạp xe giảm phát thải, phù hợp với lối sống bền vững.",
+          "optionExplanations": [
+            "Sai: “Wasting water” không phù hợp trong câu. Đạp xe giảm phát thải, phù hợp với lối sống bền vững.",
+            "Đúng: Đạp xe giảm phát thải, phù hợp với lối sống bền vững.",
+            "Sai: “Burning plastic” không phù hợp trong câu. Đạp xe giảm phát thải, phù hợp với lối sống bền vững."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Academic language",
+      "level": "C1",
+      "ownerId": 5,
+      "questions": [
+        {
+          "id": 1,
+          "question": "A hypothesis is a proposed ___.",
+          "options": [
+            "explanation",
+            "deadline",
+            "destination"
+          ],
+          "answer": 0,
+          "explain": "Hypothesis là một lời giải thích/giả thuyết cần được kiểm chứng.",
+          "optionExplanations": [
+            "Đúng: Hypothesis là một lời giải thích/giả thuyết cần được kiểm chứng.",
+            "Sai: “deadline” không phù hợp trong câu. Hypothesis là một lời giải thích/giả thuyết cần được kiểm chứng.",
+            "Sai: “destination” không phù hợp trong câu. Hypothesis là một lời giải thích/giả thuyết cần được kiểm chứng."
+          ]
+        },
+        {
+          "id": 2,
+          "question": "Choose the correct sentence.",
+          "options": [
+            "They studies English.",
+            "They study English.",
+            "They studying English."
+          ],
+          "answer": 1,
+          "explain": "They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+          "optionExplanations": [
+            "Sai: “They studies English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Đúng: They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn.",
+            "Sai: “They studying English.” không phù hợp trong câu. They là chủ ngữ số nhiều; động từ ở dạng nguyên mẫu trong hiện tại đơn."
+          ]
+        }
+      ]
+    }
+  ],
+  "quizResults": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "quizId": 1,
+      "score": 10,
+      "total": 2,
+      "correct": 2,
+      "answers": [
+        1,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "quizId": 2,
+      "score": 5,
+      "total": 2,
+      "correct": 1,
+      "answers": [
+        1,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 2,
+      "quizId": 1,
+      "score": 5,
+      "total": 2,
+      "correct": 1,
+      "answers": [
+        2,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 3,
+      "quizId": 3,
+      "score": 10,
+      "total": 2,
+      "correct": 2,
+      "answers": [
+        0,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 4,
+      "quizId": 6,
+      "score": 10,
+      "total": 2,
+      "correct": 2,
+      "answers": [
+        0,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "quizId": 3,
+      "score": 10,
+      "total": 2,
+      "correct": 2,
+      "answers": [
+        0,
+        1
+      ],
+      "completedAt": "2026-12-02T08:00:00+07:00"
+    }
+  ],
+  "assignments": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "My daily routine",
+      "type": "writing",
+      "level": "A2",
+      "description": "Viết 60–100 từ về thói quen hằng ngày.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-11-30T23:59",
+      "resourceId": null,
+      "keywords": [
+        "routine",
+        "morning"
+      ],
+      "targetWords": 80,
+      "allowLate": true,
+      "resourceType": "vocabSets"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Introduce your campus",
+      "type": "speaking",
+      "level": "B1",
+      "description": "Nói 1–2 phút giới thiệu trường đại học của bạn.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-12-20T23:59",
+      "resourceId": null,
+      "keywords": [
+        "campus",
+        "library"
+      ],
+      "targetWords": 60,
+      "allowLate": false,
+      "resourceType": "vocabSets"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "My dream destination",
+      "type": "writing",
+      "level": "B1",
+      "description": "Viết 80–120 từ về điểm đến bạn muốn khám phá.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-12-20T23:59",
+      "resourceId": null,
+      "keywords": [
+        "destination",
+        "travel"
+      ],
+      "targetWords": 80,
+      "allowLate": false,
+      "resourceType": "vocabSets"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "A successful team",
+      "type": "speaking",
+      "level": "B2",
+      "description": "Nói về một trải nghiệm hợp tác trong nhóm.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-12-20T23:59",
+      "resourceId": null,
+      "keywords": [
+        "collaborate",
+        "team"
+      ],
+      "targetWords": 60,
+      "allowLate": false,
+      "resourceType": "vocabSets"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Green vocabulary",
+      "type": "vocabulary",
+      "level": "B2",
+      "description": "Ôn bộ từ A greener future, sau đó viết câu dùng từ đã học.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-12-20T23:59",
+      "resourceId": 5,
+      "keywords": [
+        "sustainable",
+        "environment"
+      ],
+      "targetWords": 80,
+      "allowLate": false,
+      "resourceType": "vocabSets"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "title": "Academic argument",
+      "type": "writing",
+      "level": "C1",
+      "description": "Viết đoạn lập luận 120–180 từ về việc học trực tuyến.",
+      "teacherId": 5,
+      "studentIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "dueAt": "2026-12-20T23:59",
+      "resourceId": null,
+      "keywords": [
+        "evidence",
+        "hypothesis"
+      ],
+      "targetWords": 80,
+      "allowLate": false,
+      "resourceType": "vocabSets"
+    }
+  ],
+  "submissions": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "graded",
+      "assignmentId": 1,
+      "studentId": 1,
+      "text": "Every morning I wake up at six. I read a book and have breakfast before going to university. I study English every evening with my friends.",
+      "fileName": "",
+      "score": 8,
+      "feedback": "Ý rõ ràng. Hãy thêm từ nối và chi tiết cho đoạn kết.",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "pending",
+      "assignmentId": 2,
+      "studentId": 2,
+      "text": "Hello, my campus has a large library and a beautiful garden.",
+      "fileName": "",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": null
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "pending",
+      "assignmentId": 3,
+      "studentId": 3,
+      "text": "I would love to visit London because I enjoy learning about history and culture.",
+      "fileName": "",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": null
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "graded",
+      "assignmentId": 4,
+      "studentId": 4,
+      "text": "Our team worked together to build an English learning application.",
+      "fileName": "",
+      "score": 9,
+      "feedback": "Phát triển ý tốt; chú ý nối âm khi nói.",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": "2026-12-02T08:00:00+07:00"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "pending",
+      "assignmentId": 5,
+      "studentId": 2,
+      "text": "Cycling is a sustainable way to travel. We can protect our environment.",
+      "fileName": "",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": null
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "pending",
+      "assignmentId": 6,
+      "studentId": 1,
+      "text": "Online learning gives students more flexibility. However, it also requires self-discipline and reliable internet access.",
+      "fileName": "",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-12-02T08:00:00+07:00",
+      "gradedAt": null
+    }
+  ],
+  "progressLogs": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "kind": "flashcard",
+      "resourceId": 1,
+      "minutes": 5,
+      "learnedCardIds": [
+        1
+      ],
+      "date": "2026-11-27"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "kind": "listening",
+      "resourceId": 2,
+      "minutes": 6,
+      "learnedCardIds": [],
+      "date": "2026-11-28"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "kind": "flashcard",
+      "resourceId": 3,
+      "minutes": 7,
+      "learnedCardIds": [
+        3
+      ],
+      "date": "2026-11-29"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 1,
+      "kind": "listening",
+      "resourceId": 4,
+      "minutes": 8,
+      "learnedCardIds": [],
+      "date": "2026-11-30"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 2,
+      "kind": "flashcard",
+      "resourceId": 5,
+      "minutes": 9,
+      "learnedCardIds": [
+        5
+      ],
+      "date": "2026-12-01"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "completed",
+      "studentId": 2,
+      "kind": "listening",
+      "resourceId": 6,
+      "minutes": 10,
+      "learnedCardIds": [],
+      "date": "2026-12-02"
+    }
+  ],
+  "config": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "level",
+      "name": "A2",
+      "description": "Nền tảng"
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "level",
+      "name": "B1",
+      "description": "Trung cấp"
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "level",
+      "name": "B2",
+      "description": "Trên trung cấp"
+    },
+    {
+      "id": 4,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "level",
+      "name": "C1",
+      "description": "Nâng cao"
+    },
+    {
+      "id": 5,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "practice",
+      "name": "writing",
+      "description": "Bài viết"
+    },
+    {
+      "id": 6,
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00",
+      "status": "active",
+      "category": "practice",
+      "name": "speaking",
+      "description": "Bài nói"
+    },
+    {
+      "id": 7,
+      "category": "practice",
+      "name": "vocabulary",
+      "description": "Luyện từ vựng",
+      "status": "active",
+      "createdAt": "2026-12-02T08:00:00+07:00",
+      "updatedAt": "2026-12-02T08:00:00+07:00"
+    }
+  ],
+  "cardReviews": [],
+  "extensionVersion": 2,
+  "revision": 0,
+  "reviewPlans": [],
+  "personalWords": [],
+  "drafts": []
+}
