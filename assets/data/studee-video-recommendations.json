@@ -1,0 +1,616 @@
+{
+  "snapshotDate": "2026-12-04",
+  "source": "https://www.studee.edu.vn/practice/video",
+  "note": "Snapshot quan sát trực tiếp trên thư viện Studee đã đăng nhập. Đã đối chiếu và bổ sung URL YouTube cho 9 video có tiêu đề/ID khớp: 6 BBC Learning English và video đầu ở English with Lucy, TED-Ed, LEMMiNO. Các video còn lại vẫn là tiêu đề tham khảo chưa xác minh URL; không tự dựng ID hoặc transcript. Chỉ URL/ID đã xác nhận mới có thumbnail YouTube thật.",
+  "channels": [
+    {
+      "name": "BBC Learning English",
+      "youtubeChannelId": "UCHaHD477h-FeBbVh9Sh7syA",
+      "videos": [
+        [
+          "6:14",
+          "Ghosting hurts so much! ⏲️ 6 Minute English",
+          "https://www.youtube.com/watch?v=f2FlKi3GNvQ"
+        ],
+        [
+          "8:14",
+          "Election victory for Spain's Conservatives | Learning English from the News",
+          "https://www.youtube.com/watch?v=Y8AsgoNhAv8"
+        ],
+        [
+          "7:13",
+          "🫖🧋🥛How do you take your tea? | Improve your listening with Real Easy English",
+          "https://www.youtube.com/watch?v=KLf25wR7bNQ"
+        ],
+        [
+          "6:27",
+          "Is Gen Z getting less intelligent? ⏲️ 6 Minute English",
+          "https://www.youtube.com/watch?v=Q0Cgk4kKDfQ"
+        ],
+        [
+          "8:31",
+          "COP31 talks end with no agreement | Learning English from the News",
+          "https://www.youtube.com/watch?v=ssEOLoy8hcw"
+        ],
+        [
+          "2:43",
+          "🌪️ How climate change affects tropical storms | Weather words",
+          "https://www.youtube.com/watch?v=HluezYEss_E"
+        ]
+      ]
+    },
+    {
+      "name": "VOA Learning English",
+      "youtubeChannelId": "UCKyTokYo0nK2OA-az-sDijA",
+      "videos": [
+        [
+          "2:01",
+          "Everyday Grammar Video: Ramen, A Popular Food in Japan"
+        ],
+        [
+          "2:01",
+          "How to Pronounce: Fun Practice - Exaggeration Activities"
+        ],
+        [
+          "2:02",
+          "Everyday Grammar Video: A Popular Person in Turkey"
+        ],
+        [
+          "2:01",
+          "How to Pronounce: Self-monitoring and improvement"
+        ],
+        [
+          "2:01",
+          "How to Pronounce: Studying pauses and connections"
+        ],
+        [
+          "2:01",
+          "How to Pronounce: Difficult terms - Artificial General Intelligence"
+        ]
+      ]
+    },
+    {
+      "name": "English with Lucy",
+      "youtubeChannelId": "UCz4tgANd4yy8Oe0iXCdSWfA",
+      "videos": [
+        [
+          "15:38",
+          "English Level Test: B1, B2, C1, C2 Level (12 Questions Only)",
+          "https://www.youtube.com/watch?v=GE8qKjV2fpU"
+        ],
+        [
+          "11:58",
+          "Master ALL 4 Past Tenses in 10 Minutes!"
+        ],
+        [
+          "16:05",
+          "If you score over 80% (20/25) on this grammar test, your English is OUTSTANDING!"
+        ],
+        [
+          "12:54",
+          "Master All 4 Present Tenses in 10 Minutes!"
+        ],
+        [
+          "12:40",
+          "NEVER Add \"-ING\" to These 16 Common Words"
+        ],
+        [
+          "12:35",
+          "How to Think in English (Stop Translating in Your Head)"
+        ]
+      ]
+    },
+    {
+      "name": "Simple-ESL",
+      "youtubeChannelId": "UC-juRwNwJcnbsZxAIiYXvOA",
+      "videos": [
+        [
+          "12:46",
+          "Used To vs Would in English 🔁 Talk About Past Habits"
+        ],
+        [
+          "15:37",
+          "Past Simple vs Past Perfect 🕒 Which Action Happened First?"
+        ],
+        [
+          "17:53",
+          "How to Show Sympathy in English 💬 Kind Phrases for Difficult Moments"
+        ],
+        [
+          "18:29",
+          "Asking for Directions in English 🧭 Excuse Me, How Do I Get There? | Simple-ESL Podcast Ep. 27"
+        ],
+        [
+          "11:48",
+          "Present Perfect Simple vs Continuous ✍️ Result or Duration?"
+        ],
+        [
+          "19:59",
+          "5 Common English Mistakes ❌ Fix Your Grammar and Sound More Natural"
+        ]
+      ]
+    },
+    {
+      "name": "TED-Ed",
+      "youtubeChannelId": "UCsooa4yRKGN_zEE8iknghZA",
+      "videos": [
+        [
+          "7:06",
+          "The mystery behind one of the world’s deadliest diseases - Cella Wright",
+          "https://www.youtube.com/watch?v=y5uNG-0_HpA"
+        ],
+        [
+          "5:46",
+          "What is borderline personality disorder? - Anees Bahji"
+        ],
+        [
+          "5:37",
+          "What happens if you accidentally eat moldy food? - Josephine Wee"
+        ],
+        [
+          "6:16",
+          "5 of the most dangerous scientific discoveries - Shannon Odell"
+        ],
+        [
+          "5:51",
+          "The three words that power every device you own - Lane Gunderman"
+        ],
+        [
+          "4:56",
+          "Why is pepper such a popular spice? - Carolyn Beans"
+        ]
+      ]
+    },
+    {
+      "name": "TheOdd1sOut",
+      "youtubeChannelId": "UCo8bcnLyZH8tBIH9V1mLgqQ",
+      "videos": [
+        [
+          "8:09",
+          "Awkward Fan Encounters"
+        ],
+        [
+          "15:12",
+          "YouTube has Changed (me)"
+        ],
+        [
+          "5:54",
+          "Why I STILL Love Comics"
+        ],
+        [
+          "9:02",
+          "My Thoughts On Cleaning"
+        ],
+        [
+          "8:50",
+          "The IKEA Experience"
+        ],
+        [
+          "8:32",
+          "Animating 1-Star Fast Food Reviews"
+        ]
+      ]
+    },
+    {
+      "name": "Jaiden Animations",
+      "youtubeChannelId": "UCGwu0nbY2wSkW8N-cghnLpA",
+      "videos": [
+        [
+          "14:54",
+          "I got into Weight Lifting"
+        ],
+        [
+          "19:12",
+          "Talking about my cat again"
+        ],
+        [
+          "17:06",
+          "How I ended up Vegetarian."
+        ],
+        [
+          "19:51",
+          "I went to Japan for CHIIKAWA PARK"
+        ],
+        [
+          "15:00",
+          "Y'all mind if I complain for 15 minutes?"
+        ],
+        [
+          "15:48",
+          "My Experience Living in Los Angeles"
+        ]
+      ]
+    },
+    {
+      "name": "Studio C",
+      "youtubeChannelId": "UCsZXuHKonP9utl5q2hFCkgA",
+      "videos": [
+        [
+          "4:15",
+          "Literally Getting Catfished"
+        ],
+        [
+          "4:12",
+          "Someone Flushed Their Loaf at the Office (Angela Kinsey)"
+        ],
+        [
+          "4:39",
+          "‘Twas the Night Before Thanksgiving"
+        ],
+        [
+          "5:00",
+          "Meowing Keyboard Annoys Everyone at the Office (Angela Kinsey)"
+        ],
+        [
+          "5:19",
+          "Swiss Polka Demon Hunters"
+        ],
+        [
+          "4:59",
+          "Sesame Street is on Ozempic"
+        ]
+      ]
+    },
+    {
+      "name": "Fascinating Horror",
+      "youtubeChannelId": "UCFXad0mx4WxY1fXdbvtg0CQ",
+      "videos": [
+        [
+          "10:40",
+          "He Climbed Over A Safety Fence: More Falls In The Grand Canyon"
+        ],
+        [
+          "10:46",
+          "Australia's Worst Ever Road Crashes"
+        ],
+        [
+          "11:03",
+          "Why Did The 'Death Valley Germans' Abandon Their Car?"
+        ],
+        [
+          "11:11",
+          "The US Government Scheme That Killed 10,000 People"
+        ],
+        [
+          "11:14",
+          "An Overdose Equivalent To Two Hundred Coffees"
+        ],
+        [
+          "10:54",
+          "Halloween Special: The Real JAWS Shark Attacks"
+        ]
+      ]
+    },
+    {
+      "name": "Omeleto",
+      "youtubeChannelId": "UCTMt7iMWa7jy0fNXIktwyLA",
+      "videos": [
+        [
+          "12:17",
+          "BUT I'M A SHOE"
+        ],
+        [
+          "17:17",
+          "FINDMY"
+        ],
+        [
+          "13:05",
+          "AGOGE"
+        ],
+        [
+          "16:03",
+          "WINGMEN"
+        ],
+        [
+          "17:14",
+          "WATCHING WALTER"
+        ],
+        [
+          "7:16",
+          "BEYOND MEASURE"
+        ]
+      ]
+    },
+    {
+      "name": "LEMMiNO",
+      "youtubeChannelId": "UCRcgy6GzDeccI7dkbbBna3Q",
+      "videos": [
+        [
+          "16:46",
+          "5,000,000 - Q&A",
+          "https://www.youtube.com/watch?v=nx4V9Uh_FW0"
+        ],
+        [
+          "2:34",
+          "Seas #TeamSeas"
+        ],
+        [
+          "10:37",
+          "4,000,000 - Q&A"
+        ],
+        [
+          "26:19",
+          "Consumed by the Apocalypse"
+        ],
+        [
+          "27:45",
+          "Extraordinary Until Proven Otherwise"
+        ],
+        [
+          "29:27",
+          "The Search For D. B. Cooper"
+        ]
+      ]
+    },
+    {
+      "name": "DUST",
+      "youtubeChannelId": "UC7sDT8jZ76VLV1u__krUutA",
+      "videos": [
+        [
+          "11:39",
+          "Query | Sci-Fi Short Film"
+        ],
+        [
+          "11:28",
+          "Awake | Sci-Fi Short Film"
+        ],
+        [
+          "14:23",
+          "The Detached | Sci-Fi Short Film"
+        ],
+        [
+          "8:37",
+          "Downsized | Sci-Fi Short Film"
+        ],
+        [
+          "11:08",
+          "HYPERBURN"
+        ],
+        [
+          "19:08",
+          "The Reclaimers"
+        ]
+      ]
+    },
+    {
+      "name": "ELLE",
+      "youtubeChannelId": "UCV8Do0nwSrYP7lwPBS4LWpw",
+      "videos": [
+        [
+          "9:47",
+          "Malin Akerman, Brittany Snow & Dermot Mulroney Take Turns in the Hot Seat | Where Is the Lie?"
+        ],
+        [
+          "7:07",
+          "Ariana Grande’s “Bouncing Chicken” Stumps Ben Stiller & Robert De Niro | Where is the Lie?"
+        ],
+        [
+          "8:28",
+          "Kim Kardashian & Niecy Nash-Betts Revisit Kim’s Most Ridiculous ‘KUWTK’ Moment | Ask Me Anything"
+        ],
+        [
+          "8:35",
+          "Mckenna Grace, Joseph Zada & Whitney Peak Take Turns in the Hot Seat | Where Is the Lie?"
+        ],
+        [
+          "4:55",
+          "Rosalind Eleazar on Strength, Vulnerability & the Women Who Shaped Her"
+        ],
+        [
+          "4:49",
+          "Penélope Cruz Says It’s Time for Women Directors to Be the Norm"
+        ]
+      ]
+    },
+    {
+      "name": "WIRED",
+      "youtubeChannelId": "UCftwRNsjfRo08xYE31tkiyw",
+      "videos": [
+        [
+          "9:54",
+          "UK Prime Minister Andy Burnham Answers The Web’s Most Searched Questions"
+        ],
+        [
+          "19:14",
+          "Etiquette Expert Answers Holiday Etiquette Questions"
+        ],
+        [
+          "16:12",
+          "Ex-NASA Scientist Debunks The Biggest Alien Myths"
+        ],
+        [
+          "11:48",
+          "Ben Stiller & Robert De Niro Answer The Web’s Most Searched Questions"
+        ],
+        [
+          "29:58",
+          "Former NASA Scientist Fact Checks Alien Slop"
+        ],
+        [
+          "17:49",
+          "Nuclear Scientist Answers Nuclear Physics Questions"
+        ]
+      ]
+    },
+    {
+      "name": "First We Feast",
+      "youtubeChannelId": "UCPD_bxCRGpmmeQcbe2kpPaA",
+      "videos": [
+        [
+          "26:27",
+          "Javier Bardem Rocks Out While Eating Spicy Wings | Hot Ones"
+        ],
+        [
+          "29:17",
+          "Shayne Topp and Angela Giarratana | Hot Ones Game Night"
+        ],
+        [
+          "22:45",
+          "Druski Prays For Mercy While Eating Spicy Wings | Hot Ones"
+        ],
+        [
+          "18:54",
+          "Kim Kardashian vs. Sarah Paulson | Hot Ones Versus"
+        ],
+        [
+          "11:35",
+          "Karl-Anthony Towns vs. Jordyn Woods-Towns | Hot Ones Versus"
+        ],
+        [
+          "23:58",
+          "Michelle Yeoh Gets Physical While Eating Spicy Wings | Hot Ones"
+        ]
+      ]
+    },
+    {
+      "name": "SciShow",
+      "youtubeChannelId": "UCZYTClx2T1of7BRZ86-8fow",
+      "videos": [
+        [
+          "13:20",
+          "How Gambling Led to Quantum Mechanics"
+        ],
+        [
+          "26:11",
+          "Were the Enhanced Games Safe?"
+        ],
+        [
+          "6:17",
+          "The Himalayas Are Upside Down"
+        ],
+        [
+          "12:03",
+          "That Time Albert Einstein Invented a Refrigerator"
+        ],
+        [
+          "15:06",
+          "Geologists Blame Everything on Theia"
+        ],
+        [
+          "11:19",
+          "Scientists Found Something Impossible at the Trinity Test Site."
+        ]
+      ]
+    },
+    {
+      "name": "CrashCourse",
+      "youtubeChannelId": "UCX6b17PVsYBQ0ip5gyeme-Q",
+      "videos": [
+        [
+          "13:04",
+          "Why Are There Government Shutdowns?: Crash Course US Government #9"
+        ],
+        [
+          "11:33",
+          "The Geology of Mars: Crash Course Geology #25"
+        ],
+        [
+          "14:07",
+          "Why Does Congress Skew Older Than the Public?: Crash Course US Government #8"
+        ],
+        [
+          "11:16",
+          "How Humans Changed the Earth: Crash Course Geology #24"
+        ],
+        [
+          "14:30",
+          "Is Gerrymandering Getting Worse?: Crash Course US Government #7"
+        ],
+        [
+          "11:35",
+          "How Geologists Can Tell if the World is Warming : Crash Course Geology #23"
+        ]
+      ]
+    },
+    {
+      "name": "TED",
+      "youtubeChannelId": "UCAuUUnT6oDeKwE6v1NGQxug",
+      "videos": [
+        [
+          "12:18",
+          "5 Ideas for Better Government in the US | Jeff Maurer"
+        ],
+        [
+          "10:35",
+          "Kids React to a Poop Scientist | Actually Possible"
+        ],
+        [
+          "9:22",
+          "The Fight for Clean Energy Starts in Your Community | Jon Powers"
+        ],
+        [
+          "6:59",
+          "The Surprising Beauty of Mosquitos | Felix Hol"
+        ],
+        [
+          "13:00",
+          "How to Make Friends (and Keep Them) | Sheridan Voysey"
+        ],
+        [
+          "11:21",
+          "Can You Spot the Lies in Your News Feed? | Laura Smythe"
+        ]
+      ]
+    },
+    {
+      "name": "Kurzgesagt – In a Nutshell",
+      "youtubeChannelId": "UCsXVk37bltHxD1rDPwtNM8Q",
+      "videos": [
+        [
+          "6:35",
+          "This AI Company Is Ripping Us Off"
+        ],
+        [
+          "14:00",
+          "Something Is Very Wrong Inside Neptune"
+        ],
+        [
+          "14:00",
+          "Dying Is Complicated"
+        ],
+        [
+          "14:54",
+          "How I Survived Late-Stage Cancer (A Fun Story)"
+        ],
+        [
+          "3:34",
+          "You Will Only Like Half of This Video"
+        ],
+        [
+          "17:31",
+          "We Finally Know More About Humanity’s First Civilization"
+        ]
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "level": "B1",
+      "duration": "6:22",
+      "title": "How do you feel when someone says 'no'? ⏲️ 6 Minute English",
+      "studeeUrl": "https://www.studee.edu.vn/practice/video/vid_01M2QRTKEQHXW323W8V273QAE4",
+      "channel": "Đề xuất"
+    },
+    {
+      "level": "A1",
+      "duration": "4:39",
+      "title": "Beginner Listening A1 Lesson #7 | Nationalities, Languages, and Countries",
+      "studeeUrl": "https://www.studee.edu.vn/practice/video/vid_01M2J5NXGF87K8JR6YJMAJJM6M",
+      "channel": "Đề xuất"
+    },
+    {
+      "level": "A1",
+      "duration": "4:03",
+      "title": "Countries and Nationalities – A1 English Vocabulary",
+      "studeeUrl": "https://www.studee.edu.vn/practice/video/vid_01M2J5YGQQ6X314V264XADXM7K",
+      "channel": "Đề xuất"
+    },
+    {
+      "level": "A1",
+      "duration": "15:13",
+      "title": "Basic Greetings & Introducing People | Beginner English (A1) ESL Lesson",
+      "studeeUrl": "https://www.studee.edu.vn/practice/video/vid_01M2J5NWZHXWM4YVT2SVWEMDXY",
+      "channel": "Đề xuất"
+    }
+  ]
+}

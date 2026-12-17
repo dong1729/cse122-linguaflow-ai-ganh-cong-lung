@@ -1,0 +1,691 @@
+/* Tra từ và dịch */
+#app .lex-hero.lumi-banner {
+  min-height: 196px;
+}
+.lex-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(255px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.lex-grid > *,
+.lex-main,
+.lex-grid .stack {
+  min-width: 0;
+}
+.lex-main,
+.lex-grid .stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+#app .lex-grid .card {
+  padding: 23px;
+  min-height: 0;
+  margin: 0;
+}
+.lex-directions,
+#dict-form,
+.lex-choices,
+.lex-actions,
+.lex-ipa,
+.lex-translate,
+.lex-term,
+#dict-suggestions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lex-directions {
+  justify-content: center;
+  gap: 25px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--lf-ink);
+  margin-bottom: 16px;
+}
+.lex-directions button,
+.lex-speak {
+  background: var(--lf-tint);
+  color: var(--lf-link);
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  cursor: pointer;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  font-size: 20px;
+  flex-shrink: 0;
+  transition: transform 0.25s;
+}
+.lex-directions button:hover {
+  transform: rotate(180deg);
+}
+.lex-speak:hover {
+  transform: scale(1.1);
+}
+.lex-speak svg {
+  width: 20px;
+  height: 20px;
+}
+#dict-form {
+  flex-wrap: nowrap;
+}
+#app #dict-form input,
+#app .lex-edit input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  background: var(--lf-page);
+  border: 1px solid var(--lf-stroke);
+  height: 50px;
+  padding: 10px 15px;
+}
+#app #dict-form .btn {
+  height: 48px;
+  padding-inline: 19px;
+}
+.lex-choices,
+#dict-suggestions:not(:empty) {
+  margin-top: 14px;
+  gap: 8px;
+}
+.lex-choices button,
+#dict-suggestions button {
+  cursor: pointer;
+  background: var(--lf-tint);
+  color: var(--lf-link);
+  border: 1px solid transparent;
+  padding: 7px 13px;
+  line-height: 1.4;
+  font-size: 14px;
+  border-radius: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#dict-suggestions button {
+  background: var(--lf-card);
+  border-color: var(--lf-stroke);
+}
+.lex-choices button:hover,
+#dict-suggestions button:hover {
+  border-color: var(--lf-link);
+}
+.lex-options {
+  margin-top: 15px;
+  font-size: 13px;
+  color: var(--lf-sub);
+}
+.lex-options label {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.lex-options p {
+  margin-bottom: 0;
+}
+.lex-grid summary,
+.lex-senses summary {
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--lf-link);
+}
+#app :is(.dict-result, .video-word-card) {
+  overflow-wrap: anywhere;
+  scroll-margin-top: 100px;
+}
+#app .dict-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 14px;
+  margin: 0;
+  border-bottom: 1px solid var(--lf-stroke);
+}
+#app .dict-head h2 {
+  font-size: clamp(28px, 2.7vw, 38px);
+  letter-spacing: -0.04em;
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--lf-ink);
+}
+.lex-ipa {
+  font-size: 15px;
+  color: var(--lf-sub);
+  margin: 7px 0 0;
+}
+.lex-ipa b {
+  color: var(--lf-link);
+}
+.lex-meaning {
+  margin-block: 17px;
+  display: grid;
+  gap: 6px;
+}
+.lex-meaning span {
+  color: var(--lf-link);
+  font-weight: 750;
+  font-size: 14px;
+}
+.lex-meaning strong {
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: -0.017em;
+  font-weight: 750;
+}
+.lex-example {
+  background: var(--lf-page);
+  border-left: 4px solid #5785fe;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.lex-example small {
+  font-size: 13px;
+  color: var(--lf-sub);
+  font-weight: 700;
+}
+.lex-example p,
+.lex-remote p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--lf-ink);
+}
+.lex-senses {
+  margin: 14px 0;
+}
+.lex-senses button,
+.lex-bank button,
+.lex-saved {
+  width: 100%;
+  display: block;
+  padding: 12px 6px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--lf-stroke);
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.lex-senses small,
+.lex-bank small,
+.lex-saved small {
+  color: var(--lf-sub);
+  font-size: 13px;
+  margin-right: 8px;
+  font-weight: 550;
+}
+.lex-bank button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.lex-saved small {
+  display: block;
+}
+.lex-bank button:last-child,
+.lex-saved:last-child {
+  border-bottom: 0;
+}
+:is(.lex-senses, .lex-bank) button:hover,
+.lex-saved:hover {
+  color: var(--lf-link);
+  background: var(--lf-tint);
+}
+.lex-grid .card h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.lex-link,
+.lex-actions {
+  margin-top: 18px;
+}
+.lex-source,
+.lex-attribution,
+.lex-translate,
+.lex-status {
+  color: var(--lf-sub);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.lex-source,
+.lex-translate,
+.lex-edit,
+.lex-en {
+  margin-top: 15px;
+}
+.lex-translate,
+.lex-en {
+  padding-top: 14px;
+  border-top: 1px solid var(--lf-stroke);
+}
+.lex-translate small {
+  font-size: 12px;
+  flex: 1;
+  min-width: 160px;
+}
+#app .lex-actions .btn {
+  padding-inline: 14px;
+}
+.lex-actions a,
+.lex-attribution a,
+.lex-source a,
+.lex-en a {
+  color: var(--lf-link);
+  font-weight: 650;
+}
+.lex-edit label {
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  gap: 5px;
+}
+.lex-edit input {
+  width: 100%;
+}
+.lex-status:empty {
+  display: none;
+}
+.lex-remote:not(:empty) {
+  padding: 14px;
+  background: var(--lf-tint);
+  color: var(--lf-ink);
+  margin-top: 14px;
+  border-radius: 14px;
+}
+.lex-remote button {
+  margin-top: 9px;
+}
+#app .video-word-card {
+  background: var(--lf-page);
+  border-radius: 16px;
+  border-color: var(--lf-stroke);
+  margin-top: 14px;
+}
+#app .video-word-card h2 {
+  font-size: 24px;
+}
+.video-word-card .lex-meaning strong {
+  font-size: 17px;
+}
+.video-word-card .lex-example {
+  background: var(--lf-card);
+}
+.video-word-card .lex-actions :is(a, button) {
+  font-size: 13px;
+  min-height: 36px;
+}
+.video-word-card [data-close-card] {
+  font-size: 23px;
+}
+.lex-search {
+  scroll-margin-top: 90px;
+}
+/* Chỉ danh sách các câu thay đổi vị trí khi tự cuộn. */
+#video-study {
+  scroll-margin-top: 92px;
+}
+#app .video-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(390px, 1fr);
+  gap: 18px;
+}
+#app .video-layout > .stack {
+  min-width: 0;
+  align-content: start;
+}
+#app .video-layout :is(.lesson-side, .player-card) {
+  min-width: 0;
+  padding: 16px;
+}
+#app .video-layout .lesson-side {
+  top: 88px;
+  align-self: start;
+}
+#video-practice .practice-sync {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--lf-sub);
+  font-size: 13px;
+}
+#video-practice .practice-sync p {
+  margin: 0;
+}
+#video-practice:has([data-mode="transcript"][aria-pressed="true"]) .practice-sync {
+  display: none;
+}
+#video-practice > .row[role="group"] {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-color: var(--lf-stroke);
+}
+#video-practice .btn:is([data-mode], [data-development-mode]) {
+  background: var(--lf-page);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 10px;
+  min-height: 37px;
+  border: none;
+  color: var(--lf-sub);
+  border-radius: 11px;
+}
+#video-practice .btn[data-mode][aria-pressed="true"] {
+  background: #345ded;
+  color: white;
+  box-shadow: 0 3px #253da9;
+}
+#app #video-transcript {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  min-width: 0;
+}
+#video-transcript .transcript-head {
+  position: static;
+  padding: 0 0 10px;
+  background: none;
+}
+#video-transcript .transcript-head > .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#video-transcript [data-line-count] {
+  color: var(--lf-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+#video-transcript .transcript-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+#video-transcript .inline-check {
+  margin: 0;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--lf-sub);
+}
+#video-transcript .icon-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+#video-transcript .video-transcript-search {
+  display: grid;
+  grid-template-columns: 1fr 36px 36px;
+  gap: 7px;
+  margin: 10px 0 0;
+}
+#video-transcript .video-transcript-search input {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1;
+  font-size: 15px;
+}
+#video-transcript .video-transcript-search button {
+  padding: 0;
+  font-size: 18px;
+}
+#video-transcript .video-transcript-search span {
+  grid-column: 1/-1;
+  font-size: 12px;
+}
+#video-transcript .cue-window {
+  max-height: clamp(285px, 53dvh, 615px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #7997d47a transparent;
+  padding-top: 5px;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+#cue-search:not([hidden]) ~ * {
+  min-width: 0;
+}
+#video-transcript:has(#cue-search:not([hidden])) .cue-window {
+  max-height: clamp(220px, 44dvh, 505px);
+}
+#video-transcript .video-cue {
+  border: 1px solid transparent;
+  border-left: 4px solid transparent;
+  display: grid;
+  grid-template-columns: 47px minmax(0, 1fr);
+  gap: 9px;
+  padding: 13px 10px 13px 5px;
+  border-radius: 13px;
+  margin-right: 3px;
+}
+#video-transcript .video-cue p {
+  margin: 0;
+  line-height: 1.65;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  color: var(--lf-ink);
+}
+#video-transcript .video-cue [data-translation] {
+  color: var(--lf-sub);
+  font-size: 14px;
+  margin-top: 3px;
+}
+#video-transcript .video-cue [data-translation]:empty {
+  display: none;
+}
+#video-transcript .video-cue.current {
+  background: var(--lf-tint);
+  border-color: var(--lf-stroke);
+  border-left-color: #3c67f2;
+}
+#video-transcript .cue-time {
+  padding: 0;
+  line-height: 26px;
+  font-size: 14px;
+  color: var(--lf-link);
+  border-radius: 8px;
+}
+#video-transcript .video-cue .transcript-word {
+  font: inherit;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: baseline;
+  min-height: 0;
+  padding: 0;
+  text-decoration: none;
+}
+#video-transcript .video-cue .transcript-word:hover {
+  color: var(--lf-link);
+  text-decoration: underline;
+}
+#video-transcript .video-cue .speaking-word {
+  background: #365fe7;
+  color: white;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px #365fe7;
+}
+#video-transcript .video-cue.search-match {
+  border-color: #e7b64e;
+}
+#video-transcript .video-cue.search-selected {
+  outline: 2px solid #db940a;
+  outline-offset: -3px;
+}
+#app .video-controls {
+  gap: 7px;
+}
+#app .video-controls .btn {
+  padding-inline: 10px;
+}
+#app .lesson-title {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1160px) {
+  #app .video-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lex-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(230px, 1fr);
+  }
+}
+@media (max-width: 960px) {
+  #app .video-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .video-layout .lesson-side {
+    position: static;
+  }
+  #app .video-layout > .stack {
+    display: contents;
+  }
+  #app .video-layout .player-card {
+    grid-row: 1;
+  }
+  #app .video-layout .lesson-side {
+    grid-row: 2;
+  }
+  .lex-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #video-transcript .cue-window {
+    max-height: 48dvh;
+  }
+}
+@media (max-width: 650px) {
+  #app .lex-grid .card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  #app .lex-hero.lumi-banner {
+    min-height: 0;
+  }
+  .lex-grid,
+  .lex-main {
+    gap: 15px;
+  }
+  .lex-directions {
+    gap: 20px;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .lex-choices button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  #app #dict-form .btn {
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  #app .lex-actions .btn {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .lex-actions {
+    gap: 7px;
+  }
+  .lex-meaning strong {
+    font-size: 18px;
+  }
+  #app .dict-head h2 {
+    font-size: 26px;
+  }
+  #app .video-layout :is(.lesson-side, .player-card) {
+    padding: 12px;
+  }
+  #video-transcript .video-cue {
+    padding: 10px 5px 10px 2px;
+    gap: 6px;
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  #video-transcript .video-cue p {
+    font-size: 15px;
+  }
+  #video-transcript .cue-time {
+    font-size: 12px;
+  }
+  #video-practice .btn:is([data-mode], [data-development-mode]) {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  #video-transcript .transcript-head > .row {
+    flex-wrap: wrap;
+  }
+  #app .video-lesson .lesson-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #app .video-lesson .lesson-head h2 {
+    font-size: 20px;
+  }
+  #app .player-card .player-credit {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+
+#video-practice:has([data-mode="transcript"][aria-pressed="true"]) .practice-sync.needs-save {
+  display: flex;
+}
+#video-practice > .row[role="group"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: visible;
+}
+#video-practice .btn[data-mode] {
+  padding-inline: 3px;
+}
+#video-transcript .transcript-head .transcript-tools {
+  width: auto;
+  flex: 0 1 auto;
+}
+#video-transcript .video-cue .transcript-word.speaking-word {
+  color: #fff;
+  background: #3254dc;
+}
+#video-transcript .cue-window {
+  padding-bottom: 4px;
+}
+@media (max-width: 420px) {
+  #video-practice > .row[role="group"] {
+    grid-template-columns: 1fr 1.25fr 1fr 1fr;
+    gap: 4px;
+  }
+  #video-practice .btn[data-mode] {
+    font-size: 11px;
+    padding: 6px 1px;
+  }
+  #video-transcript .transcript-head > .row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  #video-transcript .transcript-tools label {
+    white-space: nowrap;
+  }
+}
