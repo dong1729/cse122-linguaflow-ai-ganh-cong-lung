@@ -1,0 +1,45 @@
+.lf-home-section { margin: 64px 0; }
+.lf-home-section > h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); margin: 8px 0 6px; }
+.lf-home-levels, .lf-home-features, .lf-home-lesson-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lf-home-level { text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.lf-home-level strong { font-size: 1rem; }
+.lf-home-level small { color: var(--muted); }
+.lf-home-level[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--soft); }
+.lf-home-lessons { margin-top: 22px; }
+.lf-home-lesson-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lf-home-lesson-grid .card { min-width: 0; }
+.lf-home-lesson-grid h3 { margin: 18px 0; overflow-wrap: anywhere; }
+.lf-home-empty p { margin: 8px 0; }
+.lf-home-features .card { min-width: 0; }
+.lf-home-feature-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--primary); font-size: 1.35rem; margin-bottom: 18px; }
+.lf-home-features p { margin-bottom: 0; }
+.lf-home-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; counter-reset: step; }
+.lf-home-steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 8px; }
+.lf-home-steps li::before { content: "0" counter(step); color: var(--primary); font-weight: 800; }
+.lf-home-steps li span { color: var(--muted); font-size: .9rem; }
+.lf-home-faq { display: grid; gap: 10px; }
+.lf-home-faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+.lf-home-faq summary { cursor: pointer; font-weight: 700; }
+.lf-home-faq details p { margin: 12px 0 0; }
+.lf-home-cta { background: var(--soft); border-radius: 22px; padding: 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.lf-home-cta h2 { margin: 8px 0; }
+.lf-home-cta p { margin: 0; }
+@media (max-width: 1100px) { .lf-home-levels, .lf-home-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .lf-home { overflow-x: clip; } .lf-home-section { margin: 46px 0; } .lf-home-lesson-grid, .lf-home-steps ol { grid-template-columns: 1fr; } .lf-home-cta { display: block; } .lf-home-cta .row { margin-top: 20px; } }
+@media (max-width: 480px) { .lf-home-levels, .lf-home-features { grid-template-columns: 1fr; } .lf-home-hero .row, .lf-home-cta .row { align-items: stretch; } .lf-home-hero .row .btn, .lf-home-cta .row .btn { text-align: center; } }
+.lf-home-hero .hero-art {
+  transform: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.lf-home-hero .hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}

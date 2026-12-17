@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LinguaFlow">
+ <defs>
+  <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#428aff"/><stop offset=".6" stop-color="#2456ed"/><stop offset="1" stop-color="#3439be"/></linearGradient>
+  <linearGradient id="wave" x2=".85" y2="1"><stop stop-color="#98f9ff"/><stop offset="1" stop-color="#3dded3"/></linearGradient>
+ </defs>
+ <rect y="3" width="64" height="61" rx="19" fill="#192f9d"/>
+ <rect width="64" height="60" rx="19" fill="url(#sky)"/>
+ <path d="M10 25q11 1 21 12Q42 26 54 26v11c-8 0-16 5-23 12-6-6-12-10-21-11z" fill="url(#wave)"/>
+ <path d="M10 16c9 0 17 5 21 10v15c-5-6-12-10-21-11zM34 26c3-3 6-5 10-6l1 4 8 2v4q-11 1-19 11z" fill="white"/>
+ <path d="m49 8 2.6 6.7L58 17l-6.4 2.5L49 26l-2.4-6.5L40 17l6.6-2.3z" fill="#ffe066"/>
+</svg>
