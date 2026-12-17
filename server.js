@@ -1,0 +1,472 @@
+import {visibleCoursework,checkCoursework} from "./backend/course-access.js";
+import {days,timeline} from "./js/domain/grammar-scenes.js";
+import {course,trialLessons} from "./js/domain/grammar-course.js";
+import {placementLines} from "./js/domain/placement-bank.js";
+import {entry,approval,guestKey} from "./backend/entry.js";
+import {ai} from "./backend/ai-provider.js";
+import {headers,secure,measure,allowed,gated,ready,diagnostics} from "./backend/operations.js";
+import { createStudio } from "./backend/studio.js";
+import { promisify } from "node:util";
+import { execFile } from "node:child_process";
+const runFile = promisify(execFile);
+
+import { sharedStore, fail } from "./backend/shared.js";
+import http from "node:http";
+import { readFile, mkdir, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const dataDir = path.resolve(process.env.VIDEO_DATA_DIR || path.join(root, "local-data"));
+const dataFile = path.join(dataDir, "video-learning.json");
+const port = Number(process.env.PORT || 5179);
+let state;
+let writes = Promise.resolve();
+
+const json = (res, status, value) => {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(value));
+};
+
+async function loadState() {
+  try {
+    const parsed = JSON.parse(await readFile(dataFile, "utf8"));
+    if (parsed.version !== 1 || !Array.isArray(parsed.library) || !Array.isArray(parsed.progress)) throw Error("invalid data");
+    return parsed;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw new Error("Kho video trên máy chủ không hợp lệ; giữ nguyên tệp để kiểm tra.");
+    await mkdir(dataDir, { recursive: true });
+    const initial = { version: 1, library: [], progress: [] };
+    await writeFile(dataFile, JSON.stringify(initial, null, 2), "utf8");
+    return initial;
+  }
+}
+
+// Validate and mutate a working copy; readers only see successful disk writes.
+function updateVideoState(userId, mutate) {
+  const result = writes.then(async () => {
+    const next = structuredClone(state);
+    mutate(next);
+    const temp = `${dataFile}.tmp`;
+    await writeFile(temp, JSON.stringify(next, null, 2), "utf8");
+    await rename(temp, dataFile);
+    state = next;
+    return currentFor(userId);
+  });
+  writes = result.catch(() => {});
+  return result;
+}
+
+async function body(req) {
+  let text = "";
+  req.setEncoding("utf8");
+  for await (const part of req) {
+    text += part;
+    if (text.length > 1_000_000) throw Object.assign(new Error("Nội dung gửi lên vượt quá giới hạn 1 MB."), { status: 413 });
+  }
+  try { return JSON.parse(text || "{}"); }
+  catch { throw Object.assign(new Error("Dữ liệu JSON không hợp lệ."), { status: 400 }); }
+}
+
+function validUser(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) throw Object.assign(new Error("Tài khoản học chưa hợp lệ."), { status: 400 });
+  return id;
+}
+
+function validYoutubeId(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{11}$/.test(value);
+}
+
+function currentFor(userId) {
+  return {
+    library: state.library.filter((row) => row.studentId === userId),
+    progress: state.progress.filter((row) => row.studentId === userId),
+  };
+}
+
+function mergeRows(collection, incoming, userId, key) {
+  if (!Array.isArray(incoming) || incoming.length > 500) throw Object.assign(new Error("Danh sách video vượt giới hạn."), { status: 400 });
+  for (const row of incoming) {
+    if (!row || Number(row.studentId) !== userId) continue;
+    const index = collection.findIndex((saved) => saved.studentId === userId && saved[key] === row[key]);
+    const safe = { ...row, studentId: userId };
+    if (index < 0) collection.push(safe);
+    else if (String(row.updatedAt || "") >= String(collection[index].updatedAt || "")) collection[index] = { ...collection[index], ...safe };
+  }
+}
+
+function validateProgress(row, userId) {
+  if (!row || Number(row.studentId) !== userId || !Number.isInteger(Number(row.lessonId)) || Number(row.lessonId) < 1)
+    throw Object.assign(new Error("Bản ghi tiến độ không hợp lệ."), { status: 400 });
+  const position = Number(row.position || 0);
+  if (!Number.isFinite(position) || position < 0 || position > 7200) throw Object.assign(new Error("Vị trí video không hợp lệ."), { status: 400 });
+  if (!Array.isArray(row.watchedSeconds) || row.watchedSeconds.length > 7200 || row.watchedSeconds.some((v) => !Number.isInteger(v) || v < 0 || v > 7200))
+    throw Object.assign(new Error("Dữ liệu thời gian xem không hợp lệ."), { status: 400 });
+  return { ...row, studentId: userId, lessonId: Number(row.lessonId), position, watchedSeconds: [...new Set(row.watchedSeconds)].sort((a, b) => a - b) };
+}
+
+const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2":"font/woff2", ".wav":"audio/wav", ".gz":"application/gzip", ".mp4": "video/mp4", ".webm": "video/webm" };
+
+const shared = sharedStore(dataDir);
+const studio = createStudio(dataDir,{body,json,
+  removeProgress:(owner,id)=>updateVideoState(owner,next=>{
+    next.progress=next.progress.filter(p=>p.studentId!==owner||p.lessonId!==id);
+  })
+});
+const cookieName = "lf_session";
+// Limit failed password attempts per connection address over a short window.
+const attempts = new Map();
+const attemptWindow = 10 * 60 * 1000;
+setInterval(() => {
+  for (const [key, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(key);
+}, attemptWindow).unref();
+const cookie = (token, seconds) => `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}${secure ? "; Secure" : ""}`;
+async function discover(channel) {
+  if (typeof channel !== "string" || !channel.trim() || channel.length > 300) fail(400,"Thông tin kênh không hợp lệ.");
+  let result;
+  try {
+    const { stdout } = await runFile("python3",[path.join(root,"backend/youtube_feed.py"),channel],{timeout:20000});
+    result=JSON.parse(stdout);
+  } catch { fail(503,"Chưa đọc được kênh. Kiểm tra Python 3 và kết nối YouTube."); }
+  if(result.error) fail(result.status,result.error);
+  return result;
+}
+const server = http.createServer(async (req, res) => {
+  headers(res);
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    if(url.pathname.startsWith("/lingflow/"))url.pathname=url.pathname.slice(9);
+    if (url.pathname.startsWith("/api/")) {
+      measure(req,res,url.pathname);
+      if (req.method==="GET" && url.pathname==="/api/health"){
+        const ok=await ready(dataDir,shared,studio);
+        return json(res,ok?200:503,{ok,service:"linguaflow-video-api",version:1});
+      }
+      const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
+      const user = shared.user(token);
+      if(req.method==="GET"&&url.pathname==="/api/catalog"){
+        const rules=!user||user.role==="student"?shared.journey.caps(user):null;
+        return json(res,200,visibleCoursework(shared.courses.publicCatalog(),rules));
+      }
+      function requireRole(...roles) {
+        if (!user) fail(401,"Hãy đăng nhập để tiếp tục.");
+        if (!roles.includes(user.role)) fail(403,"Tài khoản không có quyền thao tác.");
+      }
+      if (req.method !== "GET" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)
+        fail(403,"Nguồn yêu cầu không hợp lệ.");
+      if(req.method==="POST" && url.pathname==="/api/recordings"){
+        requireRole("student");
+        if(!shared.journey.caps(user).speaking.allowed)fail(403,"Luyện nói đang tạm khóa.");
+        return json(res,201,await shared.courses.speech.upload(req,user,Number(url.searchParams.get("assignment"))));
+      }
+      const recording=/^\/api\/recordings\/([a-f0-9]{40})$/.exec(url.pathname);
+      if(recording&&["HEAD","GET","DELETE"].includes(req.method)){
+        requireRole("student","teacher");
+        if(user.role==="student"&&!shared.journey.caps(user).speaking.allowed&&req.method!=="DELETE")fail(403,"Luyện nói đang tạm khóa.");
+        return shared.courses.speech.serve(req,res,user,recording[1]);
+      }
+      if (["POST","PATCH"].includes(req.method) && url.pathname !== "/api/studio/upload" && req.headers["content-type"]?.split(";")[0] !== "application/json")
+        fail(415,"Hãy gửi dữ liệu JSON.");
+      const trialProvider=()=>process.env.LF_TRIAL_AI==="1"&&ai.credential()?ai.label:null;
+      if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
+        if(!trialProvider())fail(503,"AI học thử đang tắt. Bạn vẫn có thể luyện với bài mẫu.");
+        const guest=guestKey(req,res),d=await body(req);
+        const {coach}=await import("./backend/coach.js");
+        const control=new AbortController();
+        res.once("close",()=>control.abort());
+        const out=await shared.journey.suggest(guest,d,async payload=>{
+          const result=await coach({id:"guest-"+guest,role:"student"},payload,control.signal);
+          if(control.signal.aborted)fail(409,"Đã hủy yêu cầu.");
+          return result;
+        });
+        return json(res,200,{...out,provider:trialProvider()});
+      }
+      if(req.method==="POST"&&url.pathname==="/api/trial/notebook"){
+        const notebook=await body(req);
+        if(!notebook)fail(400,"Thiếu thay đổi.");
+        return json(res,200,{...shared.journey.trial(guestKey(req,res),{notebook}),provider:trialProvider()});
+      }
+      if(["GET","POST","PATCH"].includes(req.method) && ["/api/me/capabilities","/api/trial/usage","/api/admin/features","/api/me/tours"].includes(url.pathname)){
+        const data=req.method==="GET"?null:await body(req);
+        if(url.pathname==="/api/admin/features")return json(res,200,shared.journey.config(user,data));
+        if(url.pathname==="/api/me/tours")return json(res,200,shared.journey.tours(user,data));
+        if(url.pathname==="/api/me/capabilities"&&user)return json(res,200,{features:shared.journey.caps(user)});
+        return json(res,200,{...shared.journey.trial(guestKey(req,res),data),provider:trialProvider()});
+      }
+      if(user?.role==="student"){
+        const feature=({rewards:"rewards",exams:"exams",recordings:"speaking",studio:"video",video:"video",library:"video"})[url.pathname.split("/")[2]];
+        if(feature){
+          const rule=shared.journey.caps(user)[feature];
+          if(!rule.allowed&&!(rule.mode==="view"&&req.method==="GET"))fail(403,rule.message||"Tính năng này đang tạm khóa.");
+        }
+      }
+      if(url.pathname==="/api/admin/tours"&&["GET","POST"].includes(req.method)){
+        requireRole("admin");
+        const data=req.method==="POST"?await body(req):null;
+        if(req.method==="POST"&&!data)fail(400,"Thiếu thay đổi.");
+        return json(res,200,shared.journey.editTour(user,url.searchParams.get("page"),data));
+      }
+      if(url.pathname==="/api/reader"&&["POST","GET"].includes(req.method)){
+        requireRole("admin","student");
+        const data=req.method==="POST"?await body(req):null;
+        const rule=user.role==="student"?shared.journey.caps(user).reading:null;
+        if(rule&&!rule.allowed&&!(rule.mode==="view"&&!data))fail(403,rule.message||"Luyện đọc đang tạm khóa.");
+        return json(res,200,{...shared.reader(user,data),readOnly:rule?.mode==="view"});
+      }
+      if(req.method==="GET"&&url.pathname==="/api/grammar/groups"){
+        requireRole("admin","teacher");
+        return json(res,200,shared.classPractice(user));
+      }
+      if(url.pathname==="/api/grammar/attempts"&&["GET","POST"].includes(req.method)){
+        requireRole("student");
+        const rule=shared.journey.caps(user).grammar;
+        if(!rule.allowed&&!(rule.mode==="view"&&req.method==="GET"))fail(403,rule.message||"Tính năng tạm đóng.");
+        return json(res,200,shared.grammar(user,req.method==="GET"?null:await body(req)));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/placement/audio"){
+        const track=url.searchParams.get("test")==="1"?"test":shared.exam.handle(guestKey(req,res),"load")?.question?.track;
+        if(!track)fail(404,"Chưa có đoạn nghe.");
+        const {placementClip}=await import("./backend/device-voice.js");
+        const audio=await placementClip(track,placementLines[track]);
+        res.writeHead(200,{"Content-Type":"audio/wav","Cache-Control":"private, no-store","Content-Length":audio.length});
+        return res.end(audio);
+      }
+      if(/^\/api\/(?:applications|reviews|placement|auth\/(?:activate|resend-activation))(?:\/|$)/.test(url.pathname)){
+        const response=await entry(req,res,url,shared,user,body);
+        if(req.method==="POST")shared.admit.flush().catch(()=>{});
+        return json(res,200,response);
+      }
+      if (/^\/api\/studio(?:\/|$)/.test(url.pathname)) {
+        requireRole("student");
+        return await studio(req,res,url,user.id);
+      }
+      if (req.method === "GET" && url.pathname === "/api/auth/session") return json(res,200,{user});
+      if (req.method === "POST" && ["/api/auth/login","/api/auth/register"].includes(url.pathname)) {
+        const data = await body(req);
+        if (!data || typeof data !== "object") fail(400,"Thông tin tài khoản không hợp lệ.");
+        const key = req.socket.remoteAddress + url.pathname;
+        let limit = attempts.get(key);
+        if (!limit || limit.until <= Date.now()) {
+          limit = {count:0,until:Date.now()+attemptWindow};
+          attempts.set(key,limit);
+        }
+        if (limit.count >= 25) fail(429,"Đã thử quá nhiều lần. Vui lòng thử lại sau.");
+        limit.count++;
+        const signingIn = url.pathname.endsWith("/login");
+        if(!signingIn && approval)fail(403,"Hoàn tất kiểm tra trình độ và gửi hồ sơ trước.");
+        if(!signingIn && !allowed(data.invite))fail(403,"Mã mời không chính xác. Hãy hỏi người tổ chức.");
+        const account = signingIn ? await shared.authenticate(data) : await shared.create(data);
+        if (signingIn) limit.count--;
+        shared.end(token);
+        res.setHeader("Set-Cookie",cookie(shared.start(account.id),28800));
+        return json(res,200,{user:account});
+      }
+      if (req.method === "POST" && url.pathname === "/api/auth/logout") {
+        shared.end(token); res.setHeader("Set-Cookie",cookie("",0)); return json(res,200,{ok:true});
+      }
+      // Quản trị tài khoản: vai trò lấy từ phiên server, không tin dữ liệu client.
+      if(url.pathname.startsWith("/api/admin/packages/")){
+        requireRole("admin");
+        const action=url.pathname.split("/").at(-1);
+        if(req.method!==(action==="list"?"GET":"POST"))fail(405,"Phương thức không hợp lệ.");
+        return json(res,200,shared.store.manage(user,action,action==="list"?null:await body(req)));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/admin/admission-stats"){
+        requireRole("admin");
+        return json(res,200,shared.admissionStats(user,url.searchParams));
+      }
+      if (url.pathname === "/api/admin/users") {
+        requireRole("admin");
+        if (req.method === "POST") {
+          const saved = await shared.saveAccount(user, await body(req));
+          return json(res, 200, {user: saved, users: shared.accounts()});
+        }
+        if (req.method === "GET") return json(res, 200, {users: shared.accounts()});
+      }
+      if (req.method === "GET" && url.pathname === "/api/admin/audit") {
+        requireRole("admin");
+        return json(res, 200, {entries: shared.auditLog(url.searchParams.get("limit"))});
+      }
+      if(url.pathname==="/api/voice"&&req.method==="GET"){
+        requireRole("student");
+        const voice=await import("./backend/device-voice.js");
+        if(!url.searchParams.has("line"))return json(res,200,{device:voice.available,engine:voice.engine});
+        const audio=await voice.clip(Number(url.searchParams.get("line")),url.searchParams.get("accent"));
+        res.writeHead(200,{"Content-Type":"audio/wav","Cache-Control":"private, no-store","Content-Length":audio.length});
+        return res.end(audio);
+      }
+      if(url.pathname==="/api/rewards" && ["GET","POST"].includes(req.method)) {
+        requireRole("student");
+        const data=req.method==="POST"?shared.wallet.act(user.id,await body(req)):shared.wallet.snapshot(user.id,url.searchParams.get('before'));
+        return json(res,200,data);
+      }
+      if (url.pathname==="/api/exams" && ["GET","POST"].includes(req.method)) {
+        requireRole("student");
+        return json(res,200,shared.exams(user.id,req.method==="POST"?await body(req):null));
+      }
+      if (["/api/preferences","/api/me/preferences"].includes(url.pathname) && ["GET","POST"].includes(req.method)) {
+        requireRole("student");
+        return json(res,200,req.method==="POST" ? shared.preferences.save(user.id,await body(req)) : shared.preferences.read(user.id));
+      }
+      if (req.method==="POST" && url.pathname==="/api/coach") {
+        requireRole("student","teacher");
+        const {coach}=await import("./backend/coach.js");
+        const control=new AbortController();
+        res.once("close",()=>control.abort());
+        const d=await body(req);
+        if(user.role==="student"&&!shared.journey.caps(user)[d?.task==="writing"?"writing":"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
+        return json(res,200,await coach(user,d,control.signal));
+      }
+      if (url.pathname === "/api/coursework") {
+        requireRole("student","teacher","admin");
+        const input=req.method==="POST"?await body(req):null;
+        const rules=user.role==="student"?shared.journey.caps(user):null;
+        if(req.method==="POST"){
+          if(rules)checkCoursework(input?.operations,rules);
+          shared.courses.write(user,input?.operations);
+        }
+        return json(res,200,visibleCoursework(shared.courses.snapshot(user),rules));
+      }
+      if (req.method === "GET" && url.pathname === "/api/library") {
+        requireRole("teacher","admin","student"); return json(res,200,shared.library());
+      }
+      if (url.pathname.startsWith("/api/sources") || url.pathname === "/api/youtube/channel") {
+        requireRole("teacher","admin");
+        if (req.method==="GET" && url.pathname==="/api/youtube/channel") return json(res,200,await discover(url.searchParams.get("channel")));
+        if (req.method==="GET" && url.pathname==="/api/sources") return json(res,200,shared.manage());
+        if (req.method==="POST" && url.pathname==="/api/sources/import") {
+          const {channel,sourceId}=await body(req);
+          const feed=await discover(channel);
+          try { shared.import(feed,sourceId); } catch(e) { if (e.code) throw e; fail(409,e.message); }
+          return json(res,200,{name:feed.name,count:feed.videos.length});
+        }
+        if(req.method==="POST" && url.pathname==="/api/sources/edit") {
+          try { shared.edit(await body(req)); } catch(e) { if (e.status || e.code) throw e; fail(400,e.message); }
+          return json(res,200,{ok:true});
+        }
+      }
+      if (req.method==="GET" && url.pathname==="/api/admin/system"){
+        requireRole("admin");
+        return json(res,200,await diagnostics(dataDir,shared,studio));
+      }
+      if (req.method === "POST" && url.pathname === "/api/video/sync") {
+        requireRole("student");
+        const data = await body(req);
+        const userId = validUser(data.userId);
+        if (userId !== user.id) fail(403,"Sai chủ sở hữu dữ liệu.");
+        const library = data.library ?? [];
+        const progress = data.progress ?? [];
+        if (!Array.isArray(library) || !Array.isArray(progress) || library.length > 500 || progress.length > 500)
+          throw Object.assign(new Error("Danh sách video vượt giới hạn."), { status: 400 });
+        for (const row of library) {
+          if (!row || !validYoutubeId(row.youtubeId) || typeof row.title !== "string" || !row.title.trim() || row.title.length > 120)
+            throw Object.assign(new Error("Thông tin video YouTube không hợp lệ."), { status: 400 });
+          row.studentId = userId;
+        }
+        const checked = progress.map(row => validateProgress(row, userId))
+          .filter(row=>row.lessonId<2000000000||studio.owns(userId,row.lessonId));
+        const saved = await updateVideoState(userId, next => {
+          mergeRows(next.library, library, userId, "youtubeId");
+          mergeRows(next.progress, checked, userId, "lessonId");
+        });
+        return json(res, 200, saved);
+      }
+      const removeMatch = url.pathname.match(/^\/api\/video\/library\/([A-Za-z0-9_-]{11})$/);
+      if (req.method === "DELETE" && removeMatch) {
+        requireRole("student");
+        const userId = validUser(url.searchParams.get("userId"));
+        if (userId !== user.id) fail(403,"Sai chủ sở hữu dữ liệu.");
+        const saved = await updateVideoState(userId, next => {
+          next.library = next.library.filter(row => !(row.studentId === userId && row.youtubeId === removeMatch[1]));
+        });
+        return json(res, 200, saved);
+      }
+      return json(res, 404, { error: "Không tìm thấy API." });
+    }
+
+    if (!new Set(["GET", "HEAD"]).has(req.method)) return json(res, 405, { error: "Phương thức không hỗ trợ." });
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/") pathname = "/index.html";
+    let file = path.resolve(root, `.${pathname}`);
+    if (!file.startsWith(`${root}${path.sep}`)) return json(res, 403, { error: "Đường dẫn không hợp lệ." });
+    if (file.startsWith(path.join(root,"local-data")+path.sep) || file === dataDir || file.startsWith(`${dataDir}${path.sep}`) || [".git", ".aws", ".codex", ".agents"].some((name) => file.includes(`${path.sep}${name}${path.sep}`)) || path.basename(file).startsWith(".env"))
+      return json(res, 404, { error: "Không tìm thấy tệp." });
+    // Windows trả "pages\\x.html"; chuẩn hóa về "/" để danh sách cho phép bên dưới khớp trên mọi hệ điều hành.
+    const relative = path.relative(root,file).split(path.sep).join("/");
+    if(["js/domain/exam-bank.js","js/domain/placement-bank.js"].includes(relative.toLowerCase()))return json(res,404,{error:"Không tìm thấy tệp."});
+    const permitted=/^(index\.html|404\.html|db\.json|(?:css|assets|js|pages)\/.+)$/.test(relative);
+    let contents,code=200;
+    if(permitted)try{contents=await readFile(file);}
+    catch(e){if(!["ENOTDIR","ENOENT","EISDIR"].includes(e.code))throw e;}
+    if(!contents){
+      if(!req.headers.accept?.includes("text/html"))return json(res,404,{error:"Không tìm thấy tệp."});
+      code=404;
+      file=path.join(root,"404.html");
+      contents=await readFile(file);
+    }
+    // Keep the full seed inside the service. Public pages need only sample material.
+    if(["db.json","assets/data/db.json"].includes(relative.toLowerCase())){
+      const token=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
+      const seed=JSON.parse(contents.toString());
+      for(const k of ["users","assignments","submissions","quizResults","progressLogs","cardReviews","reviewPlans","personalWords","drafts","videoProgress"])seed[k]=[];
+      const member=shared.user(token);
+      if(!member){
+        seed.quizzes=seed.quizzes.slice(0,1);
+        seed.listeningLessons=seed.listeningLessons.slice(0,1);
+        seed.vocabSets=seed.vocabSets.slice(0,1);
+        seed.flashcards=seed.flashcards.filter(c=>c.setId===seed.vocabSets[0]?.id).slice(0,10);
+        seed.videoLessons=seed.videoLessons.slice(0,2);
+        seed.videoRecommendations=[];
+      }
+      for(const k of ["quizzes","listeningLessons","vocabSets","flashcards","videoLessons"])for(const item of seed[k]){
+        delete item.ownerId;delete item.teacherId;
+      }
+      if(!member||member.role==="student")visibleCoursework(seed,shared.journey.caps(member));
+      contents=JSON.stringify(seed);
+    }
+    if(["js/domain/grammar-course.js","js/domain/grammar-scenes.js"].includes(relative.toLowerCase())){
+      const session=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
+      const member=shared.user(session);
+      if(!member||member.role==="student"&&["off","maintenance"].includes(shared.journey.caps(member).grammar?.mode)){
+        const open=!member&&!["off","maintenance"].includes(shared.journey.caps(null).grammar.mode);
+        const samples=JSON.stringify(open?course.filter(item=>trialLessons.includes(item.id)):[]);
+        contents=relative.toLowerCase().endsWith("course.js")?
+          `export const course=${samples};export const trialLessons=${JSON.stringify(trialLessons)};`:
+          `export const lessons=${samples};export const days=${JSON.stringify(days)};export ${timeline.toString()}`;
+      }
+    }
+    if (file.endsWith(".html")) {
+      if(process.env.LF_LIVE_PREVIEW==="1"&&process.env.LF_HOSTED!=="1"&&process.env.HOST==="127.0.0.1"&&req.socket.remoteAddress==="127.0.0.1"){
+        contents=contents.toString().replace("<head>",'<head><script defer src="/js/live-preview.js"></script>');
+      }
+      const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
+      const student=shared.user(token);
+      if(student?.role==="student"){
+      const blocked=Object.entries(shared.journey.caps(student)).filter(([,r])=>["off","maintenance"].includes(r.mode)).map(([k])=>k);
+      contents=contents.toString().replace("<head>",'<head><meta name="lf-blocked" content="'+blocked.join(",")+'">');
+      const profile=encodeURIComponent(JSON.stringify({id:student.id,name:student.name,level:student.level,role:student.role,preferences:shared.preferences.read(student.id)}));
+      contents=contents.toString().replace("<head>", `<head><meta name="lf-clock" content="${Date.now()}"><meta name="lf-member" content="${profile}">`);
+      }
+    }
+    if (file.endsWith(".html")) contents = contents.toString().replace("<head>", '<head><meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
+
+    res.writeHead(code, { "Cache-Control": "no-store", "Content-Type": mime[path.extname(file)] || "application/octet-stream", "X-Content-Type-Options": "nosniff" });
+    res.end(req.method === "HEAD" ? undefined : contents);
+  } catch (error) {
+    if(res.headersSent||res.destroyed)return res.destroy();
+    const status=error.status || (error.code==="ENOENT"?404:error instanceof URIError?400:500);
+    json(res,status,{error:error.status?error.message:status===404?"Không tìm thấy tệp.":status===400?"Liên kết không hợp lệ.":"Máy chủ đang bận. Vui lòng thử lại."});
+  }
+});
+
+const mailTimer=setInterval(()=>shared.admit.flush().catch(()=>{}),30000);
+mailTimer.unref();
+server.once("close",()=>{clearInterval(mailTimer);studio.close();shared.close();});
+for (const signal of ["SIGTERM","SIGINT"]) process.once(signal,()=>{
+  server.close();
+  server.closeIdleConnections();
+});
+state = await loadState();
+const host = process.env.HOST || "127.0.0.1";
+server.listen(port, host, () => console.log(`LinguaFlow: http://${host}:${server.address().port}`));
