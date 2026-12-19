@@ -44,7 +44,7 @@ export function createStudio(dir,{body,json,removeProgress}) {
   const previews=captionCache();
   const folder = join(dir,"private-media");
   const tools = process.env.LF_VIDEO_TOOLS || join(dir,"video-tools");
-  const python = join(tools,"bin/python");
+  const python = join(tools,process.platform==="win32"?"Scripts/python.exe":"bin/python");
   const viDir=process.env.LF_VI_TOOLS||join(tools,"vi");
   const viPython=join(viDir,"bin/python");
   const viScript=fileURLToPath(new URL("vietnamese.py",import.meta.url));
@@ -67,8 +67,10 @@ export function createStudio(dir,{body,json,removeProgress}) {
       }catch{fail("Bộ dịch tiếng Việt chưa phản hồi. Hãy thử lại.",503)}
     });
   }
+  // Recheck after setup or when the user reopens Studio. Share concurrent probes.
   let probe;
-  function capabilities(){
+  function capabilities(refresh=false){
+    if(refresh)probe=undefined;
     return probe??=Promise.all([
       run("ffmpeg",["-version"],5000).then(()=>true,()=>false),
       run("ffprobe",["-version"],5000).then(()=>true,()=>false),
@@ -168,7 +170,7 @@ export function createStudio(dir,{body,json,removeProgress}) {
   const handler=async (req,res,url,owner) => {
     const route=url.pathname.slice("/api/studio".length), method=req.method;
     const reply=data=>json(res,200,data);
-    if(route==="/status"&&method==="GET")return reply(await capabilities());
+    if(route==="/status"&&method==="GET")return reply(await capabilities(true));
     if(route==="/vietnamese"&&method==="POST")return reply(await translate((await body(req))?.lines));
     if(route==="/analyze"&&method==="POST"){
       const data=await body(req);
@@ -198,10 +200,11 @@ export function createStudio(dir,{body,json,removeProgress}) {
     if(route==="/captions" && method==="POST") {
       const id=youtubeVideoId((await body(req))?.url);
       if(!id) fail("Cần liên kết YouTube HTTPS hợp lệ.");
-      if(!(await capabilities()).youtube)fail("Máy chủ thiếu bộ đọc YouTube. Hãy dùng phụ đề SRT/VTT.",503);
+      if(!(await capabilities()).youtube && !(await capabilities(true)).youtube)
+          fail("Thiếu bộ đọc YouTube. Trên máy chạy LinguaFlow, chạy npm run setup:captions rồi thử lại. Bạn cũng có thể nhập SRT/VTT.",503);
       return reply(await previews.get(owner,id,()=>task(async()=>{
         let cues;
-        try {cues=JSON.parse(await run(python,["-B",worker,"youtube",id],30000));}
+        try {cues=JSON.parse(await run(python,["-B",worker,"youtube",id],60000));}
         catch(error){
           if(error.killed||error.code===75)
             fail("YouTube phản hồi chậm. Thử lại hoặc nhập phụ đề SRT/VTT.",504);

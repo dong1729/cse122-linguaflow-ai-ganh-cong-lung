@@ -39,7 +39,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
     </div><div id="vs-editor" hidden></div><div id="vs-library"></div>`;
   service("/status").then(r=>{
     const methods=[r.youtube&&"YouTube",r.whisper&&"Whisper",r.vietnamese&&"Anh–Việt",r.embedded&&"Phụ đề nhúng",r.subtitles&&"SRT/VTT"].filter(Boolean);
-    $("#vs-tools",host).textContent="Đã kết nối · "+methods.join(" · ");
+    $("#vs-tools",host).textContent="Đã kết nối · "+methods.join(" · ")+(r.youtube?"":" · Muốn đọc YouTube tự động, chạy npm run setup:captions trên máy chủ.");
   }).catch(()=>{$("#vs-tools",host).textContent="Không kết nối được dịch vụ phụ đề. Hãy kiểm tra lại phiên đăng nhập."});
   const editor=$("#vs-editor",host), library=$("#vs-library",host);
   function render() {
@@ -84,9 +84,9 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
       <div class="vs-fields"><label id="vs-file-wrap">Video MP4 hoặc WebM<input type="file" id="vs-file" accept=".mp4,.webm"></label>
       <label id="vs-url-wrap">Liên kết YouTube<input type="url" id="vs-url" placeholder="https://youtu.be/…" value="${esc(url)}"></label>
       <label>Tên bài học<input id="vs-title" required maxlength="120" placeholder="Ví dụ, Một ngày ở trường" value="${esc(title)}"></label></div>
-      <div id="vs-source" hidden></div><label>Nguồn lời thoại<select id="vs-method"><option value="auto">Tự động nhận diện tiếng Anh</option><option value="manual">Nhập phụ đề SRT / VTT</option></select></label>
-      <div id="vs-import" hidden><label>Chọn tệp UTF-8<input type="file" id="vs-sub" accept=".srt,.vtt"></label>
-      <label>Hoặc dán nội dung có mốc thời gian<textarea id="vs-text" maxlength="300000" rows="5" placeholder="00:00:00,000 --> 00:00:03,000&#10;Welcome to the library."></textarea></label>
+      <div id="vs-source" hidden></div><label>Nguồn lời thoại<select id="vs-method"><option value="auto">Tự động nhận diện tiếng Anh</option><option value="manual">Nhập phụ đề SRT / VTT hoặc bản chép lời</option></select></label>
+      <div id="vs-import" hidden><label>Chọn tệp UTF-8<input type="file" id="vs-sub" accept=".srt,.vtt,.txt"></label>
+      <label>Hoặc dán bản chép lời có mốc 0:00, 0:05… (giây kết thúc dòng cuối được ước tính nếu thiếu thời lượng)<textarea id="vs-text" maxlength="300000" rows="5" placeholder="00:00:00,000 --> 00:00:03,000&#10;Welcome to the library."></textarea></label>
       <label id="vs-length">Thời lượng YouTube tính bằng giây (để trống sẽ dùng mốc cuối)<input type="number" id="vs-duration" min="1" max="7200"></label></div>
       <p id="vs-privacy"></p><button class="btn primary" id="vs-analyze">Phân tích video →</button></fieldset>
       </form><div id="vs-review"></div><p id="vs-status" role="status"></p>
@@ -182,7 +182,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
         </div>
         <details class="vs-translate"><summary>Ghép bản dịch tiếng Việt từ SRT / VTT</summary>
           <p>Chọn tệp tiếng Việt có cùng mốc thời gian. Xem lại bản ghép trước khi lưu bài.</p>
-          <label>Phụ đề tiếng Việt<input type="file" id="vs-vi" accept=".srt,.vtt"></label>
+          <label>Phụ đề tiếng Việt<input type="file" id="vs-vi" accept=".srt,.vtt,.txt"></label>
           <button type="button" class="btn" id="vs-align">Ghép theo thời gian</button>
           <button type="button" class="btn" id="vs-undo-vi" hidden>Hoàn tác ghép</button>
           <p id="vs-aligned" role="status"></p></details>
