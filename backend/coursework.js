@@ -1,3 +1,4 @@
+import {addCampus} from "../js/domain/campus.js";
 import {validateCategory, byOrder} from "../js/domain/taxonomy.js";
 import { recordings } from "./recordings.js";
 import { learning } from "./learning.js";
@@ -13,6 +14,11 @@ export function coursework(db) {
 
     const state=Object.fromEntries(entities.map(e=>[e,["assignments","submissions","drafts"].includes(e)?[]:seed[e]||[]]));
     db.prepare("INSERT INTO coursework VALUES(1,?)").run(JSON.stringify(state));
+  }
+  // Install once, preserving local IDs, edits and archived material.
+  const catalog = JSON.parse(db.prepare("SELECT data FROM coursework WHERE id=1").get().data);
+  if (catalog.campusVersion !== 1) {
+    db.prepare("UPDATE coursework SET data=? WHERE id=1").run(JSON.stringify(addCampus(catalog)));
   }
   const read=()=>{
     const s=JSON.parse(db.prepare("SELECT data FROM coursework").get().data);
