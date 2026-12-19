@@ -49,6 +49,7 @@ const navigation = {
 if(sharedBackend) for(const role of ["teacher","admin"])
   navigation[role][0].items.push(["reviews","Hồ sơ đầu vào","clipboard"]);
 if(sharedBackend)navigation.admin[0].items.push(["features","Điều hành","settings"]);
+if(sharedBackend)for(const role of ["teacher","admin"])navigation[role][1].items.push(["student-grammar","Giáo trình ngữ pháp","book"]);
 const navItems = (name) => navigation[name].flatMap((group) => group.items);
 const navMarkup = (groups, currentPage) =>
   groups
@@ -342,6 +343,10 @@ async function render() {
     if (sharedBackend && page === "content-sources") context.api = await managementApi();
     if (sharedBackend && page === "student-video") context.sharedLibrary = await request("library");
     // Màn dùng chung có nhiều vai trò: chọn module theo vai trò của người đang đăng nhập.
+    if(sharedBackend && page==="student-grammar" && !(user.role==="student" && location.search.includes("classic=1"))){
+      await (await import("./components/grammar/index.js")).mountGrammar(context);
+      return;
+    }
     if (user.role === "student") await (await import("./modules/student.js")).renderStudent(page, context);
     if(features)(await import("./modules/guides.js")).guide(page,features,user).catch(()=>toast("Chưa tải được hướng dẫn.","error"));
     if (user.role === "teacher") await (await import("./modules/teacher.js")).renderTeacher(page, context);

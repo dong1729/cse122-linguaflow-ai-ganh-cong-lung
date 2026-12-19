@@ -1,0 +1,188 @@
+.gc {
+  --line: color-mix(in srgb, currentColor 15%, transparent);
+  --tint: color-mix(in srgb, currentColor 5%, transparent);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  max-width: 1420px;
+  margin: auto;
+}
+.gc .gc-top,
+.gc .row,
+.gc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.gc .gc-top {
+  justify-content: space-between;
+}
+.gc small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+.gc h1,
+.gc h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+  margin: 8px 0 16px;
+}
+.gc h3 {
+  margin: 24px 0 12px;
+}
+.gc-grid {
+  display: grid;
+  grid-template-columns: minmax(205px, 29%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+.gc-tree,
+.gc article,
+.gc fieldset,
+.gc-box,
+.gc blockquote {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  min-width: 0;
+}
+.gc-tree,
+.gc article {
+  background: color-mix(in srgb, var(--surface, #fff) 70%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 36px #10101008;
+}
+.gc-tree {
+  position: sticky;
+  top: 86px;
+  max-height: 76vh;
+  overflow: auto;
+}
+.gc article {
+  padding: clamp(16px, 3vw, 36px);
+}
+.gc summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 10px 0;
+}
+.gc-tree details {
+  border-top: 1px solid var(--line);
+}
+.gc .gc-leaf,
+.gc-tabs button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.gc .gc-leaf {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+}
+.gc button:hover,
+.gc-tabs,
+.gc-box,
+.gc blockquote,
+.gc th {
+  background: var(--tint);
+}
+.gc button[aria-pressed="true"],
+.gc [data-do="save"],
+.gc .primary {
+  background: #19191b;
+  color: white;
+}
+.gc-tabs {
+  padding: 5px;
+  border-radius: 16px;
+  margin: 24px 0;
+}
+.gc table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.gc td,
+.gc th {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: pre-line;
+}
+.gc .gc-box,
+.gc blockquote,
+.gc fieldset,
+.gc label {
+  display: block;
+  margin: 16px 0;
+}
+.gc p {
+  white-space: pre-line;
+  color: inherit;
+}
+.gc .gc-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.gc .gc-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #222;
+}
+.gc .gc-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 12px;
+}
+.gc textarea,
+.gc select,
+.gc input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.gc [hidden] {
+  display: none !important;
+}
+.gc #gc-score {
+  font-weight: bold;
+  margin-top: 14px;
+}
+.gc [data-do$="Delete"] {
+  color: #af3333;
+}
+[data-theme="dark"] .gc article,
+[data-theme="dark"] .gc-tree {
+  background: #161618df;
+  color: #eee;
+}
+[data-theme="dark"] .gc button[aria-pressed="true"] {
+  background: white;
+  color: #222;
+}
+@media (max-width: 760px) {
+  .gc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gc-tree {
+    position: static;
+    max-height: 50vh;
+  }
+  .gc-tabs button {
+    flex: 1 1 40%;
+  }
+  .gc fieldset {
+    padding: 12px;
+  }
+}
