@@ -281,7 +281,7 @@ async function render() {
       location.replace(href("register")+"?from=link&next="+encodeURIComponent(LFSession.here()));return;
     }
     if (sharedBackend && !declaredRoles.includes(user?.role)) {
-      $("#app").innerHTML = `<main class="card" style="max-width:500px;margin:60px auto"><h1>${user ? "Bạn không có quyền mở trang này" : "Đăng nhập để tiếp tục"}</h1><a class="btn primary" href="${user ? href(user.role+"-dashboard") : href("index")+"?login=1&next="+encodeURIComponent(LFSession.here())}">${user ? "Về tổng quan" : "Đăng nhập"}</a></main>`;
+      $("#app").innerHTML = `<main class="card access-denied"><h1>${user ? "Bạn không có quyền mở trang này" : "Đăng nhập để tiếp tục"}</h1><a class="btn primary" href="${user ? href(user.role+"-dashboard") : href("index")+"?login=1&next="+encodeURIComponent(LFSession.here())}">${user ? "Về tổng quan" : "Đăng nhập"}</a></main>`;
       return;
     }
     if (sharedBackend && user) {
@@ -295,7 +295,7 @@ async function render() {
     // Chặn truy cập đường dẫn sai vai trò; không tự đăng nhập tài khoản đặc quyền.
     if (!user || user.status !== "active" || !declaredRoles.includes(user.role)) {
       $("#app").innerHTML =
-        `<header class="guest-header">${brand}</header><main id="main" class="card" style="max-width:650px;margin:60px auto">${empty("Chọn tài khoản để tiếp tục", "Đây là đăng nhập mô phỏng. Chọn đúng vai trò để mở không gian tương ứng.")}<div class="stack">${db.users
+        `<header class="guest-header">${brand}</header><main id="main" class="card demo-login">${empty("Chọn tài khoản để tiếp tục", "Đây là đăng nhập mô phỏng. Chọn đúng vai trò để mở không gian tương ứng.")}<div class="stack">${db.users
           .filter((u) => u.status === "active" && declaredRoles.includes(u.role))
           .map(
             (u) =>

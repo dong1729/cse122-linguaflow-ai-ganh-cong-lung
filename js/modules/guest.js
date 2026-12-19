@@ -100,7 +100,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
     $("#editor [type=submit]").textContent = "Vào không gian học tập";
   };
   if(trialUser && page==="register"){
-    $("#main").innerHTML=`<section class="card" style="max-width:560px;margin:6vh auto"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
+    $("#main").innerHTML=`<section class="card trial-entry"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
     $("#trial-start").onclick=()=>login(trialUser);
     $("#trial-role").onclick=()=>$("#login").click();
     return;
@@ -177,7 +177,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
           { id: "student", name: "Sinh viên" },
           { id: "teacher", name: "Giảng viên" },
         ],
-      )}${select("level", "Cấp độ đầu vào", ["A2", "B1", "B2", "C1"], "B1")}<label class="row"><input name="terms" type="checkbox" required>Tôi hiểu dữ liệu chỉ được lưu trên trình duyệt.</label><p class="form-error" role="alert"></p><button class="btn primary" style="width:100%">Tạo tài khoản và bắt đầu</button></form></div>`;
+      )}${select("level", "Cấp độ đầu vào", ["A2", "B1", "B2", "C1"], "B1")}<label class="row"><input name="terms" type="checkbox" required>Tôi hiểu dữ liệu chỉ được lưu trên trình duyệt.</label><p class="form-error" role="alert"></p><button class="btn primary register-submit">Tạo tài khoản và bắt đầu</button></form></div>`;
     if (sharedBackend) {
       const form = $("#register-form");
       form.elements.role.closest("label").outerHTML = field("password","Mật khẩu","","password",'required minlength="10" maxlength="200" autocomplete="new-password"');

@@ -252,6 +252,37 @@ export function createStudio(dir,{body,json,removeProgress}) {
     }
     fail("Không có thao tác này.",404);
   };
+  // A short mono sample goes straight to the existing local Whisper worker.
+  // Separate permission from video. Share the CPU slot, never keep the voice.
+  const recent=new Map();
+  handler.recognize=async (req,owner)=>{
+    if(req.headers["x-lf-consent"]!=="once")fail("Cần đồng ý gửi bản thu này.",400);
+    if(req.headers["content-type"]!=="application/octet-stream")fail("Cần âm thanh PCM 16 kHz.",415);
+    const length=Number(req.headers["content-length"]);
+    if(!Number.isInteger(length)||length%2||length<12800||length>960000)
+      fail("Cần bản thu từ 0,4 đến 30 giây.",413);
+    if(!existsSync(python)||!existsSync(join(tools,"ggml-base.en.bin")))
+      fail("Máy chủ chưa có Whisper. Bạn vẫn có thể gõ lại để đối chiếu.",503);
+    for(const [id,t] of recent)if(t<Date.now()-60000)recent.delete(id);
+    const last=recent.get(owner);
+    if(last && last>Date.now()-5000)fail("Hãy đợi 5 giây trước lần đối chiếu tiếp theo.",429);
+    return task(async()=>{
+      recent.set(owner,Date.now());
+      const chunks=[];
+      for await(const chunk of req)chunks.push(chunk);
+      const data=Buffer.concat(chunks);
+      if(data.length!==length)fail("Bản thu chưa tải xong.");
+      let text;
+      try{
+        const work=exec(python,["-I","-B",worker,"practice","-"],{timeout:45000,maxBuffer:200000,killSignal:"SIGKILL"});
+        work.child.stdin.on("error",()=>{});
+        work.child.stdin.end(data);
+        text=JSON.parse((await work).stdout).map(s=>s.text).join(" ").trim();
+      }catch{fail("Chưa nhận dạng được. Bạn có thể gõ lại câu vừa đọc.",503)}
+      if(!text||text.length>480)fail("Chưa nghe rõ lời. Hãy thu lại ở nơi yên tĩnh.",422);
+      return {text};
+    });
+  };
   handler.owns=(owner,id)=>!!db.prepare("SELECT 1 FROM studio WHERE owner=? AND id=? AND payload IS NOT NULL").get(owner,id-2000000000);
   handler.ready=()=>!!db.prepare("SELECT 1 FROM studio LIMIT 1").all();
   handler.close=()=>{clearInterval(timer);clearInterval(purge);previews.clear();db.close();};

@@ -1,3 +1,5 @@
+import {ipaSession} from "./ipa-session.js";
+import {dayOf} from "../domain/reward-engine.js";
 import { skillBanner } from "../components/learning-art.js";
 import {
   $,
@@ -37,20 +39,23 @@ export function pronunciation({ api, user, cleanup }) {
   const words = (db.flashcards || [])
     .filter((card) => (card.publicationStatus || "active") === "active")
     .sort((a, b) => a.level.localeCompare(b.level) || a.word.localeCompare(b.word));
+  const wordIds=new Set(words.map(w=>w.id));
+  const wordLogs=()=>api.snapshot().progressLogs.filter(l=>l.studentId===user.id&&l.kind==="pronunciation");
+  const todayIds=()=>new Set(wordLogs().filter(l=>l.date===dayOf(new Date())).map(l=>l.resourceId));
   const doneIds = new Set(
     (db.progressLogs || [])
-      .filter((log) => log.studentId === user.id && log.kind === "pronunciation")
+      .filter((log) => log.studentId === user.id && log.kind === "pronunciation" && wordIds.has(log.resourceId))
       .map((log) => log.resourceId),
   );
   let selected = words[0] || null;
   let selectedGroup = "";
   let recorder = null;
 
-  root.innerHTML =
+  root.innerHTML = `<div class="ipa-lab ipa-app" id="ipa-course"></div><div id="ipa-bank">`+
     skillBanner({
       skill: "pronunciation",
       label: "Luyện phát âm",
-      title: "Phát âm rõ từng từ",
+      title: "Kho từ theo cấp độ",
       description: "Nghe mẫu, xem IPA, thu giọng và tự đối chiếu.",
       detail: `${words.length} từ có IPA`,
     }) +
@@ -71,7 +76,23 @@ export function pronunciation({ api, user, cleanup }) {
         <div class="study-list" id="pronounce-list"></div>
       </section>
       <section class="card pronounce-studio pronounce-artwork" id="pronounce-studio" aria-live="polite"></section>
-    </div>`;
+    </div></div>`;
+
+  const disposeCourse=ipaSession($("#ipa-course"),{
+    student:user.id,logs:wordLogs,bank:$("#ipa-bank"),
+    onLeaveBank:()=>{recorder?.reset();},
+    save:async data=>{
+      const date=dayOf(new Date());
+      await api.transaction((current,put)=>{
+        const resourceId=data.resourceId;
+        const eventId=data.eventId||`pair:${date}:${resourceId}`;
+        if(current.progressLogs.some(l=>l.studentId===user.id&&l.eventId===eventId))return;
+        put("progressLogs",{...data,studentId:user.id,kind:"pronunciation",eventId,
+          minutes:data.minutes??1,date,status:"completed"});
+      });
+      refreshGamify();
+    }
+  });
 
   function groupStats() {
     const map = new Map();
@@ -122,7 +143,7 @@ export function pronunciation({ api, user, cleanup }) {
       button.onclick = () => {
         selectedGroup = button.dataset.group;
         const rows = visibleWords();
-        if (selected && !rows.some((card) => card.id === selected.id)) {
+        if (!selected || !rows.some((card) => card.id === selected.id)) {
           selected = rows[0] || null;
           renderStudio();
         }
@@ -135,6 +156,9 @@ export function pronunciation({ api, user, cleanup }) {
       nextButton.onclick = () => {
         if (!next) return;
         selectedGroup = "";
+        $("#pronounce-search").value="";
+        $("#pronounce-level").value="";
+        $("#pronounce-type").value="";
         selected = next;
         renderOverview();
         renderList();
@@ -198,6 +222,7 @@ export function pronunciation({ api, user, cleanup }) {
       return;
     }
     const card = selected;
+    const doneToday=todayIds().has(card.id);
     host.innerHTML = `<div class="studio-hero">
         <div class="row between studio-topline"><span class="studio-kicker">Từ đang luyện</span><span class="badge">${esc(card.level)} · ${esc(TYPES[card.type] || card.type)}</span></div>
         <h2 class="studio-word" lang="en">${esc(card.word)}</h2>
@@ -225,7 +250,7 @@ export function pronunciation({ api, user, cleanup }) {
         </div>
         <div class="studio-mark">
           <p class="small muted">Chỉ đánh dấu khi bạn đã nghe lại và tự thấy rõ hơn. Hoạt động này không được tính như điểm phát âm.</p>
-          <button type="button" class="btn soft" data-mark ${doneIds.has(card.id) ? "disabled" : ""}>${doneIds.has(card.id) ? "Đã luyện hôm nay" : "Đánh dấu đã luyện"}</button>
+          <button type="button" class="btn soft" data-mark ${doneToday ? "disabled" : ""}>${doneToday ? "Đã luyện hôm nay" : "Đánh dấu đã luyện"}</button>
         </div>
         <details class="studio-details"><summary>Không có microphone?</summary><p>Nghe từ và câu mẫu, đọc to theo nhịp, sau đó so sánh với IPA. Bạn vẫn có thể đánh dấu đã luyện thủ công.</p></details>
       </div>`;
@@ -272,7 +297,7 @@ export function pronunciation({ api, user, cleanup }) {
     $("[data-record]", host).onclick = () => {
       if (["requesting", "recording", "stopping"].includes(instance.getState().state))
         return;
-      speechSynthesis.cancel();
+      globalThis.speechSynthesis?.cancel();
       audio.pause();
       void instance.start();
     };
@@ -287,7 +312,7 @@ export function pronunciation({ api, user, cleanup }) {
     };
     $("[data-mark]", host).onclick = (event) =>
       busy(event.currentTarget, async () => {
-        const date = new Date().toLocaleDateString("en-CA");
+        const date = dayOf(new Date());
         await api.transaction((current, put) => {
           const exists = current.progressLogs.some(
             (log) =>
@@ -301,6 +326,7 @@ export function pronunciation({ api, user, cleanup }) {
             studentId: user.id,
             kind: "pronunciation",
             resourceId: card.id,
+            eventId: `word-ipa:${date}:${card.id}`,
             minutes: 1,
             date,
             status: "completed",
@@ -316,10 +342,14 @@ export function pronunciation({ api, user, cleanup }) {
       });
   }
 
-  $("#pronounce-search").oninput = renderList;
+  $("#pronounce-search").oninput = ()=>{
+    const rows=visibleWords();
+    if(!rows.includes(selected)){selected=rows[0]||null;renderStudio()}
+    renderList();
+  };
   $("#pronounce-level").onchange = () => {
     const rows = visibleWords();
-    if (selected && !rows.some((card) => card.id === selected.id)) {
+    if (!selected || !rows.some((card) => card.id === selected.id)) {
       selected = rows[0] || null;
       renderStudio();
     }
@@ -327,14 +357,15 @@ export function pronunciation({ api, user, cleanup }) {
   };
   $("#pronounce-type").onchange = () => {
     const rows = visibleWords();
-    if (selected && !rows.some((card) => card.id === selected.id)) {
+    if (!selected || !rows.some((card) => card.id === selected.id)) {
       selected = rows[0] || null;
       renderStudio();
     }
     renderList();
   };
   cleanup(() => {
-    speechSynthesis.cancel();
+    disposeCourse();
+    globalThis.speechSynthesis?.cancel();
     recorder?.dispose();
     recorder = null;
   });

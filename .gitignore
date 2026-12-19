@@ -33,3 +33,4 @@ output/
 *.key
 *.argosmodel
 *.tar.gz
+!assets/video/trial-ipa/*.mp4

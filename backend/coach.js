@@ -2,6 +2,7 @@ import {ai} from "./ai-provider.js";
 const {credential,model}=ai;
 
 const instructions = {
+  pronunciation:'For this English IPA symbol and the supplied example words, give one brief Vietnamese articulation tip and one short English practice sentence. Return {tip:string, practice:string}. You have no recording. Never score, diagnose the learner, or claim to have heard them.',
   writing:'Find ONE clear grammar issue. Preserve intended meaning and tense. For stative verbs expressing opinions, prefer the simple present, for example "I agree". Return {original:exact unique substring, replacement:English, reason:Vietnamese explanation}. Do not rewrite the whole draft.',
   chat:'Return {reply:one short natural English response in character, hint:one Vietnamese suggestion for the next turn}. Do not award points.',
   explain:'Using the approved solution only, return {reason:one Vietnamese explanation, example:new English example, retry:new English practice question}.',
@@ -12,6 +13,7 @@ function fail(message,status=422){throw Object.assign(Error(message),{status})}
 const clean=(s,max=450)=>typeof s==="string" && s.trim().length>0 && s.length<=max && !/[<>\u0000-\u0008]/.test(s);
 export function checkResponse(task,data,result){
   const requireText=(k)=>{if(!clean(result?.[k]))fail("Gợi ý còn thiếu dữ liệu.");return result[k].trim()};
+  if(task==="pronunciation")return {tip:requireText("tip"),practice:requireText("practice")};
   if(task==="writing"){
     const original=requireText("original"),replacement=requireText("replacement"),start=data.text.indexOf(original);
     if(start<0||start!==data.text.lastIndexOf(original)||original===replacement)fail("Không định vị được câu cần sửa.");
