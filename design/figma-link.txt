@@ -1,13 +1,13 @@
 Project: LinguaFlow_CSE122_67TTNT02_M1
 Group: AI Gánh Còng Lưng
 Class: CSE122-67TTNT02
-Status: Chưa có link Figma/Canva của bộ Mốc 1 được xác nhận trong yêu cầu này.
-Design URL: Chưa xác nhận
+Status: Có 16 frame Desktop nhập từ bản demo ~/Downloads/lingflow-main, nhóm theo 4 vai trò. Còn Mobile, states, prototype và xác nhận quyền xem của giảng viên.
+Design URL: https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2
 Prototype URL: Chưa xác nhận
-Tool selected: Nhóm chọn Figma hoặc Canva
+Tool selected: Figma Design
 Owner: NGUYEN ANH DUONG phối hợp cả nhóm
 Reviewer: NGUYỄN HOÀ ĐÔNG; PHAM XUAN PHU
-Last reviewed: Chưa review file online
+Last reviewed: Codex kiểm layer ngày 18/12/2026; nhóm chưa review.
 
 Local starter assets:
 - design/wireframes/index.html

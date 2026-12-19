@@ -200,3 +200,7 @@ Nhóm phải bổ sung link GitHub, PR, thiết kế, bảng LMS và minh chứn
 ## Mở rộng học qua video
 
 Sinh viên: [Học qua video](pages/student-video.html), cũng có trong sidebar/dashboard. Giảng viên: [Xây dựng học liệu → Video](pages/teacher-content-build.html). Đây là màn mở rộng, không thay bất kỳ màn nào trong 16 core. Có 3 MP4 bài giảng gốc A2/B1/B2, transcript EN/VI theo mốc, tra từ/Cần ôn, bài tập và tiến độ từng SV. Backend JSON cục bộ hướng dẫn tại [docs/video-backend.md](docs/video-backend.md); chạy với `npm start`. Xem [kiến trúc video](docs/video-learning.md) và [kết quả kiểm chứng trước đó](docs/video-verification.md).
+
+## Mốc 2 · Giao diện và kiểm thử
+
+[Báo cáo và phân công](docs/milestone-2-submission.md) · [Thiết kế Figma](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2) · [Khai báo AI](docs/ai-usage-report.md)
