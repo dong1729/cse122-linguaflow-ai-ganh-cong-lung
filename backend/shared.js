@@ -89,6 +89,9 @@ export function sharedStore(dir) {
   // Tài khoản đã có bài giao/bài nộp/học liệu thì không đổi vai trò (giữ lịch sử đúng nghĩa).
   function hasHistory(id) {
     const s = JSON.parse(db.prepare("SELECT data FROM coursework").get()?.data || "{}");
+    if(db.prepare("SELECT 1 FROM grammar_private WHERE student=? LIMIT 1").get(id)
+       ||db.prepare("SELECT 1 FROM grammar_attempts WHERE student=? LIMIT 1").get(id)
+       ||JSON.parse(db.prepare("SELECT content FROM grammar_catalog WHERE id=1").get().content).some(g=>g.owner===id))return true;
     return !!db.prepare("SELECT 1 FROM learning_records WHERE student=? LIMIT 1").get(id) || (s.assignments||[]).some(a => a.teacherId===id || (a.studentIds||[]).includes(id))
       || (s.submissions||[]).some(r => r.studentId===id || r.graderId===id)
       || ["vocabSets","quizzes","listeningLessons","topics"].some(e => (s[e]||[]).some(r => r.ownerId===id));
@@ -176,6 +179,7 @@ export function sharedStore(dir) {
     store,wallet:rewards,
     preferences: prefs,
     courses: coursework(db),
+    curriculum: grammarCMS(db),
     exams: exams(db),
     create,
     saveAccount,
@@ -238,3 +242,5 @@ export function sharedStore(dir) {
     },
   };
 }
+
+import {grammarCMS} from "./grammar-cms.js";
