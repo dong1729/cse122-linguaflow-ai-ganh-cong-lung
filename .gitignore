@@ -1,0 +1,35 @@
+# Local OS/editor and dependencies
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.vscode/*.local.json
+
+# Secrets and personal runtime exports
+.env
+.env.*
+!.env.example
+local-data/
+user-exports/
+
+# Reproducible delivery archives / large recordings
+/deliverables/
+*.mp4
+*.mov
+*.mkv
+
+# Keep demo JSON, SVG wireframes, and reviewed mockup exports tracked.
+
+# Small original lesson media belong to the curriculum, unlike OBS recordings.
+!assets/video/*.mp4
+
+# Máy chủ và minh chứng cục bộ
+dist/
+output/
+*.sqlite*
+*.db
+*.pem
+*.key
+*.argosmodel
+*.tar.gz

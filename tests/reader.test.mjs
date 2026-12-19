@@ -1,0 +1,31 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {reader} from "../backend/reader.js";
+
+test("Bản nháp không lộ đáp án, ẩn bài vẫn giữ nguyên lượt cũ, từ chối ghi đè",t=>{
+ const db=new DatabaseSync(":memory:");t.after(()=>db.close());
+ db.exec("CREATE TABLE audit_log(at,actor_id,action,detail)");
+ const library=reader(db),admin={id:1,role:"admin"},student={id:2,role:"student"};
+ const lesson={level:"A2",title:"Baking",source:"Test",question:"What does Sam make?",passage:"Sam makes bread.",options:["Bread","Soup","Coffee"],answer:0,evidence:"makes bread",explain:"bread nghĩa là bánh mì"};
+ const code="baking",draft={action:"draft",code,lesson,version:0},live={action:"publish",code,version:1,expectedLive:0};
+ assert.throws(()=>library({id:3,role:"teacher"},draft));
+ assert.throws(()=>library(student,draft));
+ assert.throws(()=>library(admin,{...draft,lesson:{...lesson,evidence:"none"}}));
+ library(admin,draft);assert.throws(()=>library(admin,draft),{status:409});
+ assert.deepEqual(library(student).rows,[]);
+ library(admin,live);
+ const first=library(student,{action:"start",code,version:1});
+ assert.ok(!("answer" in first)&&!("evidence" in first));
+ library(admin,{...draft,version:1,lesson:{...lesson,answer:1}});
+ assert.throws(()=>library(admin,{...live,version:2}),{status:409});
+ library(admin,{...live,version:2,expectedLive:1});
+ const answer={code,id:first.id,version:1,pick:0,action:"answer"};
+ assert.throws(()=>library({...student,id:7},answer));
+ assert.equal(library(student,answer).correct,true);
+ assert.equal(library(student,{...answer,pick:1}).pick,0);
+ library(admin,{code,version:2,action:"hide",expectedLive:2});
+ assert.equal(library(student).rows.length,1);
+ library(admin,{code,version:1,action:"restore",expectedLive:0});
+ assert.equal(library(student).rows[0].stage,"live");
+});

@@ -12,6 +12,23 @@ Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ (Tiến
 | Nguyên tắc | Độ đầy đủ nghiệp vụ quan trọng hơn số lượng giao diện |
 | Phạm vi cốt lõi | Khách 3; Sinh viên 5; Giảng viên 5; Admin 3; thành phần dùng chung |
 
+## Chạy thử LinguaFlow
+
+[Mở bản học thử trên GitHub Pages](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/) · [Video Anh – Việt](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/pages/trial.html?skill=video)
+
+Bản công khai cho phép học thử ngay trên trình duyệt bằng học liệu mẫu. Mở **Học qua video** để nghe, đọc hai dòng Anh – Việt, lặp câu và luyện chính tả. Trạng thái học thử được lưu trên thiết bị. Không nhập dữ liệu thật trong bản demo.
+
+Để đăng nhập bằng tài khoản riêng và xử lý phụ đề, dùng Node.js 24 với SQLite. Chạy `npm test` để kiểm tra dự án, sau đó chạy `npm start` và mở [bản cục bộ](http://127.0.0.1:5179/).
+
+- Cài FFmpeg và Python 3.13 rồi chạy `npm run setup:video` và `sh scripts/setup-vietnamese.sh` nếu cần xử lý video và dịch cục bộ. Lần cài đầu cần kết nối mạng để tải mô hình. Xem [tài liệu phụ đề và API](docs/update-03-api.md).
+- AI bên ngoài là tùy chọn. Chỉ kích hoạt trên máy chủ khi đã cấu hình khóa riêng và được phép dùng dữ liệu. Xem [hướng dẫn máy chủ](docs/host-server.md).
+- Xuất bản Pages bằng `node scripts/build-pages.mjs ../linguaflow-public`. Chỉ đưa nội dung thư mục đầu ra mới lên gốc nhánh `gh-pages`. Giữ riêng tệp cấu hình, dữ liệu máy chủ và tài khoản của nhóm.
+- Mã ứng dụng và tài liệu kỹ thuật trong đợt này có hỗ trợ của Codex. Các kết quả kiểm thử tự động không thay thế đánh giá của giảng viên và minh chứng do thành viên thực hiện.
+
+## Tài liệu Mốc 1
+
+Các phần sau ghi lại thiết kế và quy trình ban đầu. Hướng dẫn chạy hiện tại ở trên và trong tài liệu máy chủ.
+
 ## Stack, dependency và lý do giữ
 
 | Lớp | Công nghệ hiện dùng | Vai trò |

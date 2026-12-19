@@ -1,0 +1,74 @@
+/* =============================================================
+   responsive.css — media query cho Design System v2 (Mốc 2)
+   Mobile-first ở mức component; file này chỉ thu gọn lưới khi màn nhỏ.
+   Điểm gãy: 1180px (laptop nhỏ), 900px (tablet), 600px (điện thoại), 380px (điện thoại hẹp).
+   CSS responsive cũ của các màn khác vẫn nằm trong style.css/linguaflow-ui.css.
+   ============================================================= */
+
+@media (max-width: 1180px) {
+  .ds-feature-grid, .ds-zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Cột phụ bên phải chuyển xuống dưới danh sách */
+  .ds-catalog { grid-template-columns: 210px minmax(0, 1fr); }
+  .ds-aside { grid-column: 2; position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .ds-section { margin-block: var(--ds-space-7); }
+  .ds-hero { grid-template-columns: 1fr; padding: var(--ds-space-6) var(--ds-space-5); gap: var(--ds-space-6); }
+  .ds-hero-visual { max-width: 520px; margin-inline: auto; width: 100%; }
+  .ds-float-a { left: 8px; }
+  .ds-float-b { right: 8px; }
+  .ds-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-split { grid-template-columns: 1fr; }
+  .ds-cta { flex-direction: column; align-items: flex-start; }
+
+  /* Trang bài học: thanh bên thành dải chip cuộn ngang */
+  .ds-catalog { grid-template-columns: minmax(0, 1fr); }
+  .ds-rail { position: static; }
+  .ds-rail h2 { display: none; }
+  .ds-rail-list { display: flex; gap: var(--ds-space-2); overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .ds-rail .ds-chip { width: auto; border-color: var(--ds-line); background: var(--ds-surface); border-radius: var(--ds-radius-pill); }
+  /* Trình độ đã có ở thanh công cụ nên ẩn nhóm trình độ của thanh bên */
+  .ds-rail-group:has([data-group="level"]) { display: none; }
+  .ds-aside { grid-column: auto; }
+}
+
+@media (max-width: 600px) {
+  .ds-section { margin-block: var(--ds-space-7); }
+  .ds-hero { padding: var(--ds-space-5) var(--ds-space-4); border-radius: var(--ds-radius-lg); }
+  .ds-actions .ds-btn { flex: 1 1 100%; }
+  .ds-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--ds-space-4); }
+  /* Thẻ nổi trên ảnh hero chiếm nhiều chỗ ở mobile: ẩn bớt một thẻ */
+  .ds-float-b { display: none; }
+  .ds-float-a { left: 8px; bottom: 8px; max-width: calc(100% - 16px); }
+  .ds-feature-grid, .ds-zone-grid, .ds-levels { grid-template-columns: 1fr; }
+  .ds-cta { padding: var(--ds-space-6) var(--ds-space-4); }
+  .ds-cta .ds-actions { width: 100%; }
+
+  .ds-lesson-grid, .ds-aside { grid-template-columns: 1fr; }
+  .ds-catalog-hero { padding: var(--ds-space-4); }
+  .ds-toolbar { align-items: flex-start; flex-direction: column; }
+  .ds-chip-row { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+}
+
+@media (max-width: 380px) {
+  .ds-hero h1 { font-size: 1.9rem; }
+  .ds-stats dd { font-size: 1.3rem; }
+}
+
+/* Màn Tự học cá nhân hóa (CSS riêng trong assets/member-experience):
+   ở điện thoại, nút "↩ Hệ thống chính" chỉ còn mũi tên để thanh trên không tràn ngang. */
+@media (max-width: 480px) {
+  .top-actions .btn-ghost {
+    font-size: 0;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .top-actions .btn-ghost::before {
+    content: "↩";
+    font-size: 1rem;
+  }
+  .top-actions .btn-ghost { position: relative; }
+}
