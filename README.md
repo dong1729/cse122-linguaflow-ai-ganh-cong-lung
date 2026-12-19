@@ -1,5 +1,11 @@
 # LinguaFlow — CSE122 / BTL-07
 
+## Chạy bản Campus CMS của nhóm
+
+[Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+
+Đọc [hướng dẫn chạy](DOC-TRUOC.txt), [quyền và CMS](docs/grammar-cms.md) và [prompt nghiệm thu](docs/master-prompt-final.md). Dùng Python 3.13 và `npm run setup:captions` để đọc phụ đề YouTube. SRT, VTT và bản chép lời có mốc hoạt động mà không cần Python. Nhận dạng âm thanh, dịch và AI cần cài thêm theo hướng dẫn.
+
 Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ (Tiếng Anh). Nguyên mẫu web đa trang, bốn vai trò, HTML/CSS và JavaScript ES module (ES2022), Mock API và LocalStorage.
 
 | Thông tin | Nội dung |
