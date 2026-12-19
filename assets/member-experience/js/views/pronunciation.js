@@ -16,6 +16,7 @@ LF.views.pronunciation = (function () {
         <section class="card card-pad">
           <div class="section-head">
             <div>
+              <a class="btn btn-primary" href="student-pronunciation.html">Luyện 44 âm IPA →</a>
               <h3 class="section-title">Bảng âm cần luyện</h3>
               <p class="section-sub">Chọn một âm, nghe mẫu ở 3 tốc độ rồi ghi âm để so sánh.</p>
             </div>

@@ -24,7 +24,13 @@ if mode == "youtube":
                 if attempt:
                     sys.exit(75)
     result = [dict(start=s.start, end=s.start + s.duration, text=s.text) for s in cues]
-elif mode == "audio":
+elif mode in ("audio", "practice"):
+    if mode == "practice":
+        import numpy as np
+        source = np.frombuffer(sys.stdin.buffer.read(960000), dtype="<i2").astype(np.float32) / 32768
+        if not source.size or np.max(np.abs(source)) < 0.01:
+            print("[]")
+            sys.exit(0)
     from pywhispercpp.model import Model
     model = Path(sys.prefix) / "ggml-base.en.bin"
     if not model.is_file():

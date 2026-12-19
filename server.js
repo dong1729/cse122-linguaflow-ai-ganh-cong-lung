@@ -155,6 +155,11 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method !== "GET" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)
         fail(403,"Nguồn yêu cầu không hợp lệ.");
+      if(req.method==="POST" && url.pathname==="/api/pronunciation/recognize"){
+        requireRole("student");
+        if(!shared.journey.caps(user).pronunciation.allowed)fail(403,"Phát âm đang tạm khóa.");
+        return json(res,200,await studio.recognize(req,user.id));
+      }
       if(req.method==="POST" && url.pathname==="/api/recordings"){
         requireRole("student");
         if(!shared.journey.caps(user).speaking.allowed)fail(403,"Luyện nói đang tạm khóa.");
@@ -315,7 +320,7 @@ const server = http.createServer(async (req, res) => {
         const control=new AbortController();
         res.once("close",()=>control.abort());
         const d=await body(req);
-        if(user.role==="student"&&!shared.journey.caps(user)[d?.task==="writing"?"writing":"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
+        if(user.role==="student"&&!shared.journey.caps(user)[d?.task==="writing"?"writing":d?.task==="pronunciation"?"pronunciation":"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
         return json(res,200,await coach(user,d,control.signal));
       }
       if (url.pathname === "/api/coursework") {

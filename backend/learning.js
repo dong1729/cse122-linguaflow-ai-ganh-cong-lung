@@ -2,6 +2,14 @@ import {sense} from "../js/domain/review-hub.js";
 import {classMistakes} from "../js/domain/reteach.js";
 import { dayOf } from "./wallet.js";
 import { gradeQuiz } from "../js/domain/assessment.js";
+import { course as ipaCourse } from "../js/domain/ipa-course.js";
+import { gradeIpaAttempt, logId } from "../js/domain/ipa-path.js";
+
+const ipaEvent=/^ipa:(\d{1,2}):[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ipaResources=new Map(ipaCourse.map(unit=>[logId(unit.id),unit.id]));
+const ipaLesson=id=>ipaResources.get(typeof id==="string"?Number(id):id);
+const isIpa=value=>value.ipa!==undefined || ipaLesson(value.resourceId)!==undefined ||
+  typeof value.eventId==="string" && value.eventId.toLowerCase().startsWith("ipa:");
 
 const types = ["progressLogs","quizResults","personalWords","cardReviews","listeningProgress","writingPractices"];
 const check = (valid,message="Dữ liệu luyện tập không hợp lệ.") => {
@@ -54,6 +62,17 @@ export function learning(db) {
         if(db.prepare("SELECT 1 FROM learning_records WHERE student=? AND entity=? AND ref=?").get(user.id,entity,ref))return true;
       }
       row={quizId:quiz.id,attemptId:value.attemptId,answers:value.answers,...result,questionSnapshot:quiz.questions,completedAt:time,status:"completed"};
+    } else if(entity==="progressLogs" && isIpa(value)) {
+      const event=typeof value.eventId==="string" && ipaEvent.exec(value.eventId);
+      const lesson=ipaLesson(value.resourceId);
+      const ipa=gradeIpaAttempt(value.ipa);
+      check(value.kind==="pronunciation" && lesson && value.resourceId===logId(lesson) &&
+        event && event[1]===String(lesson) && ipa,"Lượt luyện IPA không hợp lệ.");
+      const eventId=value.eventId.toLowerCase();
+      ref="event:"+eventId;
+      if(db.prepare("SELECT 1 FROM learning_records WHERE student=? AND entity=? AND ref=?").get(user.id,entity,ref))return true;
+      row={kind:"pronunciation",resourceId:value.resourceId,eventId,date:dayOf(new Date(time)),
+        status:"completed",minutes:0,eligible:true,ruleVersion:2,practiceAgain:!ipa.pass,ipa};
     } else if(entity==="progressLogs") {
       check(typeof value.kind==="string" && value.kind.length<=48 && /^\d{4}-\d\d-\d\d$/.test(value.date));
       check((value.minutes??0)>=0 && (value.minutes??0)<=1440 && (value.xp??0)>=0 && (value.xp??0)<=500);
