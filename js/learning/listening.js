@@ -50,7 +50,7 @@ export function listening({ api, user, cleanup }) {
       <div>
         <p class="eyebrow">LUYỆN NGHE</p>
         <h1 id="listening-title">Chép chính tả tiếng Anh</h1>
-        <p>Chọn bài theo trình độ, nghe lại từng câu và đối chiếu với transcript.</p>
+        <p>Chọn “Nghe ngắn” để luyện 5 kiểu, từ nghe hiểu chọn đáp án đến viết lại cả đoạn.</p>
         <a class="btn primary" href="?lesson=plans">A change of plans · 5 phút →</a>
         <span class="badge gray">${api.snapshot().listeningLessons.filter((lesson) => lesson.status === "active").length} bài · giọng đọc tổng hợp</span>
       </div>
@@ -75,6 +75,7 @@ export function listening({ api, user, cleanup }) {
       </section>
       <div id="listen-local"><section class="listen-resume card" id="listen-resume"></section>
       <div class="toolbar">
+        <select id="listen-length" aria-label="Loại bài nghe"><option value="">Tất cả bài nghe</option><option value="short">Nghe ngắn · 3 câu</option></select>
         <input id="listen-search" aria-label="Tìm bài nghe" placeholder="Tìm bài nghe…">
         <select id="listen-level" aria-label="Cấp độ bài nghe"><option value="">Tất cả cấp độ</option>${options(["A2", "B1", "B2", "C1"])}</select>
       </div>
@@ -197,6 +198,7 @@ export function listening({ api, user, cleanup }) {
       rows = db.listeningLessons.filter(
         (l) =>
           l.status === "active" &&
+          (!$("#listen-length").value || l.source === "campus-v1") &&
           l.title
             .toLowerCase()
             .includes($("#listen-search").value.toLowerCase()) &&
@@ -221,7 +223,7 @@ export function listening({ api, user, cleanup }) {
               </div>
               <h3>${esc(l.title)}</h3>
               <p class="small muted">${segs.length} câu · ${words(l.transcript).length} từ · ${duration(l)}</p>
-              <div class="row between"><span class="small muted">${l.questions.length} chỗ trống</span><button class="btn sm primary" type="button" data-lesson="${l.id}">${doneSegs ? "Luyện tiếp" : "Mở bài"}</button></div>
+              <div class="row between"><span class="small muted">${l.check ? "5 kiểu luyện · Có trắc nghiệm" : l.questions.length+" chỗ trống"}</span><button class="btn sm primary" type="button" data-lesson="${l.id}">${doneSegs ? "Luyện tiếp" : "Mở bài"}</button></div>
             </article>`;
           })
           .join("")
@@ -266,7 +268,9 @@ export function listening({ api, user, cleanup }) {
         <button class="btn sm" type="button" id="back-to-catalog">${icon("arrow-left")} Danh sách bài</button>
       </div>
       <div class="dict-mode-tabs" role="tablist" aria-label="Chế độ luyện nghe">
-        <button type="button" role="tab" class="btn sm primary" data-listen-tab="step" aria-selected="true">Chép từng câu</button>
+        <button type="button" role="tab" class="btn sm primary" data-listen-tab="step" aria-selected="true">Nghe viết lại câu</button>
+        ${lesson.check ? '<button type="button" role="tab" class="btn sm" data-listen-tab="choice" aria-selected="false">Nghe hiểu · Chọn đáp án</button>' : ""}
+        ${segs.length>1 ? '<button type="button" role="tab" class="btn sm" data-listen-tab="order" aria-selected="false">Sắp xếp câu</button>' : ""}
         <button type="button" role="tab" class="btn sm" data-listen-tab="gap" aria-selected="false">Điền từ khuyết</button>
         <button type="button" role="tab" class="btn sm" data-listen-tab="dictation" aria-selected="false">Chép toàn đoạn</button>
       </div>
@@ -274,6 +278,8 @@ export function listening({ api, user, cleanup }) {
       <select id="listen-mode" class="sr-only">
         <option value="step" selected>Chép từng câu</option>
         <option value="gap">Điền từ khuyết</option>
+        ${lesson.check ? '<option value="choice">Nghe hiểu</option>' : ""}
+        ${segs.length>1 ? '<option value="order">Sắp xếp câu</option>' : ""}
         <option value="dictation">Dictation · chép chính tả</option>
       </select>
       <div class="row between mt" id="step-toolbar">
@@ -393,6 +399,26 @@ export function listening({ api, user, cleanup }) {
       saving=true;
       button.disabled=true;
       try {
+        if (mode==="choice" || mode==="order") {
+          const choice=mode==="choice";
+          const picks=data.getAll("pick").map(Number);
+          const total=choice?1:segs.length;
+          if(picks.length!==total || new Set(picks).size!==total)
+            throw Error("Hãy chọn mỗi câu đúng một lần.");
+          const correct=picks.filter((value,i)=>value===(choice?lesson.check.answer:i)).length;
+          const accuracy=Math.round(100*correct/total);
+          const explanation=choice
+            ? `<p lang="en"><b>${esc(lesson.check.choices[lesson.check.answer])}</b> · “${esc(lesson.check.evidence)}”</p>`
+            : `<ol lang="en">${segs.map((seg,i)=>`<li>${picks[i]===i?"✓":"✗"} ${esc(seg.text)}</li>`).join("")}</ol>`;
+          await api.save("progressLogs",{studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
+            date:new Date().toLocaleDateString("en-CA"),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
+          if(!button.isConnected)return;
+          completed=true;
+          started=Date.now();
+          refreshGamify();
+          $("#listen-feedback").innerHTML=`<div class="result-summary"><strong>${correct}/${total} đúng · Đã lưu</strong>${explanation}</div>`;
+          return;
+        }
         const step=mode==="step", gap=mode==="gap";
         const draft=step?data.get("stepDictation"):gap?lesson.questions.map((_,i)=>data.get("gap"+i)).join(" "):data.get("dictation");
         const reference=step?seg.text:gap?lesson.questions.map(q=>q.answer).join(" "):lesson.transcript||segs.map(s=>s.text).join(" ");
@@ -510,6 +536,23 @@ export function listening({ api, user, cleanup }) {
           $("#listen-feedback").innerHTML =
             `<div class="result-summary"><strong>${r.accuracy}% · ${r.correct}/${r.total} từ khớp</strong>${renderWordDiff(r.operations)}</div>`;
         }
+      } else if (listenMode==="choice" || listenMode==="order") {
+        const check=lesson.check;
+        const shuffled=segs.map((_,i)=>i);
+        for(let i=shuffled.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+        }
+        if(shuffled.every((v,i)=>v===i))shuffled.reverse();
+        $("#listen-input").innerHTML=listenMode==="choice"
+          ? `<fieldset><legend lang="en">${esc(check.prompt)}</legend>${check.choices.map((text,i)=>
+            `<label class="row mt"><input style="width:auto" required type="radio" name="pick" value="${i}"><span lang="en">${esc(text)}</span></label>`).join("")}</fieldset>`
+          : `<p>Nghe toàn bài và chọn mỗi câu một lần theo thứ tự bạn nghe được.</p>${segs.map((_,i)=>
+            `<label class="mt">Vị trí ${i+1}<select required name="pick"><option value="">Chọn câu…</option>${shuffled.map(j=>`<option value="${j}">${esc(segs[j].text)}</option>`).join("")}</select></label>`).join("")}`;
+        $("#listen-actions").innerHTML='<button type="submit" class="btn primary">Kiểm tra và lưu</button><button type="button" class="btn" id="retry-mode">Làm lại</button>';
+        $("#retry-mode").onclick=renderModeBody;
+        form.oninput=()=>{completed=false;$("#listen-feedback").innerHTML="";};
+        return;
       } else if (listenMode === "gap") {
         $("#listen-input").innerHTML = gapInputs(lesson.questions);
         $("#listen-actions").innerHTML =
@@ -654,6 +697,11 @@ export function listening({ api, user, cleanup }) {
     $("[data-close-word]", panel).focus();
   }
 
+  $("#listen-length").onchange = () => {
+    topicFilter = "";
+    renderTopics();
+    list();
+  };
   $("#listen-search").oninput = list;
   $("#listen-level").onchange = list;
   cleanup(() => player?.dispose());
