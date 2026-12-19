@@ -20,6 +20,10 @@ test("giao → nộp → chấm: quyền sở hữu và phạm vi dữ liệu", 
     const a = await account(store, "Studenta", "student");
     const b = await account(store, "Studentb", "student");
     const c = store.courses;
+    c.write(t1,[{entity:"quizzes",values:{title:"Private quiz",status:"draft",questions:[]}}]);
+    assert.ok(c.snapshot(t1).quizzes.some(q=>q.title==="Private quiz"));
+    assert.ok(!c.snapshot(t2).quizzes.some(q=>q.title==="Private quiz"));
+    assert.ok(!c.snapshot(a).quizzes.some(q=>q.title==="Private quiz"));
     const due = new Date(Date.now() + 86400000).toISOString();
 
     c.write(t1, [{ entity: "assignments", values: { title: "Essay 1", type: "writing", studentIds: [a.id, b.id], dueAt: due } }]);
@@ -39,6 +43,9 @@ test("giao → nộp → chấm: quyền sở hữu và phạm vi dữ liệu", 
     assert.deepEqual(c.snapshot(a).submissions.map((s) => s.studentId), [a.id], "SV chỉ thấy bài của mình");
 
     assert.throws(() => c.write(t2, [{ entity: "submissions", values: { id: subA.id, score: 9, feedback: "Good structure overall." } }]), { status: 403 });
+    c.write(t2,[{entity:"assignments",values:{title:"Essay 2",type:"writing",studentIds:[a.id],dueAt:due}}]);
+    const other=c.snapshot(t2).assignments[0];
+    assert.throws(()=>c.write(t2,[{entity:"submissions",values:{id:subA.id,assignmentId:other.id,score:9,feedback:"Clear writing and logic."}}]),{status:403});
     c.write(t1, [{ entity: "submissions", values: { id: subA.id, score: 8.5, feedback: "Clear ideas, check articles." } }]);
     const graded = c.snapshot(a).submissions[0];
     assert.equal(graded.status, "graded");

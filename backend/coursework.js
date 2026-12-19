@@ -56,6 +56,9 @@ export function coursework(db) {
         for(const e of ["topics","vocabSets","quizzes","listeningLessons"]) s[e]=s[e].filter(r=>r.status==="active");
         s.flashcards=s.flashcards.filter(r=>s.vocabSets.some(v=>v.id===r.setId));
       } else if(user.role!=="admin") {
+        for(const key of ["topics","vocabSets","quizzes","listeningLessons"])
+          s[key]=s[key].filter(r=>r.status==="active"||r.ownerId===user.id);
+        s.flashcards=s.flashcards.filter(r=>s.vocabSets.some(v=>v.id===r.setId));
         s.assignments=s.assignments.filter(a=>a.teacherId===user.id);
         s.submissions=s.submissions.filter(a=>s.assignments.some(v=>v.id===a.assignmentId));
       }
@@ -91,6 +94,8 @@ export function coursework(db) {
           if(["vocabSets","listeningLessons","quizzes"].includes(entity) && value.topicId && value.topicId!==old?.topicId
              && !s.topics.some(t=>t.id===value.topicId&&t.status==="active")) error("Chủ đề đã ẩn hoặc không tồn tại.");
           if(["submissions","drafts"].includes(entity)) {
+            // A grade must be authorized against the assignment of the stored submission.
+            if(user.role!=="student" && old?.assignmentId!==value.assignmentId)error("Bài nộp không khớp bài giao.");
             const a=s.assignments.find(a=>a.id===value.assignmentId);
             if(!a) error("Không có bài giao.");
             if(user.role==="student") {
