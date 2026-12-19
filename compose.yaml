@@ -1,0 +1,17 @@
+services:
+  linguaflow:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    entrypoint: ["node", "scripts/start-team.mjs"]
+    environment:
+      LF_TEAM_CONTAINER: "1"
+      LF_HOSTED: "0"
+      COOKIE_SECURE: "0"
+      PORT: "5207"
+    ports:
+      - "127.0.0.1:5207:5207"
+    volumes:
+      - team-data:/data
+volumes:
+  team-data:
