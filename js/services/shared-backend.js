@@ -1,5 +1,5 @@
 export const sharedBackend = Boolean(globalThis.document?.querySelector?.('meta[name="linguaflow-backend"]'));
-export const providerName=globalThis.document?.querySelector?.('meta[name="lf-ai"]')?.content||"FreeLLMAPI";
+export const providerName=/** @type {HTMLMetaElement|null} */(globalThis.document?.querySelector?.('meta[name="lf-ai"]'))?.content||"FreeLLMAPI";
 export const publicTrial = !sharedBackend && Boolean(globalThis.document?.querySelector?.('meta[name="lf-trial"]'));
 export const hasWallet = sharedBackend || publicTrial;
 export async function request(path, data) {
