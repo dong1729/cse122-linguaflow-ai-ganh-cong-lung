@@ -5,6 +5,13 @@ LF.views.exams = (function () {
   const online = !!document.querySelector('meta[name="linguaflow-backend"]');
   const student = Number(window.LF_MEMBER_USER_ID);
   const pending = "exam-unsent";
+  const localTime=stamp=>new Date(stamp).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+  const savedLabel=stamp=>"Đã lưu trên máy chủ · "+localTime(stamp)+" (giờ Việt Nam)";
+  // Local storage is shared by tabs. Only clear the backup that this tab wrote.
+  function clearBackup(a){
+    const draft=LF.drafts.read(pending);
+    if(draft?.attempt===a.attempt && draft.writeId===a.writeId)LF.drafts.save(pending,null);
+  }
   let rootEl, state, timerId, dialog, catalog=[], history=[], count=0, anchor;
   const fmtTime=sec=>[Math.floor(sec/60),Math.floor(sec%60)].map(n=>String(n).padStart(2,"0")).join(":");
   const left=()=>Math.max(0,Math.ceil((state.deadline-(online?anchor+performance.now():Date.now()))/1000));
@@ -34,7 +41,7 @@ LF.views.exams = (function () {
       ${history.length?`<section class="card card-pad">
         <h3 class="section-title">Xem lại bài đã nộp</h3>
         ${history.map(h=>`<div class="flex gap-8 wrap mt-16"><div><b>${esc(h.title)} · ${h.correct}/${h.total}</b>
-          <p class="tiny muted">${new Date(h.finished).toLocaleString("vi-VN")}</p></div>
+          <p class="tiny muted">${localTime(h.finished)} · giờ Việt Nam</p></div>
           <button class="btn btn-soft btn-sm" data-review="${esc(h.attempt)}">Đáp án và lời giải</button></div>`).join("")}
       </section>`:""}
     </div>`;
@@ -121,6 +128,7 @@ LF.views.exams = (function () {
         <div class="flex" style="justify-content:center">${LF.ui.ring(pct,{size:112,stroke:9,label:pct+"%",sub:"chính xác"})}</div>
         <h2>${esc(state.set.title)}</h2>
         <p class="tiny muted">${expired?"Đã hết giờ · ":""}Kết quả luyện tập, không quy đổi điểm chính thức.</p>
+        ${online?`<p class="tiny muted" data-receipt>Máy chủ đã ghi nhận · ${localTime(state.finished)} (giờ Việt Nam) · Mã lượt ${esc(state.attempt.slice(0,8))}</p>`:""}
         <div class="result-stats">
           <div><b>${correct}/${total}</b><span>câu đúng</span></div>
           <div><b>${fmtTime(Math.max(0,state.finished-state.started)/1000)}</b><span>thời gian làm</span></div>
@@ -202,7 +210,7 @@ LF.views.exams = (function () {
   }
   function begin(a){
     stop();
-    state={...a,screen:"session",status:online?"Đã lưu trên máy chủ":"Đã lưu trên máy"};
+    state={...a,screen:"session",status:online?savedLabel(a.changed):"Đã lưu trên máy"};
     timerId=setInterval(tick,250);
     paint();
     tick();
@@ -280,15 +288,26 @@ LF.views.exams = (function () {
       sync(res);
       const a=res.attempt;
       if(!a){
+        // A successful submission can outlive its connection. On reload recover its receipt.
+        const draft=online&&LF.drafts.read(pending);
+        if(!action&&draft?.action==="submit"&&history.some(row=>row.attempt===draft.attempt)){
+          return load({action:"review",attempt:draft.attempt});
+        }
         state={screen:"list"};
         paint();
         return;
       }
-      if(a.finished!=null)return showResult(a,action?.action==="review");
+      if(a.finished!=null){
+        if(online&&LF.drafts.read(pending)?.attempt===a.attempt)LF.drafts.save(pending,null);
+        return showResult(a,action?.action==="review");
+      }
       begin(a);
       if(online){
         const d=LF.drafts.read(pending);
-        if(d?.attempt===a.attempt&&d.revision===a.revision&&left()&&a.questions[d.idx]&&d.answers&&d.flags){
+        // After a lost response only advance a local draft if its exact preceding
+        // save matches the server. A different tab's edit must still win.
+        const received=d?.previous&&d.revision+1===a.revision&&sameAnswers(d.previous,a);
+        if(d?.attempt===a.attempt&&(d.revision===a.revision||received)&&left()&&a.questions[d.idx]&&d.answers&&d.flags){
           Object.assign(state,{idx:d.idx,flags:d.flags,answers:d.answers});
           queue(d.action==="submit");
         }
@@ -311,6 +330,9 @@ LF.views.exams = (function () {
   }
   const packet=a=>({action:a.submitting?"submit":"save",attempt:a.attempt,
     revision:a.revision,idx:a.idx,flags:a.flags,answers:a.answers});
+  const sameAnswers=(x,y)=>x.idx===y.idx&&JSON.stringify(x.answers)===JSON.stringify(y.answers)
+    && JSON.stringify(x.flags)===JSON.stringify(y.flags);
+  const backup=a=>LF.drafts.save(pending,{...packet(a),writeId:a.writeId,previous:a.previous});
   function queue(submit=false){
     const a=state;
     if(!online)return submit?gradeLocal(a):saveLocal(a);
@@ -318,7 +340,8 @@ LF.views.exams = (function () {
     a.error=false;
     a.status=a.submitting?"Đang nộp bài…":"Đang lưu…";
     a.queued=true;
-    a.localBackup=LF.drafts.save(pending,packet(a));
+    a.writeId=crypto.randomUUID();
+    a.localBackup=backup(a);
     paint();
     flush(a);
   }
@@ -329,24 +352,31 @@ LF.views.exams = (function () {
     try{
       while(a.queued){
         a.queued=false;
-        const res=await remote(packet(a));
+        // A failed request may have reached SQLite. Replay its immutable payload
+        // before sending newer answers based on the returned revision.
+        const next=packet(a);
+        if(a.previous && (a.previous.action!==next.action||!sameAnswers(a.previous,next)))a.queued=true;
+        a.previous ||= structuredClone(next);
+        const res=await remote(a.previous);
+        a.previous=null;
         if(a!==state||!rootEl)return;
         sync(res);
         a.revision=res.attempt.revision;
         if(res.attempt.finished!=null){
-          LF.drafts.save(pending,null);
+          clearBackup(a);
           return showResult(res.attempt);
         }
-        if(a.queued)a.localBackup=LF.drafts.save(pending,packet(a));
+        if(a.queued)a.localBackup=backup(a);
         else{
-          LF.drafts.save(pending,null);
-          a.status="Đã lưu trên máy chủ";
+          clearBackup(a);
+          a.status=savedLabel(res.attempt.changed);
           rootEl.querySelector("[data-save-status]").textContent=a.status;
         }
       }
     }catch(e){
       if(a!==state||!rootEl)return;
       a.conflict=[400,401,403,404,409].includes(e.status);
+      a.discardOnReload=e.status===409||e.status===400;
       a.error=!a.conflict;
       a.status=e.status?e.message:(a.submitting?"Chưa xác nhận nộp bài. ":"Chưa đồng bộ. ")+
         (a.localBackup?"Đã giữ bản nháp trên máy. ":"Không lưu được bản nháp. Đừng đóng trang. ")+
@@ -364,7 +394,8 @@ LF.views.exams = (function () {
     if(!t||t.disabled)return;
     const d=t.dataset;
     if("reload" in d){
-      if(state.conflict)LF.drafts.save(pending,null);
+      // Expiry or a session change is not consent to erase the original student's answers.
+      if(state.discardOnReload)clearBackup(state);
       return load();
     }
     if("testSound" in d||"play" in d){

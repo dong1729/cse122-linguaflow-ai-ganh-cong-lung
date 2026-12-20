@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {isDeepStrictEqual} from "node:util";
 import {examSets} from "../js/domain/exam-bank.js";
 import {dayOf} from "./wallet.js";
 
@@ -110,6 +111,12 @@ export function exams(db,{clock=Date.now,bank=examSets}={}) {
       return show(current);
     }
     if(body.action==="review")return show(current,true);
+    // Only acknowledge a matching draft after a lost reply.
+    // A different selection, navigation change or submission must still conflict.
+    if(body.action==="save" && body.revision===current.revision-1){
+      const draft=snapshot(body,current.questions);
+      if(isDeepStrictEqual(draft,snapshot(current,current.questions)))return show(current);
+    }
     ensure(body.revision===current.revision,409,"Bài làm vừa thay đổi ở tab khác. Hãy tải bản mới nhất.");
     persist(student,current,now,snapshot(body,current.questions),body.action==="submit");
     return show(current);
