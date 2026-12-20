@@ -1,3 +1,7 @@
+# Bổ sung ngày 20/12/2026
+
+Bản cục bộ trên nền dev 933ba9b đã kiểm tra Whisper, dịch tự động, phục hồi sau gián đoạn và nộp lại khi mất phản hồi. Xem [biên bản mới](media-recovery.md). Chạy lại npm test đạt 283/283, build máy chủ đạt. Các kết quả kiểm kê trang dưới đây thuộc vòng trước.
+
 # LinguaFlow Campus · Biên bản kiểm thử
 
 **Đủ để trình diễn cục bộ các luồng đã thử. Chưa đủ điều kiện xác nhận phát hành chính thức.** Bản nền dev 5036efb sau PR #3. Bản sửa d2e93e3. Không có lỗi P0 hoặc P1 đã xác nhận còn mở trong phạm vi thử. Chưa đánh giá độc lập toàn bộ nghiệp vụ hay khả năng bảo mật.

@@ -19,3 +19,5 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 134](prompts-log.md#prompt-134) · 20/12/2026 12:58:54 +0700 — Đã nhận xét và merge PR #3 vào dev tại 5036efb. Chạy kiểm thử gốc và khảo sát trang. Nhóm cần thử thiết bị thật.
 
 - [Prompt 135](prompts-log.md#prompt-135) · 20/12/2026 12:58:54 +0700 — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md. Nhóm cần thử thiết bị thật.
+
+- [Prompt 136](prompts-log.md#prompt-136) · 20/12/2026 13:05:32 +0700 — Thử Whisper, dịch và khôi phục khi mất mạng trên macOS, cập nhật prompt nghiệm thu. Nhóm thử máy khác.

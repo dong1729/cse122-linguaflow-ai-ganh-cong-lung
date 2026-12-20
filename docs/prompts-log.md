@@ -48,3 +48,10 @@
 - Ý chính — Tiếp tục.
 - AI đã làm — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md.
 - Nhóm kiểm chứng — Thiết bị thật, nội dung, quyền lớp và minh chứng LMS.
+
+<a id="prompt-136"></a>
+## Prompt 136 · 20/12/2026 13:05:32 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Kiểm tra Whisper, dịch phụ đề, mất mạng và viết master prompt hoàn thiện website, phân quyền, bảo mật, chống gian lận.
+- AI đã làm — Cài và xác minh mô hình cục bộ. Sửa tự dịch tiếp, thông báo lưu nháp và trạng thái nộp. Cốc Cốc kiểm tra mất mạng, lưu trữ đầy và mất phản hồi. 283 kiểm thử đạt. Bổ sung mục 9 trong master prompt và biên bản media-recovery.md.
+- Nhóm kiểm chứng — Windows, micro và mạng thực, rà chất lượng dịch, tình huống lớp học và minh chứng LMS.
