@@ -21,3 +21,19 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 135](prompts-log.md#prompt-135) · 20/12/2026 12:58:54 +0700 — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md. Nhóm cần thử thiết bị thật.
 
 - [Prompt 136](prompts-log.md#prompt-136) · 20/12/2026 13:05:32 +0700 — Thử Whisper, dịch và khôi phục khi mất mạng trên macOS, cập nhật prompt nghiệm thu. Nhóm thử máy khác.
+
+## Rà soát Campus · Mốc 3–4 · PR #5
+
+- [Prompt 137](prompts-log.md#prompt-137) · 20/12/2026 21:36:15 +0700 · Đối chiếu dev 933ba9b, mã Recovery, bản Campus trên máy, đề BTL-07 đã lưu và docs/master-prompt-final.md. Tách thay đổi theo tính năng, thử trên SQLite tạm và mở [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5). Nhóm cần kiểm chứng — Đọc diff và phân biệt thay đổi do AI thực hiện với phần tự làm của sinh viên.
+
+- [Prompt 137a](prompts-log.md#prompt-137a) · 20/12/2026 21:36:15 +0700 · Thử lại gói lưu cũ, giữ câu vừa sửa, kiểm tra hạn, phiên bản và biên nhận trong backend/exams.js, views/exams.js, exams.test.mjs và exam-session.cjs. Nhóm cần kiểm chứng — Thử mạng di động thật và chính sách thi trước khi sử dụng ngoài luyện tập.
+
+- [Prompt 137b](prompts-log.md#prompt-137b) · 20/12/2026 21:36:15 +0700 · Sửa coursework.js, recordings.js và các màn lớp học. Thử hai lớp, chuyển lớp, giờ Việt Nam và đồng hồ trình duyệt chạy nhanh bảy ngày. Nhóm cần kiểm chứng — Thử lớp thật và xác nhận quy tắc cho tài khoản chưa xếp lớp.
+
+- [Prompt 137c](prompts-log.md#prompt-137c) · 20/12/2026 21:36:15 +0700 · Rà studio.js, video-studio.js và video-vietnamese.js. Thử Whisper, video im lặng, SRT, VTT, lưu lại khi mất biên nhận, dịch chậm và sửa tay. Nhóm cần kiểm chứng — Nghe lại giọng khác, duyệt nghĩa dịch và kiểm tra máy Windows.
+
+- [Prompt 137d](prompts-log.md#prompt-137d) · 20/12/2026 21:36:15 +0700 · Thử đường dẫn coach với dữ liệu tổng hợp. Mô hình trả về thay walk bằng walks và có giải thích. Không áp dụng vào bài sinh viên. Nhóm cần kiểm chứng — Giảng viên kiểm tra gợi ý trước khi dùng trong học liệu.
+
+- [Prompt 137e](prompts-log.md#prompt-137e) · 20/12/2026 21:36:15 +0700 · Thử studio-ai với hai câu mẫu. Mô hình trả hai nghĩa, một câu hỏi và bốn lựa chọn. Không gửi tệp hay bài nộp thật, không lưu kết quả vào thư viện. Nhóm cần kiểm chứng — Duyệt cách dịch và phương án gây nhiễu.
+
+- [Prompt 138](prompts-log.md#prompt-138) · 20/12/2026 21:36:15 +0700 · Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub. Nhóm cần kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.

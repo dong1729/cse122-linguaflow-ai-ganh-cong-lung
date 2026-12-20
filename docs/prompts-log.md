@@ -55,3 +55,52 @@
 - Ý chính — Kiểm tra Whisper, dịch phụ đề, mất mạng và viết master prompt hoàn thiện website, phân quyền, bảo mật, chống gian lận.
 - AI đã làm — Cài và xác minh mô hình cục bộ. Sửa tự dịch tiếp, thông báo lưu nháp và trạng thái nộp. Cốc Cốc kiểm tra mất mạng, lưu trữ đầy và mất phản hồi. 283 kiểm thử đạt. Bổ sung mục 9 trong master prompt và biên bản media-recovery.md.
 - Nhóm kiểm chứng — Windows, micro và mạng thực, rà chất lượng dịch, tình huống lớp học và minh chứng LMS.
+
+<a id="prompt-137"></a>
+## Prompt 137 · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Người dùng · Ý chính — Thực hiện master prompt, rà soát và hoàn thiện Campus, chia commit theo tính năng, đẩy GitHub, tạo PR, review rồi merge vào dev. Có thể dùng thêm mô hình từ FreeLLMAPI.
+- AI đã làm — Đối chiếu dev 933ba9b, mã Recovery, bản Campus trên máy, đề BTL-07 đã lưu và docs/master-prompt-final.md. Tách thay đổi theo tính năng, thử trên SQLite tạm và mở [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5).
+- Nhóm kiểm chứng — Đọc diff và phân biệt thay đổi do AI thực hiện với phần tự làm của sinh viên.
+
+<a id="prompt-137a"></a>
+## Prompt 137a · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Tác vụ AI trung gian · Ý chính — Rà soát độc lập việc phục hồi thi thử, lưu nháp, nhiều tab và mất phản hồi.
+- AI đã làm — Thử lại gói lưu cũ, giữ câu vừa sửa, kiểm tra hạn, phiên bản và biên nhận trong backend/exams.js, views/exams.js, exams.test.mjs và exam-session.cjs.
+- Nhóm kiểm chứng — Thử mạng di động thật và chính sách thi trước khi sử dụng ngoài luyện tập.
+
+<a id="prompt-137b"></a>
+## Prompt 137b · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Tác vụ AI trung gian · Ý chính — Đối chiếu giao, nộp, chấm lại và cách ly dữ liệu giữa hai giảng viên và sinh viên.
+- AI đã làm — Sửa coursework.js, recordings.js và các màn lớp học. Thử hai lớp, chuyển lớp, giờ Việt Nam và đồng hồ trình duyệt chạy nhanh bảy ngày.
+- Nhóm kiểm chứng — Thử lớp thật và xác nhận quy tắc cho tài khoản chưa xếp lớp.
+
+<a id="prompt-137c"></a>
+## Prompt 137c · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Tác vụ AI trung gian · Ý chính — Kiểm tra phụ đề, lưu video riêng tư, thiếu công cụ và mất kết nối.
+- AI đã làm — Rà studio.js, video-studio.js và video-vietnamese.js. Thử Whisper, video im lặng, SRT, VTT, lưu lại khi mất biên nhận, dịch chậm và sửa tay.
+- Nhóm kiểm chứng — Nghe lại giọng khác, duyệt nghĩa dịch và kiểm tra máy Windows.
+
+<a id="prompt-137d"></a>
+## Prompt 137d · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Thử FreeLLMAPI · Ý chính — Tìm một lỗi ngữ pháp trong câu mẫu She walk to school every Friday.
+- AI đã làm — Thử đường dẫn coach với dữ liệu tổng hợp. Mô hình trả về thay walk bằng walks và có giải thích. Không áp dụng vào bài sinh viên.
+- Nhóm kiểm chứng — Giảng viên kiểm tra gợi ý trước khi dùng trong học liệu.
+
+<a id="prompt-137e"></a>
+## Prompt 137e · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Thử FreeLLMAPI · Ý chính — Dịch hai câu tự tạo về lớp tiếng Anh thứ Sáu và việc học ở thư viện rồi tạo câu hỏi có bằng chứng.
+- AI đã làm — Thử studio-ai với hai câu mẫu. Mô hình trả hai nghĩa, một câu hỏi và bốn lựa chọn. Không gửi tệp hay bài nộp thật, không lưu kết quả vào thư viện.
+- Nhóm kiểm chứng — Duyệt cách dịch và phương án gây nhiễu.
+
+<a id="prompt-138"></a>
+## Prompt 138 · 20/12/2026 21:36:15 +0700 (thời điểm ghi) · Mốc 3–4 · docs/final và PR #5
+
+- Người dùng · Nguyên văn — tiếp tục
+- AI đã làm — Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub.
+- Nhóm kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
