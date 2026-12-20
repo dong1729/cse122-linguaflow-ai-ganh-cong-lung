@@ -78,3 +78,38 @@ test("giảng viên không chuyển thẻ của người khác sang bộ của m
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("phân lớp, chuyển lớp và phiên bản đề đang mở",async()=>{
+  const {DatabaseSync}=await import("node:sqlite");
+  const dir=await mkdtemp(join(tmpdir(),"lf-roster-"));
+  const store=sharedStore(dir),c=store.courses;
+  const db=new DatabaseSync(join(dir,"shared.sqlite"));
+  try {
+    const t=await account(store,"TeacherA","teacher"),u=await account(store,"TeacherB","teacher");
+    const a=await account(store,"LearnerA","student"),b=await account(store,"LearnerB","student");
+    for(const [teacher,learner,code] of [[t,a,"A"],[u,b,"B"]]){
+      db.prepare("INSERT INTO admission_grants VALUES (?,?)").run(teacher.id,code);
+      db.prepare("INSERT INTO enrollment VALUES (?,?,?,?,?,0)").run(code,learner.id,"B1",code,new Date().toISOString());
+      assert.ok(c.snapshot(teacher).users.some(r=>r.id===learner.id&&r.classId===code));
+    }
+    const write=(who,entity,values)=>c.write(who,[{entity,values}]);
+    const task={title:"Campus",type:"writing",dueAt:new Date(Date.now()+86400000).toISOString(),studentIds:[a.id]};
+    assert.ok(!c.snapshot(t).users.some(r=>r.id===b.id));
+    assert.throws(()=>write(u,"assignments",task),{status:403});
+    write(t,"assignments",task);
+    const {id,revision}=c.snapshot(t).assignments[0];
+    write(t,"assignments",{id,title:"Updated campus"});
+    const work={assignmentId:id,text:essay("Learner A")};
+    assert.throws(()=>write(a,"submissions",{...work,assignmentRevision:revision}),{status:409});
+    assert.equal(c.snapshot(t).submissions.length,0);
+    write(a,"submissions",{...work,assignmentRevision:revision+1});
+    const sub=c.snapshot(t).submissions[0];
+    db.prepare("UPDATE enrollment SET class_id='B' WHERE account=?").run(a.id);
+    assert.equal(c.snapshot(t).submissions.length,0);
+    assert.equal(c.snapshot(u).submissions.length,0);
+    assert.equal(c.snapshot(a).assignments[0].status,"archived");
+    assert.throws(()=>write(a,"submissions",work),{status:403});
+    for(const who of [t,u])assert.throws(()=>write(who,"submissions",{id:sub.id,score:9,feedback:"Helpful feedback."}),{status:403});
+    assert.equal(c.snapshot(a).submissions[0].score,null);
+  }finally{db.close();store.close();await rm(dir,{recursive:true,force:true});}
+});

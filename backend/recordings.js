@@ -44,7 +44,7 @@ function present(row) {
     duration:(row.size-44)/frame,expiresAt:row.expires_at?new Date(row.expires_at).toISOString():null};
 }
 const missing=()=>fail(404,"Không còn bản ghi này hoặc bạn không có quyền nghe.");
-export function recordings(db){
+export function recordings(db,canTeach){
   db.exec(`CREATE TABLE IF NOT EXISTS speech_files(
     id TEXT PRIMARY KEY, owner_id INTEGER NOT NULL, assignment_id INTEGER NOT NULL,
     created_at INTEGER NOT NULL, expires_at INTEGER, content BLOB NOT NULL);
@@ -57,7 +57,7 @@ export function recordings(db){
   const pending=new Set();
   function canSubmit(user,assignmentId) {
     const s=state(),a=s.assignments.find(r=>r.id===assignmentId);
-    if(!a||user.role!=="student"||a.type!=="speaking"||!a.studentIds.includes(user.id)||a.status!=="active"||
+    if(!a||user.role!=="student"||a.type!=="speaking"||!a.studentIds.includes(user.id)||!canTeach(a.teacherId,user.id)||a.status!=="active"||
       (a.opensAt&&Date.parse(a.opensAt)>Date.now())||(!a.allowLate&&Date.parse(a.dueAt)<Date.now())||
       s.submissions.some(r=>r.studentId===user.id&&r.assignmentId===a.id&&r.status==="graded"))
       fail(403,"Không thể đính kèm cho bài này.");
@@ -110,7 +110,7 @@ export function recordings(db){
       const row=lookup(id);
       if(!row)missing();
       const s=state(), owner=user.role==="student"&&row.owner_id===user.id;
-      const instructor=user.role==="teacher" && !row.expires_at &&
+      const instructor=user.role==="teacher" && !row.expires_at && canTeach(user.id,row.owner_id) &&
         s.assignments.some(a=>a.id===row.assignment_id&&a.teacherId===user.id&&a.studentIds.includes(row.owner_id))&&
         s.submissions.some(r=>r.assignmentId===row.assignment_id&&r.studentId===row.owner_id&&r.audioMeta?.fileId===id);
       if(!owner&&!instructor)missing();
