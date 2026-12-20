@@ -166,6 +166,7 @@ function shell(user, db) {
     $("#demo-user").remove();
     $("#demo-user-sidebar")?.closest(".account-demo")?.remove();
     $(".demo-bar span").textContent = "Tiến độ được lưu theo tài khoản";
+    $("#simulate-error").hidden = $("#reset-db").hidden = true;
   }
   $("#logout").onclick = async () => {
     if (sharedBackend) {
@@ -241,7 +242,8 @@ function disposeView() {
 }
 window.addEventListener("pagehide", disposeView);
 window.addEventListener("storage", (event) => {
-  if (event.key !== "linguaflow.db.v1") return;
+  // SQLite pages read their own snapshot. A demo-cache write is not a server edit.
+  if (sharedBackend || event.key !== "linguaflow.db.v1" || !$("#main")) return;
   try {
     api.reload();
     if (!$("#sync-banner")) {
@@ -292,11 +294,8 @@ async function render() {
     }
     if (sharedBackend && user) {
       sessionStorage.setItem("linguaflow.session",JSON.stringify({id:user.id}));
-      if (!db.users.some(u=>u.id===user.id && u.email===user.email && u.role===user.role && u.status==="active"))
-        await api.transaction(state=>{
-          state.users=state.users.filter(u=>u.id!==user.id);
-          state.users.push(user);
-        });
+      // courseApi supplies the authorized users for this session. Never copy
+      // the user's name and email into the browser-wide mock database.
     }
     // Chặn truy cập đường dẫn sai vai trò; không tự đăng nhập tài khoản đặc quyền.
     if (!user || user.status !== "active" || !declaredRoles.includes(user.role)) {
@@ -337,7 +336,7 @@ async function render() {
     disposers.push(mountWordPopover(activeApi));
     $("#content").innerHTML =
       '<div class="loading" aria-busy="true">Đang tải dữ liệu…</div>';
-    await api.list("users");
+    if(!sharedBackend)await api.list("users");
     const context = {
       api: activeApi,
       user,
@@ -360,7 +359,8 @@ async function render() {
     const target = $("#content") || $("#app");
     target.innerHTML = `<div class="card empty"><h1>Chưa tải được dữ liệu</h1><p class="error-note">${esc(error.message)}</p><button class="btn primary" id="retry">Thử lại</button> <button class="btn" id="recover">Khôi phục dữ liệu mẫu</button></div>`;
     $("#retry").onclick = render;
-    $("#recover").onclick = () =>
+    if(sharedBackend)$("#recover").remove();
+    else $("#recover").onclick = () =>
       confirmAction(
         "Khôi phục dữ liệu?",
         "Các thay đổi đã lưu trên trình duyệt này sẽ bị xóa.",

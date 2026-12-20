@@ -38,7 +38,15 @@ module.exports=async({ctx,base,admin,invite,b,visit,p,click,q,errors})=>{
     await pass.press("Enter");
     await learner.waitForURL(url=>url.pathname.endsWith("/student-grammar.html"));
     assert.equal((await student.request.get(base+"/api/admin/users")).status(),403);
-    console.log("PASS login after network loss and deep link");
+    await learner.locator(".gc").waitFor();
+    assert.ok(!await learner.evaluate(email=>localStorage.getItem("linguaflow.db.v1")?.includes(email),data.email));
+    const oldTab=await student.newPage();
+    await oldTab.goto(base+"/pages/student-dashboard.html");
+    await oldTab.locator("#content h1, #content h2").first().waitFor();
+    assert.equal(await learner.locator("#sync-banner").count(),0);
+    assert.doesNotMatch(await learner.locator("#toast").innerText(),/Cannot set/);
+    await oldTab.close();
+    console.log("PASS login after network loss, deep link and separate demo cache");
     await toggle("disabled","active");
     await learner.evaluate(()=>window.dispatchEvent(new Event("focus")));
     await learner.locator("#session-changed").waitFor();
