@@ -35,3 +35,40 @@ export function provider(env=process.env) {
   return {credential,model,endpoint,label,remote};
 }
 export const ai=provider();
+
+// A retry is opt-in and stays on the same local gateway. Never forward keys
+// or learner material to another endpoint. Do not retry a denied request.
+export function routes(env=process.env,provider=ai){
+  if(provider.remote || env.LF_HOSTED==="1" || env.LF_AI_BASE_URL)return [provider.model];
+  const ids=(env.LF_AI_FALLBACKS||"").split(",").map(s=>s.trim()).filter(Boolean);
+  if(ids.some(s=>!/^[\w:./-]{1,160}$/.test(s)))throw Error("Mã mô hình dự phòng không hợp lệ.");
+  return [...new Set([provider.model,...ids])].slice(0,3);
+}
+export async function complete(options,validate,models=routes(),send=fetch){
+  let last;
+  for(const [i,model] of models.entries()){
+    options.signal.throwIfAborted();
+    const signal=i===models.length-1?options.signal:
+      AbortSignal.any([options.signal,AbortSignal.timeout(20000)]);
+    let res;
+    try{
+      res=await send(ai.endpoint,{...options,signal,body:JSON.stringify({...options.body,model})});
+      if(res.ok){
+        const choice=(await res.json()).choices?.[0];
+        if(choice?.finish_reason==="length")throw Error("Thiếu nội dung.");
+        const raw=choice.message.content.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+        const value=validate(JSON.parse(raw));
+        options.signal.throwIfAborted();
+        return {value,model};
+      }
+      await res.body?.cancel();
+    }catch(err){
+      options.signal.throwIfAborted();
+      last=err;
+      continue;
+    }
+    last=Error("Dịch vụ AI chưa sẵn sàng.");
+    if(![408,429,500,502,503,504].includes(res.status))break;
+  }
+  throw last;
+}
