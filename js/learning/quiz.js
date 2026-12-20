@@ -85,17 +85,24 @@ export function quizzes({ api, user, cleanup }) {
       description: "Chọn theo cấp độ, trả lời từng câu và đọc giải thích ngay sau khi chọn.",
       detail: `${api.snapshot().quizzes.filter((quiz) => quiz.status === "active").length} đề luyện · Điểm tham khảo`,
     }) +
-    `    <div class="toolbar"><input id="quiz-search" aria-label="Tìm đề" placeholder="Tìm đề…"><select id="quiz-level" aria-label="Cấp độ đề"><option value="">Tất cả cấp độ</option>${options(LEVELS)}</select></div>
-    <p class="exam-note small muted">Điểm /10 tính từ số câu đúng của bộ câu hỏi mẫu; không phải điểm chứng chỉ.</p>
+    `    <div class="toolbar"><select id="quiz-school" aria-label="Lọc đề theo trường">
+      <option value="">Tất cả đề luyện</option>
+      <option value="grammar">Luyện ngữ pháp</option>
+      <option value="ULIS – ĐHQGHN">ĐH Ngoại ngữ · ĐHQGHN</option>
+      <option value="USSH – ĐHQGHN">ĐH KHXH và Nhân văn · ĐHQGHN</option>
+    </select><input id="quiz-search" aria-label="Tìm đề" placeholder="Tìm đề…"><select id="quiz-level" aria-label="Cấp độ đề"><option value="">Tất cả cấp độ</option>${options(LEVELS)}</select></div>
+    <p class="exam-note small muted">Đề theo trường là bài đọc VSTEP rút gọn do LinguaFlow soạn, mỗi đề 5 câu. Điểm /10 chỉ dùng để luyện tập. Tham khảo định dạng của <a href="https://daotao.ulis.vnu.edu.vn/files/uploads/2023/08/Q%C4%90-1748-ban-h%C3%A0nh-H%C6%B0%E1%BB%9Bng-d%E1%BA%ABn-h%E1%BB%8Dc-ngo%E1%BA%A1i-ng%E1%BB%AF-kh%C3%B4ng-chuy%C3%AAn-t%E1%BA%A1i-%C4%90HNN-%C4%90HQGHN-2082023.pdf#page=12" target="_blank" rel="noopener">ULIS</a> và <a href="https://ussh.vnu.edu.vn/uploads/ussh/dao-tao/2023_03/1011.pdf#page=10" target="_blank" rel="noopener">USSH</a>.</p>
     <div class="exam-grid" id="quiz-list"></div>
     <section class="card mt" id="quiz-work" hidden></section>`;
 
   function list() {
+    const school = $("#quiz-school").value;
     const rows = api
       .snapshot()
       .quizzes.filter(
         (q) =>
           q.status === "active" &&
+          (!school || (school === "grammar" ? q.category === school : q.school === school)) &&
           q.title
             .toLowerCase()
             .includes($("#quiz-search").value.toLowerCase()) &&
@@ -346,6 +353,7 @@ export function quizzes({ api, user, cleanup }) {
     work.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  $("#quiz-school").onchange = list;
   $("#quiz-search").oninput = list;
   $("#quiz-level").onchange = list;
   cleanup(stopTimer);

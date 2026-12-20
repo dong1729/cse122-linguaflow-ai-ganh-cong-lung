@@ -10,7 +10,7 @@ if mode == "youtube":
 
     class CaptionSession(Session):
         def request(self, *args, **kwargs):
-            kwargs.setdefault("timeout", (4, 7))
+            kwargs.setdefault("timeout", (6, 15))
             return super().request(*args, **kwargs)
 
     # Only retry network failures. Never retry a restriction or a missing track.

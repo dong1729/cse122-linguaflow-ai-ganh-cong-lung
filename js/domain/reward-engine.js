@@ -1,16 +1,16 @@
 // Coins are virtual. Prices, balances, reward dates and eligibility are computed here.
-export const goods=[
+export const goods=/** @type {Array<[string,string,string,number,string,string]>} */([
   ["coast","Biển ban mai","Nền xanh biển với sóng sáng chuyển động",20,"palette","sky"],
   ["frame","Viền nắng","Viền vàng nổi cho ảnh đại diện",35,"award","sun"],
   ["aurora","Cực quang","Dải sáng tím xanh di chuyển trên nền",55,"sparkles","violet"],
   ["garden","Khu vườn","Nền xanh lá với những tán cây",65,"sparkles","mint"],
   ["orbit","Quỹ đạo","Viền ảnh đại diện tím xanh",80,"star","violet"],
   ["peach","Hoàng hôn","Nền hồng cam dịu mắt",100,"sun","warm"]
-].map(([id,title,desc,price,icon,tone])=>({id,title,desc,price,icon,tone,slot:["frame","orbit"].includes(id)?"frame":"scene"}));
+]).map(([id,title,desc,price,icon,tone])=>({id,title,desc,price,icon,tone,slot:["frame","orbit"].includes(id)?"frame":"scene"}));
 export const dayOf=date=>new Date(date.getTime()+7*3600000).toISOString().slice(0,10);
 const invalid=message=>{throw Object.assign(Error(message),{status:409});};
 
-for (const [id,title,price,slot,desc] of [
+for (const [id,title,price,slot,desc] of /** @type {Array<[string,string,number,string,string]>} */([
   ["scarf_sunrise","Khăn Bình Minh",30,"neck","Lụa màu mật ong, viền cam và một đuôi bay ngắn."],
   ["pin_book","Huy hiệu Sách Mở",45,"pin","Một quyển sách men ngọc, viền vàng."],
   ["jacket_pilot","Áo khoác Phi Công",120,"body","Áo cobalt với đường chỉ vàng và cổ lông."],
@@ -20,7 +20,7 @@ for (const [id,title,price,slot,desc] of [
   ["suit_orbit","Bộ đồ Phi Hành Gia",280,"body","Cổ bảo hộ thay thế khăn."],
   ["theme_rain","Góc Học Ngày Mưa",320,"scene","Giọt mưa trên cửa kính xanh xám."],
   ["theme_skyport","Trạm Mây",480,"scene","Đường bay giữa những tầng mây."]
-]) goods.push({id,title,price,slot,desc,icon:"star",tone:"sky"});
+])) goods.push({id,title,price,slot,desc,icon:"star",tone:"sky"});
 
 const skills=new Map(Object.entries({
   listening:"listening",video:"listening",flashcard:"vocab",quiz:"quiz",exam:"quiz",

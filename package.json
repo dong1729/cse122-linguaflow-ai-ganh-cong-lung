@@ -5,6 +5,8 @@
   "type": "module",
   "description": "BTL-07 CSE122 - multi-page vanilla JS learning prototype",
   "scripts": {
+    "team": "node scripts/start-team.mjs",
+    "setup:captions": "node scripts/setup-captions.mjs",
     "setup:video": "sh scripts/setup-video.sh",
     "start:ai": "LF_USE_CODEX_KEY=1 node server.js",
     "start": "node server.js",

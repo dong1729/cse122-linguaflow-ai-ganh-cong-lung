@@ -10,6 +10,26 @@ const clean = text => text.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot|#
 
 export function readCaptions(raw, duration) {
   if (!raw?.trim() || raw.length > 300000) throw Error("Nhập phụ đề SRT hoặc VTT, tối đa 300.000 ký tự.");
+  // Pasted YouTube transcripts mark only starts. Never invent a start or
+  // silently discard text that arrives before the first timestamp.
+  if(!raw.includes("-->") && /^\d{1,2}:\d{2}/.test(raw.trim())){
+    const rows=[];
+    for(const line of raw.trim().split(/\r?\n/)){
+      const match=line.trim().match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:\s+(.*))?$/);
+      if(!match){
+        if(!rows.length)throw Error("Thiếu mốc thời gian đầu tiên.");
+        rows.at(-1).text+=" "+line.trim();
+        continue;
+      }
+      const [,h,m,s,text=""]=match;
+      const start=Number(h||0)*3600+Number(m)*60+Number(s);
+      if(+s>=60||(h&&+m>=60)||start<=(rows.at(-1)?.start??-1))throw Error("Các mốc phải hợp lệ và tăng dần.");
+      if(rows.length)rows.at(-1).end=start;
+      rows.push({start,end:duration||start+4,text});
+    }
+    if(rows.some(row=>!row.text.trim()))throw Error("Có mốc chưa có lời thoại.");
+    return normalizeCues(rows,duration||7200,true);
+  }
   return normalizeCues(parseSubtitles(raw.trim(), duration || 7200, {overlap:true, limit:1000}), duration || 7200, true);
 }
 

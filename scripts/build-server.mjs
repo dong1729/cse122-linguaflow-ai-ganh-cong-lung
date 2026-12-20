@@ -44,7 +44,7 @@ for(const group of ["topics","vocabSets","flashcards","listeningLessons","quizze
 const initial=JSON.stringify(clean);
 if(db.users.some(user=>initial.includes(user.email)))throw Error("Kiểm tra lại học liệu có email mẫu.");
 fs.writeFileSync(dest(seed),initial);
-const modules=["lesson-vi","tour-editor","course-access","reader","packages","grammar","journey","admission-stats","entry","admissions","placement","ai-provider","exams","coach","coursework","device-voice","learning","operations","preferences","recordings","shared","studio-ai","studio","wallet"];
+const modules=["lesson-vi","tour-editor","course-access","reader","packages","grammar","grammar-cms","journey","admission-stats","entry","admissions","placement","ai-provider","exams","coach","coursework","device-voice","learning","operations","preferences","recordings","shared","studio-ai","studio","wallet"];
 for(const name of [...modules.map(name=>"backend/"+name+".js"),"backend/youtube_feed.py","backend/captions.py","backend/vietnamese.py","server.js",
  "scripts/setup-video.sh","scripts/setup-vietnamese.sh","scripts/create-admin.mjs","scripts/backup.mjs","deploy/start.sh","deploy/Dockerfile","docs/host-server.md"]){
   fs.copyFileSync(src(name),dest(name==="deploy/Dockerfile"?"Dockerfile":name));

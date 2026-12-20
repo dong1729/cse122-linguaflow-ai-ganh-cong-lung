@@ -323,6 +323,16 @@ const server = http.createServer(async (req, res) => {
         if(user.role==="student"&&!shared.journey.caps(user)[d?.task==="writing"?"writing":d?.task==="pronunciation"?"pronunciation":"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
         return json(res,200,await coach(user,d,control.signal));
       }
+      if(url.pathname==="/api/grammar/curriculum"){
+        requireRole("student","teacher","admin");
+        if(!["GET","POST"].includes(req.method)) fail(405,"Phương thức không hỗ trợ.");
+        const rule=user.role==="student"?shared.journey.caps(user).grammar:null;
+        if(rule&&!rule.allowed&&!(rule.mode==="view"&&req.method==="GET"))fail(403,rule.message||"Ngữ pháp đang tạm đóng.");
+        const input=req.method==="POST"?await body(req):undefined;
+        const current=shared.user(token);
+        if(!current||current.role!==user.role)fail(403,"Phiên đăng nhập đã thay đổi.");
+        return json(res,200,shared.curriculum(current,input,rule?.mode==="view",Number(url.searchParams.get("rev"))));
+      }
       if (url.pathname === "/api/coursework") {
         requireRole("student","teacher","admin");
         const input=req.method==="POST"?await body(req):null;

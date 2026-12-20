@@ -2,6 +2,7 @@
  * Chủ điểm ngữ pháp lấy câu hỏi thật từ quiz hiện có, không tạo bài kiểm tra mới.
  * Mỗi chủ điểm chỉ tham chiếu quizId/questionId để tránh sao chép nội dung.
  */
+import { campusTopics } from "./campus.js";
 const TOPICS = [
   {
     id: 601,
@@ -109,7 +110,7 @@ function findQuestion(db, quizId, questionId) {
 }
 
 export function buildGrammarTopics(db) {
-  return TOPICS.map((topic) => ({
+  return [...campusTopics(db), ...TOPICS].map((topic) => ({
     ...topic,
     questions: topic.refs
       .map(({ quizId, questionId }) => findQuestion(db, quizId, questionId))

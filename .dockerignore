@@ -1,0 +1,6 @@
+.git
+.env*
+local-data
+node_modules
+output
+*.sqlite*

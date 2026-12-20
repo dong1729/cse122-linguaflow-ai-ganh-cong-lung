@@ -221,6 +221,7 @@
   function safe(target,role){
     if(!target||target.length>1400||/[\x00-\x1f\\]/.test(target))return "";
     const m=/^([\w-]+)\.html(\?[^#]*)?(#\/([\w-]+)(?:\?[^#]*)?)?$/.exec(target);
+    if(m?.[1]==="student-grammar"&&["teacher","admin"].includes(role)&&!m[4])return target;
     if(!m||!m[1].startsWith(role+"-")||m[4]&&!routes.includes(m[4]))return "";
     if(role==="student"?!pages.includes(m[1].slice(8)):! /^(teacher-(dashboard|assignment|grading|content-build|vocab-manage)|admin-(dashboard|user-management|config))$/.test(m[1]))return "";
     return target;

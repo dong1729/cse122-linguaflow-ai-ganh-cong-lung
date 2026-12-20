@@ -1,0 +1,48 @@
+NGỮ PHÁP VÀ PHÂN QUYỀN · Xem docs/grammar-cms.md để thử 3 vai trò.
+CAMPUS · Bản nhóm dùng nhánh dev.
+Sinh viên → Luyện nghe → Nghe ngắn · 3 câu → mở bài để chọn 5 kiểu luyện.
+Giọng đọc dùng Web Speech của trình duyệt. Chọn giọng tiếng Anh trên máy.
+Ngữ pháp có 8 chủ điểm mới. Đề luyện có bộ lọc theo trường.
+4 bài đọc VSTEP rút gọn do AI soạn để luyện, không phải đề thi chính thức.
+
+LINGUAFLOW · CSE122 · BTL-07 · Campus CMS
+
+1. Giải nén toàn bộ ZIP. Cài Node.js 24 từ https://nodejs.org/ nếu máy chưa có.
+2. Windows mở START-WINDOWS.bat. Mac mở START-MAC.command.
+   Hoặc mở Terminal trong thư mục chứa server.js và chạy node scripts/start-team.mjs
+3. Giữ cửa sổ máy chủ mở. Truy cập http://127.0.0.1:5207/ và chọn Đăng nhập.
+   Mật khẩu ngẫu nhiên hiện trong cửa sổ máy chủ, dùng cho ba tài khoản thử riêng trên máy.
+   student@linguaflow.test   Học viên
+   teacher@linguaflow.test   Giảng viên
+   admin@linguaflow.test     Quản trị
+   Khách chọn Học thử ngay. Dùng các hồ sơ trình duyệt khác nhau để thử nhiều vai trò cùng lúc.
+4. Phân tích phụ đề YouTube tự động cần Python 3.13. Mở Terminal trong thư mục dự án,
+   chạy npm run setup:captions một lần, sau đó tải lại trang Video.
+   Nếu YouTube chậm hoặc thiếu phụ đề tiếng Anh công khai, chọn Nhập phụ đề.
+   Có thể dùng SRT/VTT hoặc dán từng dòng có mốc như ví dụ sau.
+   0:00 Welcome to campus.
+   0:04 The library is on the left.
+   Kiểm tra mốc kết thúc cuối cùng trước khi lưu. Nếu không nhập thời lượng,
+   phần mềm ước tính dòng cuối kéo dài 4 giây.
+5. Thử giảng viên giao bài, sinh viên nộp, giảng viên chấm rồi sinh viên xem phản hồi.
+   Dừng bằng Ctrl+C. Mở lại cùng cách để giữ dữ liệu. Nếu cổng bận, dừng phiên cũ.
+   Dữ liệu Node nằm trong local-data/team. Mỗi máy có dữ liệu riêng.
+   Không gửi lại thư mục local-data, mật khẩu, khóa API hay file .env cho người khác.
+
+CHẾ ĐỘ XỬ LÝ ÂM THANH VÀ PHỤ ĐỀ
+Cài Docker Desktop, mở Docker và chạy docker compose up --build trong thư mục này
+thay cho bước 2. Lần đầu cần Internet để tải FFmpeg, Whisper, eSpeak NG và mô hình dịch.
+Chờ báo máy chủ sẵn sàng, xem mật khẩu tại Terminal, mở http://127.0.0.1:5207/
+Dữ liệu Docker nằm ở volume team-data riêng. Dừng bằng docker compose down.
+Bản Docker chưa được kiểm thử trên máy đóng gói. Xem thêm docs/host-server.md.
+Mac/Linux chạy trực tiếp có thể cài FFmpeg, Python 3.13, curl, chạy sh scripts/setup-video.sh
+và sh scripts/setup-vietnamese.sh trước khi mở máy chủ Node.
+Micro cần quyền trình duyệt. YouTube và dịch vụ ngoài cần mạng.
+AI trực tuyến cần cấu hình riêng LF_AI_BASE_URL, LF_AI_MODEL và LF_AI_KEY theo docs/host-server.md.
+Không có khóa cá nhân trong ZIP. Chỉ dùng tài khoản demo để chạy trên máy cá nhân.
+
+LÀM BÀI VÀ ĐẨY CODE
+Bản ZIP gồm source, bộ test và công cụ khởi động. Clone Git để có lịch sử commit.
+Để làm PR, clone đúng nhánh bằng lệnh
+git clone -b dev https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung.git
+Tạo nhánh feature riêng từ dev rồi đưa các thay đổi của mình vào đó. Chạy npm test trước khi mở PR vào dev.

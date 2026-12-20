@@ -59,7 +59,7 @@ function playOne(text,opts,token){
 }
 export async function speakLines(texts,opts={}){
   stop();
-  document.querySelectorAll("audio,video").forEach(a=>a.pause());
+  document.querySelectorAll("audio,video").forEach(a=>/** @type {HTMLMediaElement} */(a).pause());
   window.dispatchEvent(new Event("lf-stop-media"));
   const token=serial;
   if(sharedBackend&&!voices().length)await deviceReady;
@@ -87,7 +87,7 @@ export function voicePanel(host){
     <button class="lf-btn" type="button" data-stop>Dừng</button>
     <p role="status">Giọng tổng hợp. Lựa chọn lưu trên trình duyệt này khi bấm Dùng. Bản thu gốc luôn được ưu tiên.</p></details>`;
   const rate=host.querySelector("#lf-rate"),sample=host.querySelector("#lf-sample"),status=host.querySelector("p");
-  samples.forEach((s,i)=>sample.add(new Option(s,i)));
+  samples.forEach((s,i)=>sample.add(new Option(s,String(i))));
   rate.value=saved.rate;
   const updates=[];
   host.querySelectorAll("fieldset").forEach((box,i)=>{
