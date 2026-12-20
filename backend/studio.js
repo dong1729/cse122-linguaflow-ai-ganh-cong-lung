@@ -6,7 +6,7 @@ import { open, rm } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildLesson, normalizeCues, readCaptions, alignTranslations } from "../js/domain/studio.js";
@@ -46,7 +46,7 @@ export function createStudio(dir,{body,json,removeProgress}) {
   const tools = process.env.LF_VIDEO_TOOLS || join(dir,"video-tools");
   const python = join(tools,process.platform==="win32"?"Scripts/python.exe":"bin/python");
   const viDir=process.env.LF_VI_TOOLS||join(tools,"vi");
-  const viPython=join(viDir,"bin/python");
+  const viPython=join(viDir,process.platform==="win32"?"Scripts/python.exe":"bin/python");
   const viScript=fileURLToPath(new URL("vietnamese.py",import.meta.url));
   const hasVi=()=>existsSync(viPython)&&existsSync(join(viDir,"translate-en_vi-1_9/model/model.bin"));
 
@@ -134,15 +134,31 @@ export function createStudio(dir,{body,json,removeProgress}) {
             origin="Phụ đề nhúng";
           } catch { /* Try speech if the text track cannot be used. */ }
         }
-        if (!segments.length && info.streams.some(s=>s.codec_type==="audio") && existsSync(python)) {
-          try {
-            await run("ffmpeg",[...input,"-i",file,"-map","0:a:0","-t","600","-ac","1","-ar","16000","-c:a","pcm_s16le",file+".wav"],60000);
-            const raw=JSON.parse(await run(python,[worker,"audio",file+".wav"],240000));
-            segments=normalizeCues(raw,duration,true);
-            origin="Whisper · tiếng Anh";
-          } catch {warning="Chưa nhận dạng được lời thoại rõ ràng.";}
+        if (!segments.length) {
+          if(!info.streams.some(s=>s.codec_type==="audio")) {
+            warning="Video không có luồng âm thanh hoặc phụ đề đọc được.";
+          } else if(!existsSync(python)||!existsSync(join(tools,"ggml-base.en.bin"))) {
+            warning="Máy chủ thiếu Whisper. Xem hướng dẫn cài đặt trong DOC-TRUOC.txt.";
+          } else {
+            try {
+              // Detect silence during conversion without removing pauses or shifting timestamps.
+              const {stderr}=await exec("ffmpeg",[...input,"-v","info","-i",file,"-map","0:a:0",
+                "-t","600","-ac","1","-ar","16000","-af","volumedetect","-c:a","pcm_s16le",file+".wav"],
+                {timeout:60000,maxBuffer:2_000_000,killSignal:"SIGKILL"});
+              const peak=Array.from(stderr.matchAll(/max_volume: ([-.\d]+) dB/g)).at(-1);
+              if(peak && Number(peak[1])<=-90) {
+                warning="Âm thanh im lặng. Hãy kiểm tra lại bản ghi.";
+              } else {
+                const raw=JSON.parse(await run(python,[worker,"audio",file+".wav"],240000));
+                segments=normalizeCues(raw,duration,true);
+                origin="Whisper · tiếng Anh";
+              }
+            } catch(error){
+              warning=error.code==="ENOENT"?"Máy chủ thiếu FFmpeg.":"Chưa nhận dạng được lời thoại rõ ràng.";
+            }
+          }
+          if(!segments.length)warning+=" Hãy nhập SRT/VTT cho video này.";
         }
-        if (!segments.length) warning=(warning || "Không có phụ đề dùng được hoặc máy chủ thiếu Whisper.")+" Hãy nhập SRT/VTT cho video này.";
       }
       db.prepare("INSERT INTO studio(owner,media,duration,created) VALUES (?,?,?,?)").run(owner,media,duration,Date.now());
       kept=true;
@@ -225,7 +241,21 @@ export function createStudio(dir,{body,json,removeProgress}) {
     })});
     if(!route && method==="POST") {
       const data=await body(req);
+      if(!data || typeof data!=="object")fail("Thiếu dữ liệu bài học.");
       const title=String(data.title||"").trim(), yt=youtubeVideoId(data.url);
+      // The same preview can be retried after a lost response. Check it before
+      // looking for the temporary file, which may have become a saved lesson.
+      let receipt;
+      if(data.saveId!==undefined) {
+        if(typeof data.saveId!=="string"||!/^[a-f0-9-]{36}$/i.test(data.saveId))fail("Mã lưu bài không hợp lệ.");
+        receipt={saveId:data.saveId,signature:createHash("sha256").update(JSON.stringify(data)).digest("hex")};
+        const prior=db.prepare("SELECT payload FROM studio WHERE owner=? AND json_extract(payload,'$.saveId')=?").get(owner,data.saveId);
+        if(prior) {
+          const lesson=JSON.parse(prior.payload);
+          if(lesson.signature!==receipt.signature)fail("Bài đã được lưu trước khi nội dung thay đổi. Hãy tải SRT đã sửa và kiểm tra thư viện.",409);
+          return reply({lesson:localizeLesson(yt,lesson)});
+        }
+      }
       const draft=typeof data.media==="string" && db.prepare("SELECT * FROM studio WHERE owner=? AND media=? AND payload IS NULL").get(owner,data.media);
       if(!draft && (!yt || data.media)) fail("Video chưa hợp lệ hoặc bản tạm đã hết hạn. Hãy tải lại.");
       if(!title || title.length>120) fail("Đặt tên bài học từ 1 đến 120 ký tự.");
@@ -241,7 +271,7 @@ export function createStudio(dir,{body,json,removeProgress}) {
           segment:q.line,explain:`Câu ${q.line+1} · ${content.segments[q.line].text}`});
       }
       const key=draft?.id || db.prepare("INSERT INTO studio(owner,duration,created) VALUES(?,?,?)").run(owner,duration,Date.now()).lastInsertRowid;
-      const lesson={...content,id:2000000000+key,title,sourceUrl:draft?"/api/studio/media/"+draft.media:"https://www.youtube.com/watch?v="+yt,
+      const lesson={...content,...receipt,id:2000000000+key,title,sourceUrl:draft?"/api/studio/media/"+draft.media:"https://www.youtube.com/watch?v="+yt,
         sourceCredit:draft?"Video cá nhân":"YouTube · "+yt,channelName:"Bài của tôi",duration_sec:duration,status:"active",studio:true};
       db.prepare("UPDATE studio SET payload=? WHERE id=? AND owner=?").run(JSON.stringify(lesson),key,owner);
       return reply({lesson:localizeLesson(yt,lesson)});

@@ -9,10 +9,11 @@ import { formatVideoDuration } from "../domain/video-time.js";
 async function service(path="", data, method=data?"POST":"GET") {
   const file = data instanceof File;
   let res;
-  try {res=await fetch("/api/studio"+path,{method,cache:"no-store",
+  const timeout=path.startsWith("/upload")?360000:path==="/captions"?65000:90000;
+  try {res=await fetch("/api/studio"+path,{method,cache:"no-store",signal:AbortSignal.timeout(timeout),
     headers:data?{"Content-Type":file?(data.name.toLowerCase().endsWith(".webm")?"video/webm":"video/mp4"):"application/json"}:{},
     body:file?data:JSON.stringify(data)});
-  }catch{throw Error("Không kết nối được máy chủ. Giữ trang mở, kiểm tra mạng rồi thử lại.");}
+  }catch(e){if(e.name==="TimeoutError")throw Error("Máy chủ phản hồi chậm. Hãy giữ trang mở và thử lại.");throw Error("Không kết nối được máy chủ. Giữ trang mở, kiểm tra mạng rồi thử lại.");}
   const result=await res.json().catch(()=>{throw Error("Phản hồi máy chủ bị gián đoạn. Hãy thử lại.");});
   if(!res.ok) throw Error(result.error || "Không thể xử lý video.");
   return result;
@@ -172,6 +173,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
     };
     function review(info,origin) {
       const area=el("review");
+      const saveId=crypto.randomUUID();
       area.innerHTML=`<div class="vs-top"><strong>${esc(origin)} · ${formatVideoDuration(clip.duration)}</strong><button class="btn sm" id="vs-change">Đổi nguồn</button></div>
         <p>Nghe lại để kiểm tra câu và mốc giây. Nhận dạng có thể sai tên riêng. Độ khó ước tính theo tốc độ nói và tỷ lệ từ dài.</p>
         ${local?"":`<div class="vs-youtube">${sourceCover(link.value,"Ảnh bìa YouTube",true)}<div><h3>${esc(el("title").value)}</h3>
@@ -329,7 +331,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
         try {
           const {segments}=buildLesson(cues(),clip.duration);
           lock(true);area.inert=true;status("Đang lưu bài riêng tư…");
-          const {lesson}=await service("",{segments,question,media:clip.media,duration:clip.duration,title:el("title").value,url:local?null:link.value});
+          const {lesson}=await service("",{saveId,segments,question,media:clip.media,duration:clip.duration,title:el("title").value,url:local?null:link.value});
           translations.stop();await ready;lessons.unshift(lesson);clip=null;render();
           editor.hidden=true;
           await open(lesson.id);
