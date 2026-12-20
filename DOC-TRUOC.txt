@@ -11,7 +11,8 @@ LINGUAFLOW · CSE122 · BTL-07 · Campus CMS
 2. Windows mở START-WINDOWS.bat. Mac mở START-MAC.command.
    Hoặc mở Terminal trong thư mục chứa server.js và chạy node scripts/start-team.mjs
 3. Giữ cửa sổ máy chủ mở. Truy cập http://127.0.0.1:5207/ và chọn Đăng nhập.
-   Mật khẩu ngẫu nhiên hiện trong cửa sổ máy chủ, dùng cho ba tài khoản thử riêng trên máy.
+   Mật khẩu ngẫu nhiên dùng cho ba tài khoản thử nằm trong local-data/team/team-password.txt.
+   Terminal chỉ ghi đường dẫn. Mở tệp trên máy chạy server và giữ riêng nội dung.
    student@linguaflow.test   Học viên
    teacher@linguaflow.test   Giảng viên
    admin@linguaflow.test     Quản trị
@@ -32,13 +33,18 @@ LINGUAFLOW · CSE122 · BTL-07 · Campus CMS
 CHẾ ĐỘ XỬ LÝ ÂM THANH VÀ PHỤ ĐỀ
 Cài Docker Desktop, mở Docker và chạy docker compose up --build trong thư mục này
 thay cho bước 2. Lần đầu cần Internet để tải FFmpeg, Whisper, eSpeak NG và mô hình dịch.
-Chờ báo máy chủ sẵn sàng, xem mật khẩu tại Terminal, mở http://127.0.0.1:5207/
+Chờ máy chủ sẵn sàng rồi mở http://127.0.0.1:5207/
+Để xem mật khẩu trong Docker trên máy cá nhân, dùng lệnh
+docker compose exec linguaflow cat /data/team/team-password.txt
 Dữ liệu Docker nằm ở volume team-data riêng. Dừng bằng docker compose down.
 Bản Docker chưa được kiểm thử trên máy đóng gói. Xem thêm docs/host-server.md.
 Mac/Linux chạy trực tiếp có thể cài FFmpeg, Python 3.13, curl, chạy sh scripts/setup-video.sh
 và sh scripts/setup-vietnamese.sh trước khi mở máy chủ Node.
 Micro cần quyền trình duyệt. YouTube và dịch vụ ngoài cần mạng.
 AI trực tuyến cần cấu hình riêng LF_AI_BASE_URL, LF_AI_MODEL và LF_AI_KEY theo docs/host-server.md.
+Máy có FreeLLMAPI riêng có thể đặt FREELLMAPI_API_KEY trong môi trường rồi chạy npm run team:ai.
+Bản thử này mở cổng 5217 và dùng kho local-data/team-ai riêng. Đặt LF_AI_MODEL và
+LF_AI_FALLBACKS theo danh sách mô hình sẵn có nếu cần. Chỉ gửi câu mẫu đã được phép.
 Không có khóa cá nhân trong ZIP. Chỉ dùng tài khoản demo để chạy trên máy cá nhân.
 
 LÀM BÀI VÀ ĐẨY CODE

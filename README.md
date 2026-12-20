@@ -2,7 +2,9 @@
 
 ## Chạy bản Campus CMS của nhóm
 
-[Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+[Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+
+Xem [biên bản kiểm thử Campus](docs/final/report.md) và [ma trận phân quyền](docs/final/access-matrix.md).
 
 Đọc [hướng dẫn chạy](DOC-TRUOC.txt), [quyền và CMS](docs/grammar-cms.md) và [prompt nghiệm thu](docs/master-prompt-final.md). Dùng Python 3.13 và `npm run setup:captions` để đọc phụ đề YouTube. SRT, VTT và bản chép lời có mốc hoạt động mà không cần Python. Nhận dạng âm thanh, dịch và AI cần cài thêm theo hướng dẫn.
 
@@ -63,9 +65,9 @@ Mốc 1 chuẩn bị tổ chức nhóm, cấu trúc kho mã, phân tích nghiệ
 | Tài liệu đề xuất, phân công, kiểm kê, đặc tả thiết kế | Đã soạn; chờ nhóm rà soát/phê duyệt |
 | 32 khung wireframe SVG Desktop/Mobile | Có tệp cục bộ; chưa đồng nghĩa đã dựng/duyệt trên Figma |
 | Kho Git cục bộ | Xem `docs/milestone-1-checklist.md` và trạng thái Git thực tế |
-| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mới đăng 5 tệp bắt buộc Mốc 1, mã nguồn ứng dụng vẫn ở workspace cục bộ; chưa có PR. |
-| File Figma/Canva và prototype tương tác trực tuyến | Chưa có link xác nhận; xem `design/figma-link.txt` |
-| Thẻ công việc và báo cáo trên LMS | Đã chuẩn bị nội dung; chưa đăng lên LMS |
+| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mã Campus đã có trên dev. Xem [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5) để rà soát phần khôi phục dữ liệu. |
+| File Figma/Canva và prototype tương tác trực tuyến | [Figma desktop](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2) đã có trong hồ sơ. Chưa xác nhận quyền xem và prototype. |
+| Thẻ công việc và báo cáo trên LMS | Xem [biên bản Mốc 2](docs/milestone-2-submission.md). Chưa kiểm tra lại trạng thái trực tuyến trong vòng này. |
 | Tự sửa của từng SV, peer review, video OBS | Nhóm cần thực hiện và gắn bằng chứng thật |
 
 ## Lịch và kiểm tra Mốc 1

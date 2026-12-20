@@ -99,3 +99,16 @@ test("Exam accepts a last save before the deadline, freezes at the exact boundar
  advance(1);
  assert.deepEqual(api(payload(saved,{action:"submit",answers:{0:3}})).attempt,closed);
 });
+
+test("Lost autosave receipt can be retried without advancing revision or accepting a stale edit",t=>{
+  const {api,start,advance}=setup(t);
+  const attempt=start();
+  const save=payload(attempt,{idx:1,answers:{0:2},flags:{0:true}});
+  const first=api(save).attempt;
+  advance(3000);
+  assert.deepEqual(api(save).attempt,first);
+  for(const change of [{idx:2},{answers:{0:0}},{flags:{}},{action:"submit"}])
+    assert.throws(()=>api({...save,...change}),{status:409});
+  assert.throws(()=>api(save,2),{status:404});
+  assert.deepEqual(api().attempt,first);
+});

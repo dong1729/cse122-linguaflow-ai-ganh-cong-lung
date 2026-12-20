@@ -6,6 +6,9 @@ export function mountVietnamese(host, getRows, onChange=()=>{}) {
   const retry=host.querySelector("[data-vi-retry]");
   const controller=new AbortController();
   let running=false;
+  // Only resume failed network calls. Do not overwrite corrections or retry a rejected request.
+  const reconnect=()=>{if(host.isConnected)fill();};
+  const clearRetry=()=>window.removeEventListener("online",reconnect);
   function missing(){return getRows().filter(row=>row.text.trim()&&!row.translation?.trim());}
   function update(message,canRetry=false) {
     status.textContent=message;
@@ -16,6 +19,7 @@ export function mountVietnamese(host, getRows, onChange=()=>{}) {
     if(!sharedBackend||running||controller.signal.aborted)return;
     const pending=missing().map(row=>({row,text:row.text}));
     if(!pending.length){update("");return;}
+    clearRetry();
     running=true;
     try {
       const total=getRows().length;
@@ -29,7 +33,7 @@ export function mountVietnamese(host, getRows, onChange=()=>{}) {
         if(!batch.length)throw Error("Câu quá dài để dịch.");
         update(`Đang dịch sang tiếng Việt · ${total-pending.length-batch.length}/${total}`);
         const response=await fetch("/api/studio/vietnamese",{
-          method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
+          method:"POST",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(55000)]),headers:{"Content-Type":"application/json"},
           body:JSON.stringify({lines:batch.map(item=>item.text)})
         });
         const data=await response.json();
@@ -44,7 +48,13 @@ export function mountVietnamese(host, getRows, onChange=()=>{}) {
       const left=missing().length;
       update(left?`Còn ${left} câu chưa có bản dịch.`:"",left>0);
     }catch(error){
-      if(!controller.signal.aborted)update(error.name==="Error"?error.message:"Chưa kết nối được bộ dịch tiếng Việt.",true);
+      if(controller.signal.aborted)return;
+      if(!navigator.onLine){
+        update("Mất kết nối máy chủ. Giữ trang mở để tự dịch các câu còn thiếu khi có mạng.",true);
+        window.addEventListener("online",reconnect,{once:true,signal:controller.signal});
+      }else if(error.name==="TimeoutError"){
+        update("Dịch quá thời gian. Các câu đã dịch được giữ nguyên. Hãy thử lại hoặc tự nhập nghĩa.",true);
+      }else update(error.name==="Error"?error.message:"Chưa kết nối được bộ dịch tiếng Việt. Các câu đã dịch được giữ nguyên.",true);
     }finally{running=false;}
   }
   retry.onclick=fill;

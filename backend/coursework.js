@@ -7,7 +7,18 @@ import {adaptCurriculum} from "../js/domain/curriculum.js";
 export function coursework(db) {
   db.exec("CREATE TABLE IF NOT EXISTS coursework(id INTEGER PRIMARY KEY, data TEXT)");
   const records=learning(db);
-  const speech=recordings(db);
+  // Only enrolled students have a class boundary. Preserve open demo accounts.
+  const classRows=db.prepare(`SELECT e.account,e.class_id classId,g.teacher
+    FROM enrollment e LEFT JOIN admission_grants g
+    ON g.class_id=e.class_id AND g.teacher=?
+    WHERE e.class_id<>''`);
+  function roster(teacherId) {
+    const rows=new Map(classRows.all(teacherId).map(r=>[r.account,r]));
+    const allows=id=>!rows.has(id)||rows.get(id).teacher===teacherId;
+    return {allows,rows};
+  }
+  const canTeach=(teacher,student)=>roster(teacher).allows(student);
+  const speech=recordings(db,canTeach);
   const seed=adaptCurriculum(JSON.parse(readFileSync(new URL("../assets/data/db.json",import.meta.url))));
   const entities=["config","topics","vocabSets","flashcards","quizzes","listeningLessons","assignments","submissions","drafts"];
   if(!db.prepare("SELECT id FROM coursework").get()) {
@@ -50,7 +61,15 @@ export function coursework(db) {
       if(user.role!=="admin") s.users=s.users.filter(u=>u.status==="active");
       if(user.role==="student") {
         s.users=s.users.filter(u=>u.id===user.id);
-        s.assignments=s.assignments.filter(a=>a.studentIds.includes(user.id)).map(a=>({...a,
+        const classes=new Map();
+        const eligible=a=>{
+          if(!classes.has(a.teacherId))classes.set(a.teacherId,canTeach(a.teacherId,user.id));
+          return classes.get(a.teacherId);
+        };
+        // Preserve the learner's history without accepting more work after a transfer.
+        s.assignments=s.assignments.filter(a=>a.studentIds.includes(user.id)&&(eligible(a)||
+          s.submissions.some(r=>r.assignmentId===a.id&&r.studentId===user.id))).map(a=>({...a,
+          status:eligible(a)?a.status:"archived",
           studentIds:[user.id],teacherName:db.prepare("SELECT name FROM accounts WHERE id=?").get(a.teacherId)?.name||"Giảng viên"}));
         s.submissions=s.submissions.filter(a=>a.studentId===user.id);
         for(const e of ["topics","vocabSets","quizzes","listeningLessons"]) s[e]=s[e].filter(r=>r.status==="active");
@@ -59,8 +78,14 @@ export function coursework(db) {
         for(const key of ["topics","vocabSets","quizzes","listeningLessons"])
           s[key]=s[key].filter(r=>r.status==="active"||r.ownerId===user.id);
         s.flashcards=s.flashcards.filter(r=>s.vocabSets.some(v=>v.id===r.setId));
-        s.assignments=s.assignments.filter(a=>a.teacherId===user.id);
-        s.submissions=s.submissions.filter(a=>s.assignments.some(v=>v.id===a.assignmentId));
+        const {allows,rows}=roster(user.id);
+        s.users=s.users.filter(u=>u.role!=="student"||allows(u.id))
+          .map(u=>({...u,classId:rows.get(u.id)?.classId}));
+        s.assignments=s.assignments.filter(a=>a.teacherId===user.id).map(a=>{
+          const studentIds=a.studentIds.filter(allows);
+          return {...a,studentIds,restrictedRoster:studentIds.length!==a.studentIds.length};
+        }).filter(a=>a.studentIds.length);
+        s.submissions=s.submissions.filter(a=>s.assignments.some(v=>v.id===a.assignmentId&&v.studentIds.includes(a.studentId)));
       }
       s.drafts=s.drafts.filter(a=>a.studentId===user.id);
       return {...s,...records.snapshot(user,s)};
@@ -70,6 +95,7 @@ export function coursework(db) {
       db.exec("BEGIN IMMEDIATE");
       try {
         const s=read();
+        const classroom=user.role==="teacher"?roster(user.id):null;
         let changed=false;
         for(const {entity,values:v} of operations) {
           if(records.write(user,entity,v,s)) continue;
@@ -99,9 +125,11 @@ export function coursework(db) {
             const a=s.assignments.find(a=>a.id===value.assignmentId);
             if(!a) error("Không có bài giao.");
             if(user.role==="student") {
+              if(entity==="submissions" && v.assignmentRevision!==undefined && v.assignmentRevision!==(a.revision||0))
+                throw Object.assign(Error("Đề đã thay đổi. Hãy kiểm tra lại yêu cầu trước khi nộp."),{status:409});
               if(entity==="drafts"&&s.submissions.some(r=>r.studentId===user.id&&r.assignmentId===a.id&&r.status==="graded"))error("Bài đã được chấm.");
               if(a.opensAt&&Date.parse(a.opensAt)>Date.now())error("Chưa đến giờ nhận bài.");
-              if(!a.studentIds.includes(user.id)||a.status!=="active"||old?.status==="graded"||(!a.allowLate&&Date.parse(a.dueAt)<Date.now())) error("Bài giao đã khóa hoặc không thuộc tài khoản.");
+              if(!a.studentIds.includes(user.id)||!canTeach(a.teacherId,user.id)||a.status!=="active"||old?.status==="graded"||(!a.allowLate&&Date.parse(a.dueAt)<Date.now())) error("Bài giao đã khóa hoặc không thuộc tài khoản.");
               if(typeof v.text!=="string"||v.text.length>10000||(entity==="submissions"&&v.text.trim().length<30)) error("Nội dung bài chưa hợp lệ.");
               const draft=s.drafts.find(d=>d.assignmentId===a.id&&d.studentId===user.id);
               if(entity==="submissions" && (v.draftRevision??0)!==(draft?.revision||0))
@@ -115,7 +143,7 @@ export function coursework(db) {
                 value.earlier=[...(old?.earlier||[]),...(old?[{attempt:old.attempt||1,submittedAt:old.submittedAt,chars:old.text?.length||0}]:[])].slice(-20);
               }
             } else {
-              if(entity!=="submissions"||!old||a.teacherId!==user.id||typeof v.score!=="number"||v.score<0||v.score>10||typeof v.feedback!=="string"||v.feedback.trim().length<10) error("Không có quyền chấm hoặc điểm chưa hợp lệ.");
+              if(entity!=="submissions"||!old||!classroom?.allows(old.studentId)||!a.studentIds.includes(old.studentId)||a.teacherId!==user.id||!Number.isFinite(v.score)||v.score<0||v.score>10||typeof v.feedback!=="string"||v.feedback.trim().length<10) error("Không có quyền chấm hoặc điểm chưa hợp lệ.");
               const feedback=v.feedback.trim();
               if(feedback.length>3000)error("Phản hồi tối đa 3000 ký tự.");
               const history=old.gradeHistory||[];
@@ -132,6 +160,8 @@ export function coursework(db) {
             if(old&&owner!==user.id&&user.role!=="admin") error("Bạn không sở hữu học liệu.");
             if(entity==="assignments") {
               if(!Array.isArray(value.studentIds)||!value.studentIds.length||!Number.isFinite(Date.parse(value.dueAt))) error("Danh sách sinh viên hoặc hạn nộp chưa hợp lệ.");
+              if(classroom&&(!value.studentIds.every(classroom.allows)||old?.studentIds.some(id=>!classroom.allows(id))))
+                error("Danh sách có sinh viên ngoài lớp được phân công. Hãy tải lại.");
               value.studentIds=[...new Set(value.studentIds)];
               if(!old&&Date.parse(value.dueAt)<=Date.now())error("Hạn nộp phải ở tương lai.");
               if(value.opensAt&&!(Date.parse(value.opensAt)<Date.parse(value.dueAt)))error("Giờ mở phải trước hạn nộp.");

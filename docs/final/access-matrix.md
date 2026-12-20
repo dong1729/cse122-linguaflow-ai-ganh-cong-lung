@@ -1,12 +1,27 @@
-# Phạm vi quyền đã kiểm tra
+# Phân quyền Campus trên máy chủ
 
-| API | Khách | Sinh viên | Giảng viên | Quản trị | Bằng chứng |
+Đối chiếu mã và các phép thử ở `cb9588d`. Mỗi ô ghi các thao tác được phép. Dấu — nghĩa là không được thao tác. Nếu giao diện chỉ cho lưu trữ thì không có chức năng xóa hẳn. Tệp thử Node nằm trong `tests/*.test.mjs`, kịch bản giao diện nằm trong `tests/browser` và `tests/browser/update03`. Phạm vi thực tế của bản tĩnh khác bản Node.
+
+|Màn hình và API|Khách|Sinh viên|Giảng viên|Admin|Điều kiện và bằng chứng|
 |---|---|---|---|---|---|
-| GET /api/admin/users | 401 | 403 | 403 | 200 | acceptance.cjs |
-| GET /api/sources | 401 | 403 | 200 | 200 | acceptance.cjs |
-| GET /api/grammar/curriculum | 401 | Bài công khai | Nhóm riêng và bài công khai | Toàn bộ | acceptance.cjs, grammar-cms.test.mjs |
-| POST /api/grammar/curriculum | Cần phiên | Ghi chú và điểm cá nhân | Sửa nhóm sở hữu | Quản lý mọi nhóm | grammar-cms.test.mjs |
-| POST /api/coursework | Cần phiên | Nộp bài của mình | Giao và chấm đúng chủ | Quản lý học liệu | coursework-permissions.test.mjs |
-| Lượt luyện đề | Cần phiên | Theo mã sinh viên từ phiên | Không làm thay | Không làm thay | exams.test.mjs |
+|Trang chủ, đăng ký, /api/auth/*|Đăng nhập, đăng ký sinh viên theo chính sách hoặc kích hoạt|Xem và đóng phiên mình|Như sinh viên|Như sinh viên|Mật khẩu do máy chủ kiểm tra. account-session thử nhập lại sau lỗi mạng. Tài khoản khóa bị từ chối dù đăng nhập đúng.|
+|Quản lý người dùng, /api/admin/users, /api/admin/audit|—|—|—|Xem, tạo, sửa, phân vai, khóa, mở, lưu trữ và xem nhật ký|account-admin kiểm tra admin cuối cùng, tự khóa và đổi vai khi có lịch sử. acceptance kiểm tra 401, 403 và 200.|
+|Đầu vào, /api/placement, /api/applications, /api/reviews|Làm bài và gửi hồ sơ gắn với trình duyệt|Kích hoạt theo hồ sơ|Đọc và duyệt hồ sơ phụ trách hoặc lớp được cấp|Duyệt, gán người xử lý và cấp hoặc thu hồi lớp|admissions và entry kiểm tra quy trình duyệt, mã kích hoạt và đăng nhập. Phân công xét hồ sơ khác với cấp quyền dạy lớp.|
+|Cấu hình, /api/admin/features, /api/admin/tours|Xem phần mở thử|Nhận cờ tính năng và lưu tiến độ xem|—|Cấu hình, lên lịch và công bố hướng dẫn|access và tours thử quyền ghi, trạng thái chỉ xem, lỗi giao dịch và khôi phục.|
+|Chủ đề và cấu hình, /api/coursework|Đọc bản tóm tắt qua /api/catalog|Đọc danh mục được bật|Tạo và sửa chủ đề mình quản lý|Sửa cấu hình, quản trị danh mục|backend/coursework.js và validateCategory kiểm tra quyền, liên kết và trạng thái. Chưa thử mọi nút ẩn bằng giao diện.|
+|Từ vựng, thẻ, quiz, nghe, /api/coursework|Mẫu thử|Học bản hoạt động, lưu lịch ôn và kết quả riêng|Tạo, sửa, xuất bản và lưu trữ nội dung của mình|Quản lý học liệu chung, thao tác thẻ phải đúng chủ bộ|coursework-permissions thử quiz nháp và từ chối chuyển thẻ khác chủ. study-campus, listening-campus kiểm tra lưu kết quả.|
+|CMS, /api/grammar/curriculum|—|Đọc bản công bố, làm bài, sửa ghi chú và đánh dấu của mình|Tạo, sao chép, sửa, nhập hoặc xuất JSON, xuất bản nhóm mình sở hữu|Quản lý nhóm toàn hệ thống, gồm mẫu và nháp|grammar-cms kiểm tra hai chủ sở hữu, xung đột phiên bản, ẩn và xuất bản. Nhân sự không được đọc ghi chú riêng.|
+|Nguồn video chung, /api/sources, /api/library|Mẫu công khai|Xem thư viện hợp lệ|Quản lý và nhập nguồn dùng chung|Quản lý và nhập nguồn dùng chung|acceptance thử phân quyền đọc. content-sources thử dữ liệu nguồn. Đây là kho chung giữa giảng viên, cần nhóm xác nhận chính sách biên tập.|
+|Giao bài, /api/coursework|—|Đọc đề được giao, xem lại bài đã nộp khi đổi lớp|Tạo, giao, sửa, lưu trữ bài mình phụ trách trong danh sách hợp lệ|Giám sát và quản trị dữ liệu, giao diện không có luồng chấm thay|coursework-permissions kiểm tra hai lớp A và B. Đề có người đã chuyển lớp bị giới hạn sửa, người ngoài lớp không thể nhận bài mới.|
+|Nháp, bài nộp, điểm, /api/coursework|—|Lưu nháp, nộp và sửa bài của mình nếu chưa khóa, đọc kết quả|Đọc bài đã nộp và chấm bài mình giao. Sửa điểm phải ghi lý do|Xem bài nộp và thống kê, không chấm thay|classroom xác minh hai lần chấm, lịch sử và dashboard. Phiên bản đề cũ nhận 409, giảng viên ngoài phạm vi nhận 403. Nháp lọc theo tài khoản.|
+|Bản thu, /api/recordings|—|Đính kèm, nghe lại và gỡ bản tạm chưa sử dụng|Chỉ nghe bản nộp đúng đề và còn quyền lớp|—|Tối đa 10 MB, kiểm tra khi đính kèm và khi đọc. coursework-permissions kiểm tra HEAD cho chủ sở hữu, giảng viên và sau chuyển lớp trên bản ghi giả lập.|
+|Video cá nhân, /api/studio|—|Phân tích, sửa, nhập SRT hoặc VTT, xuất SRT, lưu và xóa bài của mình|—|—|studio-acceptance kiểm tra quyền theo owner, 404 khác tài khoản và biên nhận trùng. subtitle-retry kiểm tra bản sửa tay.|
+|Luyện đề, /api/exams|—|Bắt đầu, lưu, nộp, xem đáp án sau khi chấm trên lượt của mình|—|—|exams và exam-session kiểm tra thời gian, phiên bản, điểm và lượt. Đây là luyện tập mô phỏng.|
+|Tiến độ, /api/coursework, /api/grammar/groups|Hoạt động thử giới hạn|Đọc và cập nhật dữ liệu học của mình|Thống kê trường cho phép của sinh viên được giao. Tổng hợp ngữ pháp chỉ theo lớp và ngưỡng nhóm|Xem thống kê tổng thể|backend/learning.js lọc trường dữ liệu. backend/grammar.js yêu cầu nhóm tối thiểu 5 cho báo cáo theo lớp. Ghi chú và lịch sử riêng không xuất qua báo cáo.|
+|Gợi ý, /api/coach, /api/studio/suggest|Chỉ khi bật chế độ thử riêng|Xác nhận gửi văn bản, xem, chỉnh hoặc bỏ gợi ý|Soạn câu hỏi từ nguồn được phép|—|coach kiểm tra task và xác nhận, ai-routes kiểm tra lỗi dịch vụ. Không tự lưu hay tự chấm bằng gợi ý.|
 
-Máy chủ đọc phiên SQLite, kiểm tra vai trò và tư cách chủ sở hữu. Phép thử sáu phiên dùng một khách, hai sinh viên, hai giảng viên và một admin. Mỗi tài khoản đã đăng xuất phải bị từ chối khi đọc coursework. Kiểm tra phạm vi theo lớp thật và nguồn chung còn cần người phụ trách xác nhận. Xem thêm [quyền CMS](../grammar-cms.md).
+## Giới hạn cần giữ khi trình bày
+
+- SQLite xác định phiên và trạng thái tài khoản. Mã tài khoản kèm yêu cầu chỉ giúp từ chối tab cũ. Khi mất mạng, việc phát hiện đổi phiên phải đợi nối lại. Tệp HTML và phản hồi API dùng no-store. Trên máy dùng chung nên dùng hồ sơ trình duyệt riêng vì nội dung nháp cục bộ có thể còn trên máy.
+- Lớp có mã trong enrollment dùng quyền admission_grants. Tài khoản chưa xếp lớp vẫn được chọn như ở bản demo trước. Khi dùng với lớp thật, admin cần gán lớp và quyền trước. Sau chuyển lớp, bài cũ còn trong lịch sử của sinh viên, quyền chấm không tự chuyển cho giáo viên mới.
+- Thực hành đọc và nghe dùng học liệu có lời giải. Máy chủ kiểm soát điểm và phiên bản lượt luyện đề. Không có quy chế thi chính thức hay giám sát camera. Chuyển tab và mất mạng không tạo quyết định kỷ luật.

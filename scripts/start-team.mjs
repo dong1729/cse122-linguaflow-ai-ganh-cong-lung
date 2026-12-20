@@ -10,12 +10,17 @@ if (Number(process.versions.node.split('.')[0]) < 24) {
 }
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const container = process.env.LF_TEAM_CONTAINER === '1';
-const dir = container ? '/data/team' : join(process.cwd(), 'local-data', 'team');
+const dir = container ? '/data/team' : join(process.cwd(), 'local-data', process.env.LF_TEAM_AI_PREVIEW==='1'?'team-ai':'team');
 mkdirSync(dir, {recursive:true, mode:0o700});
 process.env.VIDEO_DATA_DIR = dir;
 process.env.HOST = container ? '0.0.0.0' : '127.0.0.1';
 process.env.PORT ||= '5207';
 if (!container) process.env.LF_VIDEO_TOOLS ||= join(process.cwd(),'local-data','video-tools');
+// Local launch only. The packaged team version must not assume access to a personal key.
+if (!container && process.env.LF_HOSTED!=='1' && !process.env.LF_AI_BASE_URL && process.env.LF_USE_CODEX_KEY==='1') {
+  process.env.LF_AI_MODEL ||= 'auto';
+  process.env.LF_AI_FALLBACKS ??= 'gpt-oss-20b';
+}
 const { sharedStore } = await import('../backend/shared.js');
 const store = sharedStore(dir);
 const file = join(dir, 'team-password.txt');
@@ -33,7 +38,7 @@ try {
     }
     console.log(name, email);
   }
-  console.log('Mật khẩu demo riêng trên máy này:', password);
+  console.log('Tệp mật khẩu demo trên máy này:', file);
 } finally {
   store.close();
 }

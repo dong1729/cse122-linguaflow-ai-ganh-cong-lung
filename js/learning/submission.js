@@ -26,6 +26,11 @@ export function submissions(ctx) {
   const { api, user, cleanup } = ctx,
     root = $("#content");
   const when = date => new Date(date).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+  // Validate again on the server. A device with a fast clock should still let
+  // the learner open and submit an assignment that is accepting responses.
+  const stamp=Number(document.querySelector('meta[name="lf-clock"]')?.content);
+  const received=performance.now();
+  const now=()=>sharedBackend&&Number.isFinite(stamp)?stamp+(performance.now()-received):Date.now();
   const freeWrite=href("student-personal-learning")+"#/write";
   let real,disposeDraft,submitting=false;
   let timer,
@@ -51,6 +56,8 @@ export function submissions(ctx) {
   });
   function list() {
     const db = api.snapshot(),
+      visible = a => a.studentIds.includes(user.id) && (a.status === "active" ||
+        db.submissions.some(s => s.studentId === user.id && s.assignmentId === a.id)),
       state=id=>{
         const match=r=>r.studentId===user.id&&r.assignmentId===id;
         const s=db.submissions.find(match);
@@ -59,8 +66,7 @@ export function submissions(ctx) {
       },
       rows = db.assignments.filter(
         (a) =>
-          a.status === "active" &&
-          a.studentIds.includes(user.id) &&
+          visible(a) &&
           (!tab||tab===state(a.id)) && a.title
             .toLowerCase()
             .includes($("#sub-search").value.toLowerCase()) &&
@@ -72,10 +78,10 @@ export function submissions(ctx) {
             const s = db.submissions.find(
               (s) => s.assignmentId === a.id && s.studentId === user.id,
             );
-            return `<button class="card lesson-choice" data-assignment="${a.id}"><div class="row between"><span class="badge">${esc(a.level)} · ${SKILLS[a.type]}</span>${state(a.id)==="draft"?`<span class="badge amber">Nháp${s?" cập nhật":""}</span>`:s ? badge(s.status) : badge("notSubmitted")}</div><h3 class="mt">${esc(a.title)}</h3><span class="small muted">${esc(a.teacherName||db.users.find(t=>t.id===a.teacherId)?.name||"Giảng viên")}<br>Hạn ${when(a.dueAt)} · ${a.allowLate?"Cho nộp muộn":"Khóa khi hết hạn"} ${s?.score != null ? `· Điểm ${s.score}/10` : ""}</span>${isLate(s, a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
+            return `<button class="card lesson-choice" data-assignment="${a.id}"><div class="row between"><span class="badge">${esc(a.level)} · ${SKILLS[a.type]}</span>${state(a.id)==="draft"?`<span class="badge amber">Nháp${s?" cập nhật":""}</span>`:s ? badge(s.status) : badge("notSubmitted")}</div><h3 class="mt">${esc(a.title)}</h3><span class="small muted">${esc(a.teacherName||db.users.find(t=>t.id===a.teacherId)?.name||"Giảng viên")}<br>Hạn ${when(a.dueAt)} · ${a.allowLate?"Cho nộp muộn":"Khóa khi hết hạn"} ${s?.score != null ? `· Điểm ${s.score}/10` : ""}</span>${isLate(s, s?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("")
-      : db.assignments.some(a=>a.studentIds.includes(user.id)&&a.status==="active")?empty("Chưa có bài phù hợp")
+      : db.assignments.some(visible)?empty("Chưa có bài phù hợp")
         : empty("Hồ sơ này chưa được giao bài")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
     $$("[data-assignment]").forEach(
       (b) => (b.onclick = () => open(Number(b.dataset.assignment))),
@@ -105,19 +111,20 @@ export function submissions(ctx) {
         (d) => d.studentId === user.id && d.assignmentId === id,
       ),
       graded = sub?.status === "graded",
-      past = new Date(a.dueAt) < new Date(),
-      unopened=a.opensAt&&Date.parse(a.opensAt)>Date.now(),
-      locked = unopened || graded || (past && !a.allowLate);
+      past = Date.parse(a.dueAt) < now(),
+      unopened=a.opensAt&&Date.parse(a.opensAt)>now(),
+      archived = a.status !== "active",
+      locked = archived || unopened || graded || (past && !a.allowLate);
     history.replaceState(null,"","?assignment="+id);
     let draftRev=draft?.revision||0;
     let audioMeta = (draft&&!graded ? draft.audioMeta : sub?.audioMeta) || null;
-    if(audioMeta?.expiresAt&&Date.parse(audioMeta.expiresAt)<=Date.now())audioMeta=null;
+    if(audioMeta?.expiresAt&&Date.parse(audioMeta.expiresAt)<=now())audioMeta=null;
     const submitted=sub?.brief||a;
-    const brief=graded?submitted:a;
+    const brief=graded||archived?submitted:a;
     $("#submission-detail").innerHTML =
       `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(brief.title)}</h2><details open><summary>Đề bài và tiêu chí · Hạn ${when(brief.dueAt)}</summary><p>${esc(brief.description)}</p>
       <p class="small">Mục tiêu khoảng ${brief.targetWords || 80} từ · Từ khóa <strong>${esc((brief.keywords || []).join(", ") || "Không bắt buộc")}</strong></p>
-      <p class="small">Đáp ứng đề 3 · Tổ chức 2 · Ngôn ngữ 3 · Từ vựng 2</p></details><p class="note">${unopened?"Mở bài lúc "+new Date(a.opensAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):past ? (a.allowLate ? "Đã quá hạn, giảng viên cho phép nộp muộn." : "Đã hết hạn nhận bài.") : "Đang nhận bài."} ${graded ? "Bài đã được chấm nên không thể sửa." : !locked?"Có thể nộp lại tới khi bài đóng hoặc được chấm.":""}</p>${a.resourceId ? `<a class="btn" href="${href(a.type === "listening" ? "student-listening" : "student-flashcard")}?${a.type === "listening" ? "lesson" : "set"}=${a.resourceId}">Mở học liệu được giao</a>` : ""}${sub?.status === "graded" ? `<div class="correct mt"><strong>Điểm chính thức: ${sub.score}/10</strong><p style="white-space:pre-wrap;color:inherit">${esc(sub.feedback)}</p><p>Công bố ${when(sub.gradedAt)}${sub.reason?" · "+esc(sub.reason):""}</p><a class="btn" href="${freeWrite}">Luyện lại riêng</a></div>` : ""}${sub?`<p class="note" role="status">Biên nhận #${sub.id} · Lần nộp ${sub.attempt||1} · ${new Date(sub.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} · ${new Date(sub.submittedAt)>new Date(submitted.dueAt)?"Nộp muộn":"Đúng hạn"}</p>`:""}<form id="submission-form">${textarea("text", a.type === "speaking" ? "Kịch bản / ghi chú bài nói" : "Nội dung bài làm", graded ? sub.text : draft?.text ?? sub?.text ?? "", 'maxlength="10000" rows="7"')}<div id="draft-count" aria-live="polite"></div>${a.type === "speaking" ? sharedBackend?recordingBox(audioMeta,locked):`<div class="record-box"><h3>Audio mô phỏng</h3><p class="small muted">Ghi âm giả lập chỉ đo thời lượng, không mở micro. Tải tệp chỉ lưu metadata; dùng kịch bản để phát bản đọc mô phỏng.</p><div class="row"><button type="button" class="btn" id="record">● Bắt đầu ghi mô phỏng</button><button type="button" class="btn" id="record-stop" disabled>Dừng ghi</button><span id="record-time">0 giây</span></div><label class="mt">Chọn tệp audio (tối đa 10 MB)<input id="audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"></label><p id="audio-meta" class="small muted">${esc(audioMeta?.name || sub?.fileName || "Chưa chọn tệp")}</p><button class="btn" type="button" id="preview-speaking">Nghe bản đọc từ kịch bản</button><div id="speaking-player"></div></div>` : ""}<div class="row mt"><button type="button" class="btn" id="save-draft">Lưu nháp</button><button class="btn primary" type="submit" ${locked ? "disabled" : ""}>${sub ? "Cập nhật bài nộp" : "Nộp bài tập"}</button></div><small data-draft-state role="status">${draft&&!locked?"Đã lưu nháp lúc "+when(draft.updatedAt):""}</small><p class="form-error" role="alert"></p></form><div class="mt" id="draft-ai"></div>`;
+      <p class="small">Đáp ứng đề 3 · Tổ chức 2 · Ngôn ngữ 3 · Từ vựng 2</p></details><p class="note">${archived?"Đã lưu trữ. Chỉ xem lại bài nộp và phản hồi.":unopened?"Mở bài lúc "+new Date(a.opensAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):past ? (a.allowLate ? "Đã quá hạn, giảng viên cho phép nộp muộn." : "Đã hết hạn nhận bài.") : "Đang nhận bài."} ${graded ? "Bài đã được chấm nên không thể sửa." : !locked?"Có thể nộp lại tới khi bài đóng hoặc được chấm.":""}</p>${a.resourceId ? `<a class="btn" href="${href(a.type === "listening" ? "student-listening" : "student-flashcard")}?${a.type === "listening" ? "lesson" : "set"}=${a.resourceId}">Mở học liệu được giao</a>` : ""}${sub?.status === "graded" ? `<div class="correct mt"><strong>Điểm chính thức: ${sub.score}/10</strong><p style="white-space:pre-wrap;color:inherit">${esc(sub.feedback)}</p><p>Công bố ${when(sub.gradedAt)}${sub.reason?" · "+esc(sub.reason):""}</p><a class="btn" href="${freeWrite}">Luyện lại riêng</a></div>` : ""}${sub?`<p class="note" role="status">Biên nhận #${sub.id} · Lần nộp ${sub.attempt||1} · ${new Date(sub.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} · ${new Date(sub.submittedAt)>new Date(submitted.dueAt)?"Nộp muộn":"Đúng hạn"}</p>`:""}<form id="submission-form">${textarea("text", a.type === "speaking" ? "Kịch bản / ghi chú bài nói" : "Nội dung bài làm", graded || archived ? sub.text : draft?.text ?? sub?.text ?? "", 'maxlength="10000" rows="7"')}<div id="draft-count" aria-live="polite"></div>${a.type === "speaking" ? sharedBackend?recordingBox(audioMeta,locked):`<div class="record-box"><h3>Audio mô phỏng</h3><p class="small muted">Ghi âm giả lập chỉ đo thời lượng, không mở micro. Tải tệp chỉ lưu metadata; dùng kịch bản để phát bản đọc mô phỏng.</p><div class="row"><button type="button" class="btn" id="record">● Bắt đầu ghi mô phỏng</button><button type="button" class="btn" id="record-stop" disabled>Dừng ghi</button><span id="record-time">0 giây</span></div><label class="mt">Chọn tệp audio (tối đa 10 MB)<input id="audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"></label><p id="audio-meta" class="small muted">${esc(audioMeta?.name || sub?.fileName || "Chưa chọn tệp")}</p><button class="btn" type="button" id="preview-speaking">Nghe bản đọc từ kịch bản</button><div id="speaking-player"></div></div>` : ""}<div class="row mt"><button type="button" class="btn" id="save-draft">Lưu nháp</button><button class="btn primary" type="submit" ${locked ? "disabled" : ""}>${sub ? "Cập nhật bài nộp" : "Nộp bài tập"}</button></div><small data-draft-state role="status">${draft&&!locked?"Đã lưu nháp lúc "+when(draft.updatedAt):""}</small><p class="form-error" role="alert"></p></form><div class="mt" id="draft-ai"></div>`;
     const form = $("#submission-form"),
       text = $("[name=text]", form);
     function count() {
@@ -215,7 +222,7 @@ export function submissions(ctx) {
         if(dirty===serial){
           dirty=0;
           try{sessionStorage.removeItem(key)}catch{}
-          state.textContent=`Đã lưu nháp lúc ${when(new Date())}${sharedBackend?" trên máy chủ":" trên máy này"}`;
+          state.textContent=`Đã lưu nháp lúc ${when(now())}${sharedBackend?" trên máy chủ":" trên máy này"}`;
         }else retain();
         if(active)list();
       }).catch(error=>{
@@ -225,7 +232,7 @@ export function submissions(ctx) {
       return pending;
     }
     function retain(){
-      try{sessionStorage.setItem(key,JSON.stringify({text:text.value,audioMeta,rev:draftRev,sent:sub?.revision||0}))}
+      try{sessionStorage.setItem(key,JSON.stringify({text:text.value,audioMeta,rev:draftRev,sent:sub?.revision||0}));return true;}
       catch{state.textContent="Không lưu tạm được. Hãy sao chép nội dung trước khi thoát."}
     }
     function changed(){
@@ -314,10 +321,10 @@ export function submissions(ctx) {
             throw Error(
               "Bài giao đã thay đổi hoặc đã chấm. Hãy tải dữ liệu mới.",
             );
-          if (new Date(assignment.dueAt) < new Date() && !assignment.allowLate)
+          if (!sharedBackend && Date.parse(assignment.dueAt)<now() && !assignment.allowLate)
             throw Error("Đã hết hạn nhận bài.");
           put("submissions", {
-            ...existing,draftRevision:draftRev,attempt:(existing?.attempt||(existing?1:0))+1,
+            ...existing,assignmentRevision:a.revision||0,draftRevision:draftRev,attempt:(existing?.attempt||(existing?1:0))+1,
             brief:{title:a.title,type:a.type,description:a.description,keywords:a.keywords,level:a.level,dueAt:a.dueAt,revision:a.revision,targetWords:a.targetWords},expectedRevision:sub?.revision||0,revision:(sub?.revision||0)+1,
             studentId: user.id,
             assignmentId: id,
@@ -337,8 +344,8 @@ export function submissions(ctx) {
         dirty=0;
         try{sessionStorage.removeItem(key)}catch{}
         }catch(error){
-          retain();
-          showFormError(form,error.message+" Nháp trong tab này được giữ lại.");
+          const kept=retain();
+          showFormError(form,error.message+(kept?" Nháp trong tab này được giữ lại.":" Không lưu tạm được. Sao chép bài trước khi thoát."));
           return;
         } finally {text.readOnly=false;submitting=false}
         refreshGamify();
@@ -366,7 +373,7 @@ export function submissions(ctx) {
         (a) =>
           a.id === id &&
           a.studentIds.includes(user.id) &&
-          a.status === "active",
+          (a.status === "active" || api.snapshot().submissions.some(s=>s.assignmentId===id&&s.studentId===user.id)),
       )
   )
     open(id);

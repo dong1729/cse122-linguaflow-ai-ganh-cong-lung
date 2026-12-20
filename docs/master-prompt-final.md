@@ -83,3 +83,26 @@ Mỗi vòng hãy tái hiện, thêm kiểm thử, sửa nguyên nhân, chạy l�
 - Ghi rõ phiên bản SHA kiểm thử, không tính kiểm tra tĩnh như chạy trình duyệt. Chỉ kết luận sẵn sàng khi không còn P0, P1, luồng chính đạt, không mất dữ liệu cũ và bản sạch chạy được. Nếu còn vướng, ghi “Chưa đủ điều kiện”, lý do, người cần xử lý và bước xác minh tiếp.
 - Khi người dùng đã giao quyền Git, chia commit theo chức năng bằng feat, fix, style, refactor hoặc docs. Tạo PR feature/* → dev, rà diff, đợi kiểm tra bắt buộc, sửa lỗi trước khi merge. Không tự phê duyệt thay người khác. Không đẩy thẳng main, không force push, không nộp LMS hoặc triển khai công khai khi chưa được giao.
 - Trả lời cuối bằng tiếng Việt, nêu 5 phát hiện quan trọng nhất nếu có, việc đã sửa, việc còn lại, đường dẫn báo cáo, bản chạy và nhật ký prompt. Đính kèm hướng dẫn kiểm chứng trong 5–10 phút cho từng vai trò.
+
+## 9. Vòng nghiệm thu bổ sung bắt buộc cho bản Campus có Whisper và dịch tự động
+
+Hãy thực hiện phần này cùng các mục 1–8. Đọc báo cáo cũ trong docs/final như điểm xuất phát. Xác minh lại trên phiên bản đang chạy trước khi kết luận. Ghi riêng SHA cơ sở và các sửa đổi chưa commit. Không dùng số kiểm thử hoặc ảnh của lần chạy trước như minh chứng cho bản mới.
+
+### Phân biệt các tình huống mất mạng
+
+1. Ngắt Internet nhưng giữ kết nối localhost. Tải MP4 có tiếng Anh, không có track phụ đề. Kiểm tra kết quả FFprobe, số đoạn, thứ tự mốc và câu đầu so với âm thanh gốc. Xác nhận nguồn là Whisper. Chạy dịch Anh–Việt bằng mô hình cục bộ. Tệp riêng không được chuyển tới nhà cung cấp bên ngoài.
+2. Ngắt kết nối từ trình duyệt đến máy chủ khi dịch. Mô phỏng bằng Playwright trong phiên giả lập, không thay đổi mạng toàn máy. Sửa tay một dòng khi đang chờ. Khi nối lại, chỉ dịch dòng thiếu và giữ bản sửa tay. Nếu văn bản nguồn đổi, bỏ kết quả cũ. Không tự động đăng bài hay ghi đè nội dung đã duyệt.
+3. Mở trang Video khi thiếu một công cụ, video không có tiếng, phụ đề thiếu mốc hoặc dịch quá thời gian. Giao diện phải nêu bước phục hồi cụ thể. Thử nhập SRT/VTT có dấu, bản chép lời có mốc, tải lại SRT và mở lại sau khi lưu. Kiểm tra cả trường hợp video YouTube không có phụ đề công khai. Không suy diễn mọi video YouTube đều hoạt động từ một video mẫu.
+4. Mất mạng lúc chọn đáp án, lúc nhấn Nộp và lúc máy chủ đã nhận nhưng phản hồi chưa đến. Xác minh trạng thái chưa đồng bộ, chất lượng lưu nháp, phục hồi sau tải lại, gửi lại đúng lượt và chỉ có một kết quả. Kiểm tra tài khoản đổi giữa hai lần kết nối, hết phiên, nhiều tab, bộ nhớ đầy, đồng hồ thiết bị lệch, trước hạn 1 ms, đúng hạn và sau hạn. Tách riêng mỗi tình huống, không gộp thành một kết quả đạt.
+5. Đối chiếu danh sách bài nộp, lịch sử điểm, báo cáo giảng viên và tiến độ học viên. Kiểm tra phân biệt chưa đồng bộ với đã nộp, đã lưu cục bộ với đã lưu máy chủ. Không ghi công hoặc phạt sinh viên chỉ vì thiếu kết nối.
+
+### Quy trình chạy lại
+
+- Xác định đường dẫn Node, Python, FFmpeg, FFprobe, Cốc Cốc, LF_VIDEO_TOOLS và LF_VI_TOOLS. Kiểm tra trạng thái qua /api/studio/status với tài khoản sinh viên thử. Xác minh tệp mô hình hoàn chỉnh theo checksum của script dự án. Không commit tệp mô hình, môi trường Python, SQLite hoặc mật khẩu.
+- Trên macOS/Linux có môi trường phù hợp, dùng sh scripts/setup-video.sh và sh scripts/setup-vietnamese.sh nếu thiếu. Có thể dùng Docker theo hướng dẫn dự án. Chưa chạy trên Windows thì ghi rõ chưa xác minh.
+- Chạy npm test và kiểm thử Cốc Cốc của dự án với dữ liệu tạm. Khi Playwright có sẵn, thiết lập LF_BROWSER trỏ tới trình duyệt, LF_VIDEO_TOOLS trỏ tới thư mục mô hình tuyệt đối rồi chạy node tests/browser/update03/h.cjs recovery offline node. Không dùng kết quả từ một máy để kết luận máy khác đã cài mô hình.
+- Rà lại toàn bộ màn hình sau sửa bằng tests/browser/acceptance.cjs. Kiểm tra riêng tab, hộp thoại, trợ năng và luồng dữ liệu. Nếu chỉ đo chiều rộng thì ghi đúng phạm vi. Lập ma trận đối chiếu từng lỗi cũ với kiểm thử hồi quy và bằng chứng mới.
+
+### Mẫu đầu ra bắt buộc
+
+Mỗi phát hiện có mã, mức P0–P3, URL và vai trò, thao tác, kết quả mong đợi, kết quả quan sát, nguyên nhân, thay đổi tối thiểu, bằng chứng trước và sau, phần còn mở. Ghi rõ Đạt, Không đạt, Chưa thử hoặc Không áp dụng. Không dùng tỷ lệ hoàn thiện chủ quan. Nêu ba việc cần nhóm sinh viên trực tiếp làm tiếp theo, nếu có. Tạo docs/final/media-recovery.md và cập nhật báo cáo tổng hợp. Chỉ dùng chữ final để mô tả bản đã thỏa điều kiện nghiệm thu.

@@ -145,6 +145,11 @@ const server = http.createServer(async (req, res) => {
       }
       const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
       const user = shared.user(token);
+      const expected=req.headers["x-lf-account"];
+      if(expected && expected!==String(user?.id)){
+        res.setHeader("X-LF-Session","changed");
+        fail(user?409:401,"Phiên đăng nhập đã thay đổi. Hãy mở lại trang.");
+      }
       if(req.method==="GET"&&url.pathname==="/api/catalog"){
         const rules=!user||user.role==="student"?shared.journey.caps(user):null;
         return json(res,200,visibleCoursework(shared.courses.publicCatalog(),rules));
@@ -261,7 +266,10 @@ const server = http.createServer(async (req, res) => {
         const signingIn = url.pathname.endsWith("/login");
         if(!signingIn && approval)fail(403,"Hoàn tất kiểm tra trình độ và gửi hồ sơ trước.");
         if(!signingIn && !allowed(data.invite))fail(403,"Mã mời không chính xác. Hãy hỏi người tổ chức.");
-        const account = signingIn ? await shared.authenticate(data) : await shared.create(data);
+        const account = signingIn ? await shared.authenticate(data) : await shared.create(data).catch(error=>{
+          if(error.status===409)fail(400,"Không thể đăng ký với thông tin này. Hãy kiểm tra lại hoặc đăng nhập.");
+          throw error;
+        });
         if (signingIn) limit.count--;
         shared.end(token);
         res.setHeader("Set-Cookie",cookie(shared.start(account.id),28800));
@@ -457,6 +465,10 @@ const server = http.createServer(async (req, res) => {
       }
       const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
       const student=shared.user(token);
+      if(student){
+        const prefix=req.url.startsWith("/lingflow/")?"/lingflow":"";
+        contents=contents.toString().replace("<head>", `<head><script src="${prefix}/js/session-guard.js" data-account="${student.id}"></script>`);
+      }
       if(student?.role==="student"){
       const blocked=Object.entries(shared.journey.caps(student)).filter(([,r])=>["off","maintenance"].includes(r.mode)).map(([k])=>k);
       contents=contents.toString().replace("<head>",'<head><meta name="lf-blocked" content="'+blocked.join(",")+'">');
