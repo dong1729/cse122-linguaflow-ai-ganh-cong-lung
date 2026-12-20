@@ -83,3 +83,19 @@ test("L12 grades once across tabs, records earned XP atomically and counts prior
   assert.equal(db.prepare("SELECT count(*) n FROM learning_records").get().n,1);
 });
 
+
+test("Exam accepts a last save before the deadline, freezes at the exact boundary and ignores later edits",t=>{
+ const {api,start,advance}=setup(t);
+ const a=start();
+ assert.ok(a.questions.every(q=>!("answer" in q)&&!("explain" in q)));
+ advance(a.deadline-a.started-1);
+ const saved=api(payload(a,{answers:{0:1}})).attempt;
+ assert.equal(saved.finished,null);
+ advance(1);
+ const closed=api(payload(saved,{action:"submit",answers:{0:2}})).attempt;
+ assert.equal(closed.finished,a.deadline);
+ assert.equal(closed.answers[0],1);
+ assert.equal(closed.result.expired,true);
+ advance(1);
+ assert.deepEqual(api(payload(saved,{action:"submit",answers:{0:3}})).attempt,closed);
+});

@@ -15,3 +15,7 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 132](prompts-log.md#prompt-132) · 19/12/2026 11:38:46 +0700 — Tách commit trên feature/campus-cms-subtitles. Cài bộ đọc YouTube, sửa phát hiện công cụ, bổ sung nhập bản chép lời có mốc. Đã thử Cốc Cốc với video mẫu BBC tới bước xuất SRT, API nhập SRT/VTT và văn bản. Build máy chủ và 281 kiểm thử đạt.
 
 - [Prompt 133](prompts-log.md#prompt-133) · 19/12/2026 11:38:46 +0700 — Tạo docs/master-prompt-final.md từ danh mục 34 trang và hai trang gốc, quy định nhiệm vụ, minh chứng và tiêu chí nghiệm thu. Đây là prompt, chưa phải báo cáo nghiệm thu.
+
+- [Prompt 134](prompts-log.md#prompt-134) · 20/12/2026 12:58:54 +0700 — Đã nhận xét và merge PR #3 vào dev tại 5036efb. Chạy kiểm thử gốc và khảo sát trang. Nhóm cần thử thiết bị thật.
+
+- [Prompt 135](prompts-log.md#prompt-135) · 20/12/2026 12:58:54 +0700 — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md. Nhóm cần thử thiết bị thật.

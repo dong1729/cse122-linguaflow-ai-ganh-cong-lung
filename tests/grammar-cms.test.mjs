@@ -1,3 +1,4 @@
+import { learning } from "../backend/learning.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
@@ -10,6 +11,7 @@ const admin = { id: 1, role: "admin" },
 function fixture(t) {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
+  learning(db);
   return grammarCMS(db);
 }
 test("Grammar seed, attempts, private history and notes", (t) => {
@@ -74,4 +76,34 @@ test("Reject duplicate keys and inconsistent quiz options", (t) => {
   assert.throws(() => validate([...groups, groups[0]]), { status: 400 });
   groups[0].lessons[0].exercises[0].answer = "no such option";
   assert.throws(() => validate(groups), { status: 400 });
+});
+test("Concurrent notes and same-day attempts preserve privacy and activity counts", (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const records = learning(db),
+    api = grammarCMS(db);
+  const { groups, rev } = api(student),
+    l = groups[0].lessons[0];
+  const input = {
+    action: "note",
+    lesson: l.id,
+    rev,
+    star: true,
+    note: "only mine",
+  };
+  api(student, input);
+  assert.throws(() => api(student, input), { status: 409 });
+  assert.equal(api(student, undefined, true, rev).viewOnly, true);
+  for (let i = 0; i < 2; i++)
+    api(student, {
+      action: "attempt",
+      rev,
+      lesson: l.id,
+      answers: l.exercises.map((q) => q.answer),
+    });
+  const logs = records.snapshot(student, { assignments: [] }).progressLogs;
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].correct, 3);
+  assert.ok(!JSON.stringify(logs).includes("only mine"));
+  assert.equal(api(student).notes[l.id].history.length, 2);
 });
