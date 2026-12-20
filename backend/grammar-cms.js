@@ -1,3 +1,4 @@
+import { dayOf } from "../js/domain/reward-engine.js";
 import { grammarSeed } from "../js/data/grammarSeed.js";
 import { validate, editable, published, grade } from "../js/types/grammar.js";
 function requireValid(
@@ -28,7 +29,7 @@ export function grammarCMS(db) {
       db.prepare("SELECT rev FROM grammar_catalog WHERE id=1").get().rev ===
         known
     )
-      return { rev: known };
+      return { rev: known, viewOnly };
     const { rev, content } = read();
     const all = JSON.parse(content);
     const visible = student
@@ -156,14 +157,50 @@ export function grammarCMS(db) {
         400,
         "Ghi chú không hợp lệ.",
       );
+      requireValid(
+        (input.noteVersion ?? 0) === (data.noteVersion ?? 0),
+        409,
+        "Ghi chú đã thay đổi ở tab khác. Sao chép phần đang viết rồi tải lại.",
+      );
+      data.noteVersion = (data.noteVersion ?? 0) + 1;
       data.note = input.note;
       data.star = input.star;
     }
-    db.prepare("INSERT OR REPLACE INTO grammar_private VALUES(?,?,?)").run(
-      u.id,
-      l.id,
-      JSON.stringify(data),
-    );
+    // One dashboard activity per lesson per local day, with all attempts kept privately.
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare("INSERT OR REPLACE INTO grammar_private VALUES(?,?,?)").run(
+        u.id,
+        l.id,
+        JSON.stringify(data),
+      );
+      if (result) {
+        const stamp = new Date(),
+          iso = stamp.toISOString(),
+          date = dayOf(stamp);
+        const ref = "grammar-cms:" + l.id + ":" + date;
+        const payload = {
+          studentId: u.id,
+          resourceId: l.id,
+          kind: "grammar",
+          status: "completed",
+          date,
+          completedAt: iso,
+          correct: result.score,
+          total: result.total,
+          minutes: 0,
+        };
+        db.prepare(
+          `INSERT INTO learning_records(student,entity,ref,payload,created,updated)
+          VALUES(?,'progressLogs',?,?,?,?) ON CONFLICT(student,entity,ref)
+          DO UPDATE SET payload=excluded.payload,updated=excluded.updated`,
+        ).run(u.id, ref, JSON.stringify(payload), iso, iso);
+      }
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
     return { data, result };
   };
 }

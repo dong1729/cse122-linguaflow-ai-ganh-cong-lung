@@ -44,7 +44,7 @@ export async function mountGrammar({ user, api, cleanup }) {
   function render() {
     const mobile = matchMedia("(max-width:760px)").matches;
     root.innerHTML = `<section class="gc"><div class="gc-top"><div><small>LINGUAFLOW / GRAMMAR</small><h1>Ngữ pháp</h1></div>
- <div class="row">${staff ? button("mode", editing ? "Xem trước như học viên" : "Trở lại chỉnh sửa") + (editing ? button("addGroup", "+ Nhóm") + button("export", "Xuất JSON") + button("import", "Nhập JSON") + '<input hidden type="file" id="gc-import" accept=".json">' : "") + button("save", "Lưu giáo trình") : '<a class="btn sm" href="?classic=1">Ôn tập cũ</a><a class="btn sm" href="grammar-lab.html">Phòng thực hành ↗</a>'}</div></div>
+ <div class="row">${staff ? button("mode", editing ? "Xem trước như học viên" : "Trở lại chỉnh sửa") + (editing ? button("addGroup", "+ Nhóm") + button("export", "Xuất JSON") + button("import", "Nhập JSON") + '<input hidden type="file" id="gc-import" accept=".json">' : "") + button("save", "Lưu giáo trình") : '<a class="btn sm" href="?classic=1">Ôn tập cũ</a><a class="btn sm" id="lab-link" href="grammar-lab.html">Phòng thực hành ↗</a>'}</div></div>
  <p id="gc-info" role="status">${staff ? (editing ? "Chỉ bài và nhóm cùng xuất bản mới hiển thị với học viên." : "Xem trước gồm cả bản nháp. Điểm thử không được lưu.") + (dirty ? " • Chưa lưu" : "") : viewOnly ? "Đang ở chế độ chỉ đọc." : ""}</p>
  <div class="gc-grid"><details class="gc-tree" ${mobile && l ? "" : "open"}><summary>Mục lục · ${groups.length} nhóm</summary><div id="gc-list">${tree()}</div></details>
  <article>${editing ? editor(g, l, user) : l ? view(l, tab, notes[l.id] || {}, staff, viewOnly) : "Chưa có bài học. Chọn nhóm khác."}</article></div></section>`;
@@ -268,6 +268,7 @@ export async function mountGrammar({ user, api, cleanup }) {
       if (form.id === "gc-notes" && !staff && !viewOnly) {
         const { data } = await curriculum({
           action: "note",
+          noteVersion: notes[l.id]?.noteVersion || 0,
           lesson: l.id,
           rev,
           note: fields.get("note"),
@@ -315,7 +316,17 @@ export async function mountGrammar({ user, api, cleanup }) {
       loading = true;
       try {
         const fresh = await curriculum(undefined, rev);
-        if (fresh.rev === rev || busy) return;
+        if (busy) return;
+        if (fresh.rev === rev) {
+          if (fresh.viewOnly !== viewOnly) {
+            viewOnly = fresh.viewOnly;
+            if (!noteDirty) render();
+            else
+              root.querySelector("#gc-info").textContent =
+                "Quyền ghi đã thay đổi. Hãy sao chép ghi chú trước khi tải lại.";
+          }
+          return;
+        }
         if (
           noteDirty ||
           root.querySelector(
