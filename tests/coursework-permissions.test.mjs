@@ -104,7 +104,20 @@ test("phân lớp, chuyển lớp và phiên bản đề đang mở",async()=>{
     assert.equal(c.snapshot(t).submissions.length,0);
     write(a,"submissions",{...work,assignmentRevision:revision+1});
     const sub=c.snapshot(t).submissions[0];
+    // Fixture only. Exercise the read boundary without using a real recording.
+    write(t,"assignments",{...task,title:"Speaking",type:"speaking"});
+    const audioAssignment=c.snapshot(t).assignments.find(r=>r.type==="speaking");
+    const fileId="a".repeat(40);
+    db.prepare("INSERT INTO speech_files VALUES(?,?,?,?,?,?)")
+      .run(fileId,a.id,audioAssignment.id,Date.now(),Date.now()+60000,Buffer.alloc(32044));
+    write(a,"submissions",{...work,assignmentId:audioAssignment.id,audioMeta:{fileId}});
+    const play=who=>c.speech.serve({method:"HEAD",headers:{}},{writeHead:s=>assert.equal(s,200),end(){}},who,fileId);
+    play(t);play(a);
+    assert.throws(()=>play(u),{status:404});
     db.prepare("UPDATE enrollment SET class_id='B' WHERE account=?").run(a.id);
+    assert.throws(()=>play(t),{status:404});
+    assert.throws(()=>play(u),{status:404});
+    play(a);
     assert.equal(c.snapshot(t).submissions.length,0);
     assert.equal(c.snapshot(u).submissions.length,0);
     assert.equal(c.snapshot(a).assignments[0].status,"archived");

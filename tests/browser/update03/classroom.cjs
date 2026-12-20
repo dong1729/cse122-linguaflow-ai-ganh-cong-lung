@@ -31,8 +31,10 @@ module.exports=async({p,ctx,base,b,teachers,invite,errors,outfile})=>{
     assert.ok((await t.locator("#assignments").innerText()).includes(expected),"Deadline must use Vietnam time across time zones");
     assert.equal((await snapshot(peer)).assignments.length,0);
     assert.equal((await snapshot(other)).assignments.length,0);
+    await p.clock.setFixedTime(new Date(Date.now()+7*86400000));
     await go(p,"student-submission");
     await p.click("[data-assignment]");
+    assert.ok(await p.locator("[name=text]").isEditable(),"A fast device clock must not lock an open assignment");
     await p.fill("[name=text]",text);
     await p.click("#save-draft");
     await p.locator("[data-draft-state]").filter({hasText:"trên máy chủ"}).waitFor();

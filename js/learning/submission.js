@@ -26,6 +26,11 @@ export function submissions(ctx) {
   const { api, user, cleanup } = ctx,
     root = $("#content");
   const when = date => new Date(date).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+  // Validate again on the server. A device with a fast clock should still let
+  // the learner open and submit an assignment that is accepting responses.
+  const stamp=Number(document.querySelector('meta[name="lf-clock"]')?.content);
+  const received=performance.now();
+  const now=()=>sharedBackend&&Number.isFinite(stamp)?stamp+(performance.now()-received):Date.now();
   const freeWrite=href("student-personal-learning")+"#/write";
   let real,disposeDraft,submitting=false;
   let timer,
@@ -106,14 +111,14 @@ export function submissions(ctx) {
         (d) => d.studentId === user.id && d.assignmentId === id,
       ),
       graded = sub?.status === "graded",
-      past = new Date(a.dueAt) < new Date(),
-      unopened=a.opensAt&&Date.parse(a.opensAt)>Date.now(),
+      past = Date.parse(a.dueAt) < now(),
+      unopened=a.opensAt&&Date.parse(a.opensAt)>now(),
       archived = a.status !== "active",
       locked = archived || unopened || graded || (past && !a.allowLate);
     history.replaceState(null,"","?assignment="+id);
     let draftRev=draft?.revision||0;
     let audioMeta = (draft&&!graded ? draft.audioMeta : sub?.audioMeta) || null;
-    if(audioMeta?.expiresAt&&Date.parse(audioMeta.expiresAt)<=Date.now())audioMeta=null;
+    if(audioMeta?.expiresAt&&Date.parse(audioMeta.expiresAt)<=now())audioMeta=null;
     const submitted=sub?.brief||a;
     const brief=graded||archived?submitted:a;
     $("#submission-detail").innerHTML =
@@ -217,7 +222,7 @@ export function submissions(ctx) {
         if(dirty===serial){
           dirty=0;
           try{sessionStorage.removeItem(key)}catch{}
-          state.textContent=`Đã lưu nháp lúc ${when(new Date())}${sharedBackend?" trên máy chủ":" trên máy này"}`;
+          state.textContent=`Đã lưu nháp lúc ${when(now())}${sharedBackend?" trên máy chủ":" trên máy này"}`;
         }else retain();
         if(active)list();
       }).catch(error=>{
@@ -316,7 +321,7 @@ export function submissions(ctx) {
             throw Error(
               "Bài giao đã thay đổi hoặc đã chấm. Hãy tải dữ liệu mới.",
             );
-          if (new Date(assignment.dueAt) < new Date() && !assignment.allowLate)
+          if (!sharedBackend && Date.parse(assignment.dueAt)<now() && !assignment.allowLate)
             throw Error("Đã hết hạn nhận bài.");
           put("submissions", {
             ...existing,assignmentRevision:a.revision||0,draftRevision:draftRev,attempt:(existing?.attempt||(existing?1:0))+1,

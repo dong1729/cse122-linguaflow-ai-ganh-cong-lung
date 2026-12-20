@@ -13,6 +13,7 @@ import {
   toast,
   showModal,
 } from "../ui.js";
+import { sharedBackend } from "../services/shared-backend.js";
 import { SKILLS } from "../domain/analytics.js";
 import { keywordsFrom, isLate } from "../domain/assessment.js";
 // The editor labels the fields in Vietnam time, including for teachers abroad.
@@ -87,7 +88,7 @@ export function teacherAssignments({ api, user }) {
         if(opens&&!(Date.parse(opens)<Date.parse(due)))throw Error("Giờ mở phải sớm hơn hạn nộp.");
         if (!Number.isFinite(+new Date(due)))
           throw Error("Hạn nộp không hợp lệ.");
-        if (!row.id && new Date(due) <= new Date())
+        if (!sharedBackend && !row.id && new Date(due) <= new Date())
           throw Error("Bài mới cần hạn nộp trong tương lai.");
         if (
           !Number.isInteger(Number(data.targetWords)) ||
