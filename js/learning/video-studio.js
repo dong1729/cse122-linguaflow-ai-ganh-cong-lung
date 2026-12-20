@@ -8,10 +8,12 @@ import { formatVideoDuration } from "../domain/video-time.js";
 
 async function service(path="", data, method=data?"POST":"GET") {
   const file = data instanceof File;
-  const res=await fetch("/api/studio"+path,{method,cache:"no-store",
+  let res;
+  try {res=await fetch("/api/studio"+path,{method,cache:"no-store",
     headers:data?{"Content-Type":file?(data.name.toLowerCase().endsWith(".webm")?"video/webm":"video/mp4"):"application/json"}:{},
     body:file?data:JSON.stringify(data)});
-  const result=await res.json();
+  }catch{throw Error("Không kết nối được máy chủ. Giữ trang mở, kiểm tra mạng rồi thử lại.");}
+  const result=await res.json().catch(()=>{throw Error("Phản hồi máy chủ bị gián đoạn. Hãy thử lại.");});
   if(!res.ok) throw Error(result.error || "Không thể xử lý video.");
   return result;
 }
