@@ -318,7 +318,7 @@ LF.views.exams = (function () {
     a.error=false;
     a.status=a.submitting?"Đang nộp bài…":"Đang lưu…";
     a.queued=true;
-    LF.drafts.save(pending,packet(a));
+    a.localBackup=LF.drafts.save(pending,packet(a));
     paint();
     flush(a);
   }
@@ -337,7 +337,7 @@ LF.views.exams = (function () {
           LF.drafts.save(pending,null);
           return showResult(res.attempt);
         }
-        if(a.queued)LF.drafts.save(pending,packet(a));
+        if(a.queued)a.localBackup=LF.drafts.save(pending,packet(a));
         else{
           LF.drafts.save(pending,null);
           a.status="Đã lưu trên máy chủ";
@@ -348,7 +348,9 @@ LF.views.exams = (function () {
       if(a!==state||!rootEl)return;
       a.conflict=[400,401,403,404,409].includes(e.status);
       a.error=!a.conflict;
-      a.status=e.status?e.message:"Chưa đồng bộ. Kết nối lại trước khi hết giờ để lưu bài.";
+      a.status=e.status?e.message:(a.submitting?"Chưa xác nhận nộp bài. ":"Chưa đồng bộ. ")+
+        (a.localBackup?"Đã giữ bản nháp trên máy. ":"Không lưu được bản nháp. Đừng đóng trang. ")+
+        "Kết nối lại trước khi hết giờ.";
       paint();
     }finally{a.saving=false}
   }
@@ -421,7 +423,7 @@ LF.views.exams = (function () {
   function mount(root){
     rootEl=root;
     load();
-    const reconnect=()=>{if(state.screen==="session"&&state.error)queue(state.submitting)};
+    const reconnect=()=>{if(state?.screen==="session"&&state.error&&!state.conflict)queue(state.submitting)};
     window.addEventListener("online",reconnect);
     root.addEventListener("click",click);
     return {unmount(){
