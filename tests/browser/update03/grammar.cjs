@@ -1,6 +1,6 @@
 // Regression checks for the two existing routes.
 const assert=require("node:assert/strict");
-module.exports=async({p,ctx,base,visit,role,snap,q,click,sleep,args,errors})=>{
+module.exports=async({p,ctx,base,visit,role,snap,q,click,sleep,args,errors,invite})=>{
  const node=args.includes("node");
  p.on("console",m=>{if(m.type()==="error")console.log("console",m.text().slice(0,100))});
  p.on("response",r=>{if(r.url().includes("/api/"))console.log(r.status(),new URL(r.url()).pathname)});
@@ -10,10 +10,17 @@ module.exports=async({p,ctx,base,visit,role,snap,q,click,sleep,args,errors})=>{
    console.log("guest",key,new URL(p.url()).pathname, (await q("body").innerText()).slice(0,60));await snap("guest"+(key===hub?"hub":"solo"));
  }
  if(node){
-   const data={email:"gram@test.example",name:"Học viên A",level:"A2",password:require("node:crypto").randomBytes(20).toString("hex"),terms:"on"};
+   const data={invite,email:"gram@test.example",name:"Học viên A",level:"A2",password:require("node:crypto").randomBytes(20).toString("hex"),terms:"on"};
    const res=await ctx.request.post(base+"/api/auth/register",{data});assert.ok(res.ok(),String(res.status()));
  }else await role(7);
- await visit("student-dashboard");await click('a[href="student-grammar.html"]');await q("#grammar-level").waitFor();
+ await visit("student-dashboard");
+ await click(".mobile-menu");
+ await click('a[href$="student-grammar.html"]');
+ if(node){
+   await q(".gc").waitFor();
+   await visit("student-grammar?classic=1");
+ }
+ await q("#grammar-level").waitFor();
  console.log("catalog",await q("#grammar-list").innerText());await snap("solo");
  if(await p.locator("[data-grammar-answer]").count()){
    await click('.grammar-question .option');

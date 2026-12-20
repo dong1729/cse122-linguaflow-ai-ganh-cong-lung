@@ -105,8 +105,15 @@ fs.mkdirSync(out, { recursive: true });
           waitUntil: "domcontentloaded",
         });
         await p.waitForTimeout(550);
+        await p.waitForFunction(()=>document.body.innerText.trim().length>60 &&
+          !document.querySelector("#content > .loading, #content > [aria-busy=true]") &&
+          (!document.querySelector("#app") || document.querySelector("#app").innerText.trim().length>40),
+          null,{timeout:10000}).catch(()=>errors.push("Page did not finish loading"));
+        await p.evaluate(()=>document.fonts.ready);
         await p.keyboard.press("Tab");
         await p.keyboard.press("Escape");
+        if(await p.evaluate(()=>document.activeElement?.classList.contains("skip-link")))await p.keyboard.press("Tab");
+        await p.evaluate(()=>{document.activeElement?.blur();scrollTo(0,0);});
         for (const width of [390, 360, 768, 1440]) {
           await p.setViewportSize({ width, height: 900 });
           await p.waitForTimeout(130);
@@ -120,6 +127,8 @@ fs.mkdirSync(out, { recursive: true });
               quality: 65,
             });
         }
+        const toast=await p.locator("#toast").first().textContent({timeout:150}).catch(()=>"");
+        if(/Cannot (read|set)|is not a function|is not defined/.test(toast))errors.push(toast);
         const info = await p.evaluate(() => ({
           heading:
             document.querySelector("main h1,h1,main h2,h2")?.innerText ||
@@ -134,7 +143,23 @@ fs.mkdirSync(out, { recursive: true });
           size: document.body.innerText.length,
           url: location.pathname + location.hash,
         }));
+        // 720 CSS pixels simulates reflow at 200% on a 1440px wide window.
+        // It does not exercise the operating system magnifier or mobile keyboard.
+        await p.emulateMedia({ colorScheme:"dark" });
+        await p.setViewportSize({width:720,height:450});
+        await p.waitForTimeout(180);
+        const extra=await p.evaluate(()=>({
+          surface:document.documentElement.dataset.surface || getComputedStyle(document.documentElement).colorScheme,
+          reflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+          unnamed:[...document.querySelectorAll("input,select,textarea,button")].filter(el=>
+            el.checkVisibility({visibilityProperty:true}) && el.getClientRects().length && !el.closest("[inert],[aria-hidden=true]") &&
+            !(el.textContent?.trim()||el.labels?.length||el.getAttribute("aria-label")||
+              el.getAttribute("aria-labelledby")||el.title||el.querySelector("img[alt]")))
+            .map(el=>el.id||el.name||el.className||el.tagName).slice(0,15)
+        }));
+        await p.screenshot({path:out+"/"+id+"-dark-720.jpg",quality:65});
         rows.push({
+          ...extra,
           file,
           role,
           ...info,
@@ -172,6 +197,8 @@ fs.mkdirSync(out, { recursive: true });
         assert.equal(await hit("coursework"), 401);
       }
     }
+    const broken=rows.filter(row=>row.errors.length||row.widths.length||row.reflow>1||row.status>=400||!row.size||(row.warning&&row.file!=="pages/state-gallery.html"));
+    assert.deepEqual(broken.map(row=>row.file+" "+row.role),[]);
     console.log(
       "Routes",
       rows.length,
