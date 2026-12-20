@@ -106,7 +106,11 @@ function getSession() {
     return null;
   }
 }
+function notifySessionChange(){
+  if(sharedBackend)try{localStorage.setItem("lf.session.change",crypto.randomUUID());}catch{}
+}
 export function login(user) {
+  notifySessionChange();
   sessionStorage.setItem("linguaflow.session", JSON.stringify({ id: user.id }));
   const from=new URLSearchParams(location.search);
   const nextPage=LFSession.safe(from.get("next")||(declaredRoles.includes(user.role)&&LFSession.here()),user.role);
@@ -167,6 +171,7 @@ function shell(user, db) {
     if (sharedBackend) {
       try { await request("auth/logout",{}); } catch (e) { toast(e.message); return; }
     }
+    notifySessionChange();
     sessionStorage.removeItem("linguaflow.session");
     location.href = href("index");
   };
