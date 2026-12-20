@@ -34,3 +34,17 @@
 - Ý chính — Viết master prompt để Codex đánh giá từng trang, logic, quyền, đăng nhập, bảo mật, chống gian lận và hoàn thiện bản cuối.
 - AI đã làm — Tạo docs/master-prompt-final.md từ danh mục 34 trang và hai trang gốc, quy định nhiệm vụ, minh chứng và tiêu chí nghiệm thu. Đây là prompt, chưa phải báo cáo nghiệm thu.
 - Nhóm kiểm chứng — Đối chiếu đề LMS, quy định thi, quyền từng lớp và môi trường trước khi chạy.
+
+<a id="prompt-134"></a>
+## Prompt 134 · 20/12/2026 12:58:54 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục PR, review, merge dev, thực hiện master prompt.
+- AI đã làm — Đã nhận xét và merge PR #3 vào dev tại 5036efb. Chạy kiểm thử gốc và khảo sát trang.
+- Nhóm kiểm chứng — Thiết bị thật, nội dung, quyền lớp và minh chứng LMS.
+
+<a id="prompt-135"></a>
+## Prompt 135 · 20/12/2026 12:58:54 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục.
+- AI đã làm — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md.
+- Nhóm kiểm chứng — Thiết bị thật, nội dung, quyền lớp và minh chứng LMS.
