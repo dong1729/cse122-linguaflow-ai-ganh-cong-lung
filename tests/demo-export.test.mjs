@@ -17,6 +17,7 @@ test("Demo export isolates server files and provisions a single trial learner", 
   const read = name => readFileSync(join(out, name), "utf8");
   assert.deepEqual(readdirSync(out).sort(), ["404.html","_headers","assets","css","index.html","js","pages"]);
   assert.deepEqual(readdirSync(join(out,"assets/data")).sort(), ["db.json","studee-video-recommendations.json"]);
+  assert.ok(!readdirSync(join(out,"js/domain")).includes("placement-bank.js"), "Đề kiểm tra không được có trong bản công khai");
   const { users } = JSON.parse(read("assets/data/db.json"));
   assert.equal(users.filter(u=>u.isTrial && u.role==="student" && u.status==="active").length,1);
   assert.ok(users.every(u=>u.email.endsWith("@linguaflow.demo")));
