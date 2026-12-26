@@ -4,6 +4,8 @@
 
 [Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
 
+Lần chạy đầu tạo sẵn **lớp mẫu** cho giảng viên demo (3 bài giao, 4 bài nộp, bộ từ, quiz, bài nghe) để xem ngay năm màn giảng viên. Nếu giảng viên demo đã có bài giao, dữ liệu được giữ nguyên. Đăng ký mới trên máy cá nhân dùng **hộp thư thử**: nhập email đuôi `@example.test`, thư xác minh hiện ngay trên trang và không gửi ra ngoài.
+
 Xem [biên bản kiểm thử Campus](docs/final/report.md) và [ma trận phân quyền](docs/final/access-matrix.md).
 
 Đọc [hướng dẫn chạy](DOC-TRUOC.txt), [quyền và CMS](docs/grammar-cms.md) và [prompt nghiệm thu](docs/master-prompt-final.md). Dùng Python 3.13 và `npm run setup:captions` để đọc phụ đề YouTube. SRT, VTT và bản chép lời có mốc hoạt động mà không cần Python. Nhận dạng âm thanh, dịch và AI cần cài thêm theo hướng dẫn.
@@ -63,7 +65,7 @@ Mốc 1 chuẩn bị tổ chức nhóm, cấu trúc kho mã, phân tích nghiệ
 |---|---|
 | Cấu trúc thư mục, mã nguồn và dữ liệu mẫu | Có trong thư mục dự án |
 | Tài liệu đề xuất, phân công, kiểm kê, đặc tả thiết kế | Đã soạn; chờ nhóm rà soát/phê duyệt |
-| 32 khung wireframe SVG Desktop/Mobile | Có tệp cục bộ; chưa đồng nghĩa đã dựng/duyệt trên Figma |
+| 32 khung wireframe SVG Desktop/Mobile | Có trong [design/wireframes](design/wireframes/index.html); chưa đồng nghĩa đã dựng/duyệt trên Figma |
 | Kho Git cục bộ | Xem `docs/milestone-1-checklist.md` và trạng thái Git thực tế |
 | Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mã Campus đã có trên dev. Xem [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5) để rà soát phần khôi phục dữ liệu. |
 | File Figma/Canva và prototype tương tác trực tuyến | [Figma desktop](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2) đã có trong hồ sơ. Chưa xác nhận quyền xem và prototype. |
@@ -95,10 +97,11 @@ Chi tiết quyền sở hữu từng màn hình/task và người review: [team-
 ```text
 README.md
 .gitignore
-.github/                       # Mẫu issue/task và pull request
 pages/                         # Màn vai trò, đăng ký/học thử, state gallery; trang khách ở index.html
-css/                           # style.css, extended.css
-js/                            # main.js, api.js, modules/, domain/, components/
+css/                           # style.css, responsive.css, design-system.css và CSS từng khu
+js/                            # main.js, api.js, modules/, domain/, components/, learning/, teaching/, services/
+backend/                       # Tài khoản, lớp học, bài thi, học liệu trên SQLite
+server.js                      # Máy chủ web và API
 assets/data/db.json            # JSON gốc dùng bởi ứng dụng
 assets/data/localstorage.seed.json
 assets/audio/                  # Audio dự phòng mô phỏng
@@ -107,7 +110,6 @@ docs/
   team-assignment.md           # Phân công chính/chéo, review, bàn giao
   screen-list.md               # 16 màn hình + màn hình/thành phần chung
   lms-task-cards.md            # Danh sách thẻ Mốc 1 có DoD
-  lms-task-cards.csv           # Dữ liệu để copy/nhập theo khả năng của LMS
   milestone-1-checklist.md     # Trạng thái và cổng nghiệm thu
   git-workflow.md              # Quy trình Git/GitHub và minh chứng
   source-register.md           # Nguồn và giới hạn đối chiếu
@@ -115,14 +117,13 @@ docs/
   architecture.md             # Luồng dữ liệu nền tảng
   extended-architecture.md     # Thuật toán và module mở rộng
   curriculum-guide.md         # Bộ học liệu nạp sẵn
-  manual-test.md               # Kịch bản kiểm tra
+  final/                       # Biên bản nghiệm thu nội bộ, ma trận quyền
 design/
   figma-link.txt               # Trạng thái link thiết kế; không bịa URL
   wireframe-spec.md           # Bố cục 16 màn hình Desktop/Mobile
   component-spec.md           # Tokens, variants, trạng thái, accessibility
   prototype-flows.md          # Luồng prototype và checklist liên kết
   wireframes/                 # SVG + trang xem cục bộ, 32 khung
-  mockups/README.md            # Quy ước xuất ảnh mockup sau khi nhóm dựng
 scripts/                       # Script dựng dữ liệu, wireframe và kiểm kê
 tests/                         # Kiểm tra dữ liệu, API và thuật toán
 index.html
@@ -147,7 +148,7 @@ npm test          # Node.js 24+, SQLite tích hợp sẵn
 
 Trang lỗi dùng chung ở [404.html](404.html); xem trực tiếp tại http://localhost:5179/404.html. `python3 -m http.server` vẫn trả 404 mặc định cho URL không tồn tại, còn host có custom 404 (ví dụ GitHub Pages) sẽ dùng tệp này. Bộ trạng thái design-only ở http://localhost:5179/pages/state-gallery.html.
 
-Playwright chỉ cần khi chạy lại các kịch bản trong `tests/browser/`; công cụ này không nằm trong dependency chạy website. Các kết quả đã chạy gần nhất: `npm test` **181/181**; Chromium mở đủ 16 màn ở 1440/390 với **0 lỗi console, 0 tràn ngang**; `404.html` và `pages/state-gallery.html` cũng đạt 1440/390, 0 tràn ngang, 0 lỗi console, xem trạng thái không ghi dữ liệu; luồng nộp–chấm–phản hồi được kiểm tra trong trình duyệt kiểm thử (xem mục 065–068 của prompt log). Đây là kết quả trên môi trường kiểm thử, không thay thế kiểm tra Cốc Cốc/Safari/Firefox hoặc thiết bị thật.
+Playwright chỉ cần khi chạy lại các kịch bản trong `tests/browser/`; công cụ này không nằm trong dependency chạy website. Kết quả ngày 26/12/2026 trên Windows 11, Node.js 26: `npm test` có 290 kiểm thử, **289 đạt**, 1 bỏ qua. Kết quả kiểm tra trình duyệt nằm ở [biên bản nghiệm thu nội bộ](docs/final/report.md). Các kết quả này không thay thế kiểm tra trên thiết bị thật.
 
 ### Đăng nhập và thử kho kênh trên hai thiết bị
 
@@ -171,7 +172,7 @@ Bản Sites tĩnh vẫn dùng đăng nhập demo. Các học liệu ngoài kho k
 
 ## Quy ước Git/GitHub
 
-Kho GitHub Public đã tạo: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung`. Tại ngày 05/12/2026, kho mới chứa bộ 5 tệp bắt buộc của Mốc 1; phần mã nguồn ứng dụng chưa được đẩy lên. Link nộp Mốc 1: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/blob/main/docs/screen-list.md`.
+Kho GitHub Public đã tạo: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung`. Mã nguồn ứng dụng nằm trên nhánh `dev`. Tại ngày 26/12/2026, nhánh `main` mới chứa bộ 5 tệp bắt buộc của Mốc 1 và chờ gộp từ `dev`. Link nộp Mốc 1: `https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/blob/main/docs/screen-list.md`.
 
 - `main`: phiên bản ổn định đã được nhóm kiểm tra.
 - `dev`: nhánh tích hợp; nhận PR từ các nhánh công việc.
@@ -201,7 +202,7 @@ Có thể thêm scope: `docs(screen-list): map screens to owners`. Không dùng 
 
 ## Kiểm tra và minh chứng
 
-`npm test` cần Node.js 20+ và chạy bộ kiểm tra hiện có. Thay đổi tài liệu không thay thế kiểm tra giao diện. Báo cáo các lượt kiểm tra trước nằm trong docs/verification.md, docs/extended-verification.md và docs/curriculum-verification.md; đó là lịch sử kiểm chứng theo phiên bản, không phải khẳng định mọi mục Mốc 1 đã được giảng viên duyệt.
+`npm test` cần Node.js 24+ và chạy bộ kiểm tra hiện có. Thay đổi tài liệu không thay thế kiểm tra giao diện. Báo cáo các lượt kiểm tra trước nằm trong [docs/final/report.md](docs/final/report.md) và [docs/video-verification.md](docs/video-verification.md); đó là lịch sử kiểm chứng theo phiên bản, không phải khẳng định mọi mục Mốc 1 đã được giảng viên duyệt.
 
 Nhóm phải bổ sung link GitHub, PR, thiết kế, bảng LMS và minh chứng tự sửa thực tế. Mỗi giao diện thực tế được duyệt cần video OBS theo đề BTL; xác nhận lịch nộp từng loại minh chứng với thông báo LMS. Không đưa tệp ghi hình lớn, thông tin đăng nhập hoặc dữ liệu cá nhân thật vào repo.
 
