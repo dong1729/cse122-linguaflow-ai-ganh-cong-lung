@@ -159,7 +159,8 @@
     const pref=preference(),dark=pref==="system"?media.matches:pref==="dark";
     root.dataset.surface=dark?"dark":"light";
     root.style.colorScheme=root.dataset.surface;
-    if(!root.hasAttribute("data-member-access"))document.body?.classList.toggle("dark",dark);
+    // CSS dùng chung đọc body.dark, khu Tự học đọc data-surface: luôn đặt cả hai để không lẫn màu sáng/tối.
+    document.body?.classList.toggle("dark",dark);
     window.dispatchEvent(new Event("lf-surface"));
     return pref;
   }
