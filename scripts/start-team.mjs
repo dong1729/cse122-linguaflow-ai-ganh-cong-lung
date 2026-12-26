@@ -21,6 +21,9 @@ if (!container && process.env.LF_HOSTED!=='1' && !process.env.LF_AI_BASE_URL && 
   process.env.LF_AI_MODEL ||= 'auto';
   process.env.LF_AI_FALLBACKS ??= 'gpt-oss-20b';
 }
+// Hộp thư thử chỉ dành cho máy cá nhân: thư xác minh hiện ngay trên trang, không gửi ra ngoài.
+// Bỏ qua khi chạy trong Docker, trên máy chủ công khai hoặc đã cấu hình dịch vụ thư thật.
+if (!container && process.env.LF_HOSTED!=='1' && process.env.LF_MAIL_ENABLED!=='1') process.env.LF_TEST_MAIL ??= '1';
 const { sharedStore } = await import('../backend/shared.js');
 const { seedDemoClass } = await import('./demo-class.mjs');
 const store = sharedStore(dir);
