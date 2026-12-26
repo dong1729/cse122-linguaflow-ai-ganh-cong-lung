@@ -114,3 +114,11 @@
 - AI (Claude) đã làm — Sửa js/session-ui.js để nền tối khu Tự học dùng đúng màu; sửa đường dẫn trong scripts/build-demo.mjs trên Windows; bật hộp thư thử trong scripts/start-team.mjs; thêm scripts/demo-class.mjs và tests/demo-class.test.mjs; cập nhật README, DOC-TRUOC.txt và bổ sung tài liệu Mốc 1 cùng wireframe mà README dẫn tới.
 - Kết quả — npm test trên Windows có 290 kiểm thử, 289 đạt, 1 bỏ qua. Đã mở các màn sinh viên và giảng viên ở 1440 px, 390 px, sáng và tối; đăng ký thử từ bài đánh giá tới đăng nhập; chạy lại kịch bản classroom, signin, study-campus. Chưa thử thiết bị thật, macOS và Docker.
 - Nhóm kiểm chứng — Đọc hiểu từng commit, tự sửa thêm phần của mình, thành viên khác review PR trước khi gộp. Rà lại câu tiếng Anh trong lớp mẫu. Tài liệu Mốc 1 bổ sung là bản ghi ngày 02–05/12/2026.
+
+<a id="prompt-140"></a>
+## Prompt 140 · 26/12/2026 23:55:05 +0700 (thời điểm ghi) · Mốc 3 · PR #6
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — sửa commit nưã ghi chú thích vào đấy
+- AI (Claude) đã làm — Hiểu là sửa tiếp lỗi mũi tên quá to ở trang Ngữ pháp khu Tự học và ghi chú thích. Đặt kích thước cho .gram-head .chev trong assets/member-experience/css/tools.css kèm chú thích tiếng Việt. Thêm phần giải thích từng commit vào mô tả PR #6, không viết lại lịch sử commit.
+- Kết quả — Mũi tên còn 16 × 16 px ở 1440 px (sáng, tối) và 390 px, bấm mở chủ điểm được, không tràn ngang.
+- Nhóm kiểm chứng — Mở trang Ngữ pháp, đọc chú thích và tự giải thích lại từng commit.
