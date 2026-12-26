@@ -104,3 +104,13 @@
 - Người dùng · Nguyên văn — tiếp tục
 - AI đã làm — Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub.
 - Nhóm kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
+
+<a id="prompt-139"></a>
+## Prompt 139 · 26/12/2026 23:41:46 +0700 (thời điểm ghi) · Mốc 3 · nhánh feature/sv2-review-fixes
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — hãy commit thêm vào link đấy và  hãy nhập vai là một người giám khảo chấm và bạn cần xem đang thiếu những cái gì rồi đưa ra ý kiến để tôi duyệt xem có được không
+- Người dùng · Nguyên văn, sau khi xem 5 đề xuất — cập nhật cho tôi cả commit
+- Người dùng · Nguyên văn, xác nhận làm cả 5 mục qua fork và PR — ok
+- AI (Claude) đã làm — Sửa js/session-ui.js để nền tối khu Tự học dùng đúng màu; sửa đường dẫn trong scripts/build-demo.mjs trên Windows; bật hộp thư thử trong scripts/start-team.mjs; thêm scripts/demo-class.mjs và tests/demo-class.test.mjs; cập nhật README, DOC-TRUOC.txt và bổ sung tài liệu Mốc 1 cùng wireframe mà README dẫn tới.
+- Kết quả — npm test trên Windows có 290 kiểm thử, 289 đạt, 1 bỏ qua. Đã mở các màn sinh viên và giảng viên ở 1440 px, 390 px, sáng và tối; đăng ký thử từ bài đánh giá tới đăng nhập; chạy lại kịch bản classroom, signin, study-campus. Chưa thử thiết bị thật, macOS và Docker.
+- Nhóm kiểm chứng — Đọc hiểu từng commit, tự sửa thêm phần của mình, thành viên khác review PR trước khi gộp. Rà lại câu tiếng Anh trong lớp mẫu. Tài liệu Mốc 1 bổ sung là bản ghi ngày 02–05/12/2026.
