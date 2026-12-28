@@ -8,7 +8,8 @@ import {
   select,
   textarea,
   options,
-  empty,
+  showEmpty,
+  searchable,
   badge,
   toast,
   showModal,
@@ -155,9 +156,9 @@ export function teacherAssignments({ api, user }) {
         .filter(
           (a) =>
             a.teacherId === user.id &&
-            a.title
-              .toLowerCase()
-              .includes($("#assignment-search").value.toLowerCase()) &&
+            searchable(a.title).includes(
+              searchable($("#assignment-search").value),
+            ) &&
             (!$("#assignment-skill").value ||
               a.type === $("#assignment-skill").value),
         )
@@ -170,8 +171,8 @@ export function teacherAssignments({ api, user }) {
             (state === "late" && subs.some((s) => isLate(s, s?.brief || a)))
           );
         });
-    $("#assignments").innerHTML = rows.length
-      ? rows
+    if (rows.length)
+      $("#assignments").innerHTML = rows
           .map((a) => {
             const subs = db.submissions.filter((s) => s.assignmentId === a.id);
             return `<section class="card"><div class="card-head"><div><span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span> ${badge(a.status)}<h2 class="mt">${esc(a.title)}</h2></div><button class="btn" data-edit="${a.id}" ${a.restrictedRoster?"disabled":""}>${a.restrictedRoster?"Danh sách đã đổi lớp · chỉ xem":"Sửa bài giao"}</button></div><p>${esc(a.description)}</p><div class="row between small"><span>Hạn ${new Date(a.dueAt).toLocaleString("vi-VN",vietnamTime)}</span><strong>${subs.length}/${a.studentIds.length} đã nộp</strong></div><p class="small muted">Từ khóa: ${esc((a.keywords||[]).join(", ") || "Không bắt buộc")} · ${a.targetWords} từ · ${a.allowLate ? "Cho phép nộp muộn" : "Đóng khi hết hạn"}</p><details><summary>Trạng thái từng sinh viên</summary><div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Trạng thái</th><th>Điểm</th><th>Xem bài</th></tr></thead><tbody>${a.studentIds
@@ -181,8 +182,18 @@ export function teacherAssignments({ api, user }) {
               })
               .join("")}</tbody></table></div></details></section>`;
           })
-          .join("")
-      : empty("Chưa có bài giao phù hợp");
+          .join("");
+    else
+      showEmpty(
+        $("#assignments"),
+        ["#assignment-search", "#assignment-skill", "#assignment-state"],
+        {
+          noMatch: "Không có bài giao phù hợp",
+          title: "Chưa có bài giao",
+          text: "Bấm “Giao bài mới” để tạo bài đầu tiên cho sinh viên.",
+        },
+        list,
+      );
     $$("[data-edit]").forEach(
       (b) =>
         (b.onclick = () =>

@@ -13,7 +13,7 @@ import {
   href,
   date,
   badge,
-  empty,
+  showEmpty,
   link,
   heading,
   stat,
@@ -218,9 +218,19 @@ export async function renderTeacher(page, ctx) {
         .filter((r) =>
           matches(r, `${r.title || r.name || r.word} ${r.meaning || ""}`),
         );
-      $("#vocab-table").innerHTML = filtered.length
-        ? `<table><thead><tr><th>${labels[valid]}</th><th>Chi tiết</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${filtered.map((r) => `<tr><td><strong>${esc(r.title || r.name || r.word)}</strong>${r.phonetic ? `<small>${esc(r.phonetic)} · ${esc(r.type)}</small>` : ""}</td><td>${esc(r.meaning || (valid === "vocabSets" ? db.topics.find((t) => t.id === r.topicId)?.name : `${db.vocabSets.filter((s) => s.topicId === r.id).length} bộ từ`))}${r.example ? `<small>${esc(r.example)}</small>` : ""}</td><td>${esc(r.level)}</td><td>${badge(r.status)}</td><td>${valid==="topics" && sharedBackend && r.ownerId!==user.id ? "Chủ đề chung":actions(r)}</td></tr>`).join("")}</tbody></table>`
-        : empty("Chưa có học liệu phù hợp");
+      if (filtered.length)
+        $("#vocab-table").innerHTML = `<table><thead><tr><th>${labels[valid]}</th><th>Chi tiết</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${filtered.map((r) => `<tr><td><strong>${esc(r.title || r.name || r.word)}</strong>${r.phonetic ? `<small>${esc(r.phonetic)} · ${esc(r.type)}</small>` : ""}</td><td>${esc(r.meaning || (valid === "vocabSets" ? db.topics.find((t) => t.id === r.topicId)?.name : `${db.vocabSets.filter((s) => s.topicId === r.id).length} bộ từ`))}${r.example ? `<small>${esc(r.example)}</small>` : ""}</td><td>${esc(r.level)}</td><td>${badge(r.status)}</td><td>${valid==="topics" && sharedBackend && r.ownerId!==user.id ? "Chủ đề chung":actions(r)}</td></tr>`).join("")}</tbody></table>`;
+      else
+        showEmpty(
+          $("#vocab-table"),
+          ["#search", "#level-filter", "#status-filter"],
+          {
+            noMatch: "Không có học liệu phù hợp",
+            title: `Chưa có ${labels[valid].toLowerCase()}`,
+            text: "Bấm nút Thêm ở đầu trang để tạo mục đầu tiên.",
+          },
+          list,
+        );
       manageActions(valid, rows, edit);
     }
     $("#create").onclick = () => edit();
@@ -366,9 +376,19 @@ export async function renderTeacher(page, ctx) {
     }
     function list() {
       const filtered = rows.filter((r) => matches(r, r.title));
-      $("#content-table").innerHTML = filtered.length
-        ? `<table><thead><tr><th>Tên bài học</th><th>Cấp độ</th><th>Câu hỏi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${filtered.map((r) => `<tr><td><strong>${esc(r.title)}</strong><small>Cập nhật ${date(r.updatedAt)}</small></td><td>${esc(r.level)}</td><td>${r.questions.length}</td><td>${badge(r.status)}</td><td>${actions(r)}</td></tr>`).join("")}</tbody></table>`
-        : empty("Chưa có học liệu phù hợp");
+      if (filtered.length)
+        $("#content-table").innerHTML = `<table><thead><tr><th>Tên bài học</th><th>Cấp độ</th><th>Câu hỏi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${filtered.map((r) => `<tr><td><strong>${esc(r.title)}</strong><small>Cập nhật ${date(r.updatedAt)}</small></td><td>${esc(r.level)}</td><td>${r.questions.length}</td><td>${badge(r.status)}</td><td>${actions(r)}</td></tr>`).join("")}</tbody></table>`;
+      else
+        showEmpty(
+          $("#content-table"),
+          ["#search", "#level-filter", "#status-filter"],
+          {
+            noMatch: "Không có học liệu phù hợp",
+            title: tab === "quizzes" ? "Chưa có quiz" : "Chưa có bài nghe",
+            text: "Bấm nút Tạo ở đầu trang để soạn bài đầu tiên.",
+          },
+          list,
+        );
       manageActions(tab, rows, edit);
     }
     $("#create").onclick = () => edit();
