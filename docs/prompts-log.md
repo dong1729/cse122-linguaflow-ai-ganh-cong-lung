@@ -174,3 +174,11 @@
 - Ý chính — Dùng tài khoản demo Render để kiểm tra ba vai trò, sửa lỗi và rà soát các mốc.
 - Codex — Đã đăng nhập và đăng xuất cả ba vai trò trên Render, kiểm tra tải 23 màn. Bổ sung hai kịch bản sẵn có vào CI và xác nhận nhóm roles đạt. LMS sau tải lại hiển thị 90%, 90%, 100%, 80% và 6/7 thẻ xong. Không lưu mật khẩu. Không sửa mã ứng dụng khi chưa tái hiện lỗi.
 - Nhóm kiểm chứng — SV1 review LF-M2-02, xác nhận quyền xem Figma và prototype, điện thoại thật, OBS. Thử riêng các thao tác ghi trên lớp demo nếu cần, kết quả CI dùng dữ liệu tách biệt.
+
+<a id="prompt-154"></a>
+## Prompt 154 · 28/12/2026 15:44:04 +0700 (ghi nhận) · LF-M2-02 và Figma
+
+- Ý chính — SV1 nhờ review T01–T05, kiểm tra quyền xem Figma, hoàn thiện prototype mobile, cập nhật các mốc VietCodeDi trừ OBS.
+- Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
+- Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
+- Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
