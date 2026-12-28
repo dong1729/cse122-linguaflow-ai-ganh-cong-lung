@@ -182,3 +182,12 @@
 - Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
+
+<a id="prompt-155"></a>
+## Prompt 155 · 28/12/2026 20:31:58 +0700 (thời điểm ghi) · LF-M2-02 · T01–T05
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — đọc file này và làm theo tất cả các mục trong file cho tôi r đẩy lên github tôi đang mở lưu ý nhớ cả commit
+- Tệp kèm — LinguaFlow_SV2_Phu_GitHub_VSCode.pdf, hướng dẫn 19 bước cho SV2.
+- AI (Claude) đã làm — Tạo nhánh feature/sv2-teacher từ dev, đi qua T01–T05 bằng Chrome tự động trên dữ liệu tách biệt. Tái hiện và sửa ba lỗi ở commit fab99c3: T04/T05 không tìm được khi gõ không dấu; nút Xem bài nộp báo trống khi sinh viên chỉ có bài đã chấm; danh sách trống hướng dẫn sai và thiếu nút xóa bộ lọc.
+- Kết quả — Kịch bản tests/browser/shared-coursework.cjs thất bại trên mã cũ, đạt trên mã mới. Không thấy tràn ngang ở 360, 390, 768, 1440 px. npm test trên Windows, Node 26: 292 kiểm thử, 291 đạt, 1 lỗi demo-export đã có sẵn trên dev, bản sửa nằm ở PR 6.
+- Nhóm kiểm chứng — Phú tự lặp lại các bước trên trình duyệt, giải thích showEmpty() và searchable(), quay OBS. SV1 review PR.
