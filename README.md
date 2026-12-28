@@ -1,8 +1,36 @@
 # LinguaFlow — CSE122 / BTL-07
 
+## Campus online · 28/12/2026
+
+[Máy chủ Campus](https://linguaflow-campus-67ttnt02.onrender.com/) · [Thử 4 vai trò không cần mật khẩu](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/campus.html?v=f3e5cad) · [Minh chứng CI](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52223349621)
+
+Render Free chạy Node 24 và SQLite từ 8db9542. Máy chủ có thể khởi động chậm và mất dữ liệu khi khởi động lại. Chỉ dùng dữ liệu giả. Bản này có FFmpeg, chưa cài Whisper hoặc khóa AI. GitHub Pages lưu riêng theo trình duyệt. Để thử độc lập, chọn Giảng viên, giao bài viết, đổi sang Sinh viên để nộp, quay lại Giảng viên để chấm rồi xem phản hồi ở vai Sinh viên.
+
+Mốc 3 đã nộp 100%, mốc 4 đã nộp 80%, đang chờ duyệt. Kiểm thử Node đạt 292/292, Chrome mở 58 lượt trong 6 phiên. CI kiểm tra giao và chấm bài ở hai phiên, đăng nhập ba vai trò trên Docker 512 MB. Đã mở trang chủ Render trên Cốc Cốc. Đã xác minh đăng nhập trên dịch vụ thật. Còn thiết bị thật, review chéo và OBS.
+
+## Kiểm tra trực tuyến ngày 28/12/2026
+
+LMS đã ghi nhận mốc 1–4 lần lượt 90%, 90%, 100%, 80%, đều chờ duyệt. Đây là tiến độ tự đánh giá. Còn thẻ LF-M2-02 cần xác nhận của thành viên.
+
+| Phiên Render | Các trang đã mở và đọc tiêu đề sau đăng nhập |
+|---|---|
+| Quản trị (6) | Tổng quan, người dùng, danh mục, hồ sơ đầu vào, điều hành, nguồn học liệu |
+| Giảng viên (5) | Tổng quan, từ vựng, tạo nội dung, giao bài, chấm bài |
+| Sinh viên (12) | Tổng quan, flashcard, nghe, quiz, nộp bài, ngữ pháp, từ điển, đọc, phát âm, nói, video, lộ trình |
+
+Đã đăng xuất từng phiên. Kiểm tra tải trang chưa bao phủ mọi thao tác. [Kiểm thử roles](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52257690389) chạy riêng với dữ liệu tạm. Kịch bản kiểm tra quyền, xem trước, công bố và đồng bộ ngữ pháp, ghi chú, flashcard, thông báo và giao diện ở nhiều độ rộng. Không coi đây là review của sinh viên hoặc thử trên điện thoại thật.
+
+## Hồ sơ trước khi triển khai
+
+## Bản nộp Campus · 28/12/2026
+
+[Báo cáo mốc 3–4](docs/final/milestones-3-4.md) · [Kiểm kê màn hình](docs/screen-list.md) · [Khai báo AI](docs/ai-usage-report.md) · [PR tích hợp](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/7)
+
+Để chấm cả bốn vai trò, dùng mã Campus bên dưới. GitHub Pages là bản học thử tĩnh riêng. Các tài liệu mốc 1–2 phản ánh thời điểm viết. [Thông báo khóa nộp](https://vietcodedi.id.vn/student/announcements#tb-4) lúc 23:59 ngày 28/12/2026 áp dụng cả khi từng mốc hiển thị ngày muộn hơn.
+
 ## Chạy bản Campus CMS của nhóm
 
-[Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+[Tải ZIP nhánh main](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/main.zip) và giải nén, hoặc clone nhánh main. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
 
 Lần chạy đầu tạo sẵn **lớp mẫu** cho giảng viên demo (3 bài giao, 4 bài nộp, bộ từ, quiz, bài nghe) để xem ngay năm màn giảng viên. Nếu giảng viên demo đã có bài giao, dữ liệu được giữ nguyên. Đăng ký mới trên máy cá nhân dùng **hộp thư thử**: nhập email đuôi `@example.test`, thư xác minh hiện ngay trên trang và không gửi ra ngoài.
 

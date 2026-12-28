@@ -962,3 +962,48 @@ html[data-surface="dark"] .timer-card { color: #fff; }
 
 .study-head > div > b { display:block; overflow-wrap:anywhere }
 
+
+/* SVG có viewBox cần kích thước riêng, nhất là khi nằm trong nút flex. */
+.gram-workspace .gram-head {display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:12px}
+.gram-workspace .gram-head>.chev {width:20px;height:20px;grid-column:4;flex:none}
+.gram-workspace .gram-head .grow {min-width:0;overflow-wrap:anywhere}
+.gram-workspace .gram-head .grow b {font-size:15px;line-height:1.45}
+.gram-workspace .gram-head .grow span {font-size:13px;line-height:1.65}
+.gram-workspace .gram-body :is(p,.quiz-opt,.gram-ex-row b){font-size:14px}
+.gram-workspace .gram-ex-row span{font-size:13px}
+.gram-workspace .quiz-opt:disabled{opacity:1;cursor:default}
+.gram-intro,.gram-shortcuts {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.gram-intro>div{flex:1 1 300px}
+.gram-intro progress{appearance:none;display:block;width:min(100%,460px);height:7px;accent-color:#4962eb;border:0;border-radius:10px;overflow:hidden;margin:11px 0}
+.gram-intro progress::-webkit-progress-bar{background:var(--line)}
+.gram-intro progress::-webkit-progress-value{background:linear-gradient(90deg,#3166ed,#8163ea)}
+.gram-shortcuts{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.gram-workspace .gram-point.open{border-color:color-mix(in srgb,#4971eb 44%,var(--line))}
+.gram-workspace .gram-quiz .exam-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:640px){
+ .gram-workspace .gram-head{grid-template-columns:36px minmax(0,1fr) 20px;gap:6px 10px;padding:15px}
+ .gram-workspace .gram-head>.chev{grid-column:3;grid-row:1}
+ .gram-workspace .gram-head>.pill{grid-column:2;grid-row:2;justify-self:start}
+ .gram-workspace .gram-quiz .exam-options{grid-template-columns:minmax(0,1fr)}
+ .gram-shortcuts,.gram-intro{gap:10px}
+ .gram-intro .btn{width:100%}
+ .gram-shortcuts .btn{padding-inline:3px}
+}
+
+.dict-focus{max-width:910px;margin-inline:auto}
+.dict-focus .dict-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.dict-focus .dict-tools .input{width:auto;min-width:118px;font-size:14px}
+.dict-focus .dict-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:14px}
+.dict-focus .dict-entry{display:flex;flex-direction:column;overflow-wrap:anywhere;min-width:0;padding:20px}
+.dict-focus .dict-entry .actions{margin-top:auto;padding-top:14px}
+.dict-focus .dict-entry .actions .pill{display:none}
+.dict-focus .dict-total{font-size:13px;color:var(--muted);margin:0 0 12px}
+.dict-focus [data-more-words]{margin:14px auto;display:flex}
+.dict-focus .dict-entry-top b{font-size:22px}
+.dict-focus .dict-entry .ex{font-size:13px}
+.dict-focus .dict-recent .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.dict-focus .dict-entry-top{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:5px 8px}
+.dict-focus .dict-entry-top b{grid-column:1/3}
+.dict-focus .dict-entry-top button{grid-column:3;grid-row:1/3}
+.dict-focus .dict-ipa{grid-column:1}
+.dict-focus .dict-pos{grid-column:2}

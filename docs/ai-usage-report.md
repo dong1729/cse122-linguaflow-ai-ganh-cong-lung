@@ -1,4 +1,4 @@
-# Sử dụng AI · Mốc 2
+# Sử dụng AI · LinguaFlow
 
 Codex hỗ trợ phát triển mã, biên soạn học liệu mẫu, nhập các màn web vào Figma, rà soát PR #1, chạy kiểm thử và tổng hợp báo cáo. Yêu cầu chính là đối chiếu đề BTL-07, tích hợp nhánh phát triển, bảo toàn tính năng mở rộng, phân công trên LMS và chuẩn bị minh chứng.
 
@@ -41,3 +41,46 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 139](prompts-log.md#prompt-139) · 26/12/2026 23:41:46 +0700 · Claude sửa nền tối khu Tự học, lệnh dựng demo trên Windows, bật hộp thư thử, thêm lớp mẫu cho giảng viên và bổ sung tài liệu README dẫn tới. 289/290 kiểm thử đạt, 1 bỏ qua. Mã do AI viết theo yêu cầu của PHAM XUAN PHU; cần sinh viên đọc hiểu, tự sửa thêm và thành viên khác review.
 
 - [Prompt 140](prompts-log.md#prompt-140) · 26/12/2026 23:55:05 +0700 · Claude sửa kích thước mũi tên ở trang Ngữ pháp, ghi chú thích trong CSS và giải thích từng commit trong mô tả PR #6. Nhóm cần đọc hiểu và tự trình bày lại.
+
+### Rà soát 28/12/2026
+
+- [Prompt 144](prompts-log.md#prompt-144) · AI đối chiếu thông báo khóa sớm với LMS và kiểm tra trang demo.
+- [Prompt 145](prompts-log.md#prompt-145) · AI viết kiểm thử Mock API và tổng hợp tiến độ. 289/290 đạt, hosted bị chặn mở cổng. Nhóm cần chạy lại, kiểm tra thiết bị và cung cấp OBS. Chưa xác nhận sinh viên tự sửa.
+
+### Kiểm chứng và bài học kỹ thuật · 28/12
+
+[Prompt 147](prompts-log.md#prompt-147) · Codex tích hợp mã Campus của nhóm, bổ sung biểu đồ điểm tuần, hướng dẫn quên mật khẩu, chuyển đăng nhập tắt quản trị sang chế độ chủ động bật, thêm kiểm thử và khôi phục tài liệu. Không quy tác giả mã có sẵn cho cá nhân. Nhóm chưa xác nhận phần tự sửa hoặc điều từng bạn đã học.
+
+Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 được 8,5. Một tuần không làm bài phải giữ null, khác điểm 0. Mốc 17:00 UTC chuyển ngày tại Việt Nam. Để tự kiểm chứng, đổi một điểm, dự đoán kết quả, chạy thử rồi giải thích vì sao phải nhóm theo ngày địa phương. Xem kết quả và giới hạn tại [báo cáo](final/milestones-3-4.md).
+
+[Prompt 148](prompts-log.md#prompt-148) · Codex · Thêm trang chọn vai, sửa lỗi Back, kiểm thử Node, Chrome và Docker. Nhóm cần kiểm tra thực tế.
+
+[Prompt 149](prompts-log.md#prompt-149) · Codex · Xuất bản GitHub Pages và chọn Render Free. Nhóm cần kiểm tra thực tế.
+
+[Prompt 150](prompts-log.md#prompt-150) · Codex · Dùng kho công khai, không kết nối tài khoản GitHub riêng. Nhóm cần kiểm tra thực tế.
+
+[Prompt 151](prompts-log.md#prompt-151) · Codex · Dùng Generate cho biến môi trường, không lưu mật khẩu trong mã hoặc báo cáo. Nhóm cần kiểm tra thực tế.
+
+[Prompt 152](prompts-log.md#prompt-152) · Codex · Kiểm tra CI, merge PR 9 và 10, khởi chạy Render Singapore từ 8db9542. Nhóm cần kiểm tra thực tế.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:21:25 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- Codex — Xác minh CI 52223349621, hợp nhất PR 9 và 10, triển khai Render Free tại Singapore từ 8db9542. Mở trang chủ trên Cốc Cốc và xác nhận LMS lưu URL cùng mốc 3 đạt tiến độ 100%, mốc 4 80%, đều chờ duyệt.
+- Nhóm kiểm chứng — Đăng nhập thực tế, kiểm tra trên thiết bị thật, review chéo và tự thực hiện OBS.
+
+<a id="prompt-153"></a>
+## Prompt 153 · 28/12/2026 15:34:38 +0700 (ghi nhận) · BTL-07 · kiểm tra trực tuyến
+
+- Ý chính — Dùng tài khoản demo Render để kiểm tra ba vai trò, sửa lỗi và rà soát các mốc.
+- Codex — Đã đăng nhập và đăng xuất cả ba vai trò trên Render, kiểm tra tải 23 màn. Bổ sung hai kịch bản sẵn có vào CI và xác nhận nhóm roles đạt. LMS sau tải lại hiển thị 90%, 90%, 100%, 80% và 6/7 thẻ xong. Không lưu mật khẩu. Không sửa mã ứng dụng khi chưa tái hiện lỗi.
+- Nhóm kiểm chứng — SV1 review LF-M2-02, xác nhận quyền xem Figma và prototype, điện thoại thật, OBS. Thử riêng các thao tác ghi trên lớp demo nếu cần, kết quả CI dùng dữ liệu tách biệt.
+
+<a id="prompt-154"></a>
+## Prompt 154 · 28/12/2026 15:44:04 +0700 (ghi nhận) · LF-M2-02 và Figma
+
+- Ý chính — SV1 nhờ review T01–T05, kiểm tra quyền xem Figma, hoàn thiện prototype mobile, cập nhật các mốc VietCodeDi trừ OBS.
+- Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
+- Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
+- Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.

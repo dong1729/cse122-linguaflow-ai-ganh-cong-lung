@@ -30,6 +30,11 @@ function revealPassword(form) {
 }
 
 export async function renderGuest(page, api, login, brand, bindTheme) {
+  const temporary=sharedBackend && !!document.querySelector('meta[name="lf-temporary"]');
+  if (temporary && page==="register") {
+    location.replace(href("index")+"?login=1");
+    return;
+  }
   const approval=!!document.querySelector('meta[name="lf-approval"]');
   if(page==="register"&&approval){
     location.replace(href("placement"));return;
@@ -60,11 +65,12 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
   }
   $("#login").onclick = () => {
     if (sharedBackend) {
-      showModal("Đăng nhập", field("email","Email","","email",'required autocomplete="username"')+
+      const local=!!document.querySelector('meta[name="lf-local-demo"]');
+      showModal("Đăng nhập", field("email",local?"Email hoặc tài khoản":"Email","",local?"text":"email",'required autocomplete="username"')+
       field("password","Mật khẩu","","password",'required autocomplete="current-password"'),
       async data=>login((await request("auth/login",data)).user),"Đăng nhập");
       revealPassword($("#editor"));
-      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a>`);
+      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a><details><summary>Quên mật khẩu?</summary><p>Liên hệ quản trị viên lớp để xác minh tài khoản. Không gửi mật khẩu cũ. Liên kết kích hoạt chỉ dùng cho tài khoản chưa kích hoạt.</p></details>`);
       if(page==="index"){
         const dialog=$("#modal"), form=$("#editor");
         dialog.classList.add("lf-signin");
@@ -76,12 +82,18 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
           <img class="signin-fly" src="assets/images/home/lumi-flight.webp" alt="">
         </aside>`);
         form.insertAdjacentHTML("afterbegin",'<p class="signin-intro">Tiếp tục hành trình học tiếng Anh của bạn.</p>');
-        form.elements.email.placeholder="ban@example.com";
+        form.elements.email.placeholder=local?"Email hoặc admin":"ban@example.com";
         form.elements.password.placeholder="Nhập mật khẩu";
         const toggle=form.querySelector(".lf-show-password");
         form.elements.password.closest("label").before(toggle);
         form.querySelector(".modal-actions").after(form.querySelector("a"));
         form.insertAdjacentHTML("beforeend",`<p class="signin-new">Chưa có tài khoản? <a href="${href(approval?"placement":"register")}">${approval?"Kiểm tra đầu vào":"Đăng ký ngay"} ↗</a></p>`);
+      }
+      if(temporary){
+        $("#editor .signin-new")?.remove();
+        $("#editor a")?.remove();
+        const intro=$("#editor .signin-intro");
+        if(intro)intro.textContent="Dùng tài khoản demo của nhóm. Dữ liệu không lưu lâu dài.";
       }
       $("#editor [name=email]").focus();
       return;
@@ -99,11 +111,19 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
     );
     $("#editor [type=submit]").textContent = "Vào không gian học tập";
   };
-  if(trialUser && page==="register"){
+  if(trialUser && page==="register" && new URLSearchParams(location.search).get("campus")!=="1"){
     $("#main").innerHTML=`<section class="card trial-entry"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
     $("#trial-start").onclick=()=>login(trialUser);
     $("#trial-role").onclick=()=>$("#login").click();
     return;
+  }
+  if(temporary && page==="index"){
+    const start=$("#home-account a");
+    if(start){ start.textContent="Demo 4 vai trò"; start.href="https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/campus.html?v=f3e5cad"; }
+    const note=document.createElement("p");
+    note.className="note";
+    note.textContent="Lớp demo tạm thời · Dữ liệu có thể mất khi máy chủ khởi động lại. Chỉ dùng tài khoản mẫu, không nhập thông tin thật.";
+    $("#app").prepend(note);
   }
   if (sharedBackend && location.search.includes("login=1")) $("#login").click();
   if (page === "index") {

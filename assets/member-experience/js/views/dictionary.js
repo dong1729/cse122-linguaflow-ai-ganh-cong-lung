@@ -4,7 +4,7 @@ LF.views = LF.views || {};
 LF.views.dictionary = (function () {
   const { esc } = LF.util;
 
-  const state = { query: "", topic: "all" };
+  const state = { query: "", topic: "all", limit: 6 };
   let rootEl = null;
 
   const topics = [
@@ -37,7 +37,7 @@ LF.views.dictionary = (function () {
   const detail = w => "student-dictionary.html?word="+encodeURIComponent(w.trim())+"&from=memory";
   const openWord = w => `<a class="btn btn-soft btn-sm" data-open-word href="${esc(detail(w))}">Tra nghĩa đầy đủ</a>`;
   function matches(entry) {
-    if (state.topic === "saved" ? !entry.saved : state.topic === "shared" ? !entry.shared :
+    if (state.topic === "saved" ? !entry.saved : state.topic === "shared" ? !(entry.shared || entry.topic==="shared") :
         state.topic !== "all" && entry.topic !== state.topic) return false;
     const q = fold(state.query);
     return !q || [entry.word,entry.vi,entry.def].some(v=>fold(v).includes(q));
@@ -72,40 +72,42 @@ LF.views.dictionary = (function () {
       return `
         <div class="dict-empty">
           <span class="icon-tile">${LF.icon("search")}</span>
-          <b>Không tìm thấy “${esc(state.query)}”</b>
+          <b>${state.query.trim() ? `Không tìm thấy “${esc(state.query)}”` : "Chưa có từ trong nhóm này"}</b>
           <p class="tiny muted">Thử một từ khác, hoặc bỏ bộ lọc chủ đề.</p>${state.query.trim()?openWord(state.query):""}
         </div>`;
     }
-    return `<div class="dict-results">${entries.map(entryHTML).join("")}</div>`;
+    return `<div class="dict-total">${entries.length} từ ${state.query.trim()?"phù hợp":"trong bộ từ"}</div>
+      <div class="dict-results">${entries.slice(0,state.limit).map(entryHTML).join("")}</div>
+      ${entries.length>state.limit?'<button type="button" class="btn btn-ghost" data-more-words>Xem thêm từ</button>':""}`;
   }
 
   function body() {
     const recent = (LF.lexRecent?.() || []).map(r=>({word:r.key}));
     return `
-      <div class="dash">
+      <div class="dash dict-focus">
         <section class="card card-pad">
           <div class="section-head">
-            <div>
-              <h3 class="section-title">Từ điển cá nhân</h3><a href="student-dictionary.html" class="btn btn-soft">Tra từ Anh ⇄ Việt</a>
-              <p class="section-sub">Tra nghĩa, nghe phát âm và lưu từ vào bộ thẻ để ôn đúng hạn. Nhấn Enter để tra đầy đủ.</p>
-            </div>
-            <span class="pill pill-violet">${LF.icon("layers")} ${stored().length} từ đã lưu</span>
+            <h3 class="section-title">Kho từ của tôi</h3>
+            <span class="pill pill-violet">${stored().length} từ đã lưu</span>
           </div>
           <div class="dict-search">
             <span class="field-ico">${LF.icon("search")}</span>
             <input class="input" id="dictSearch" maxlength="80" type="search" placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt…" value="${esc(state.query)}" aria-label="Tìm từ">
           </div>
-          <div class="flex gap-8 wrap mt-16">
-            ${topics.map(t => `<button class="chip" aria-pressed="${state.topic === t.id}" data-topic="${t.id}">${t.label}</button>`).join("")}
+          <div class="dict-tools">
+            <select class="input" aria-label="Lọc chủ đề" id="dict-topic">
+              ${topics.map(t=>`<option value="${t.id}" ${state.topic===t.id?"selected":""}>${t.label}</option>`).join("")}
+            </select>
+            <a class="btn btn-soft btn-sm" id="dict-full" href="${state.query.trim()?esc(detail(state.query)):"student-dictionary.html"}">Tra Anh ⇄ Việt →</a>
           </div>
           ${recent.length ? `
             <div class="dict-recent">
               <span class="tiny muted">Tìm gần đây</span>
-              ${recent.map(r => `<button class="chip" data-recent="${esc(r.word)}">${LF.icon("clock")} ${esc(r.word)}</button>`).join("")}
+              ${recent.slice(0,3).map(r => `<button class="chip" data-recent="${esc(r.word)}">${LF.icon("clock")} ${esc(r.word)}</button>`).join("")}
             </div>` : ""}
         </section>
-        <section class="card card-pad">
-          <div id="dictList">${listHTML()}</div>
+        <section>
+          <div id="dictList" aria-live="polite">${listHTML()}</div>
         </section>
       </div>`;
   }
@@ -115,13 +117,15 @@ LF.views.dictionary = (function () {
   }
 
   function refreshList() {
+    const full = rootEl?.querySelector("#dict-full");
+    if (full) full.href=state.query.trim()?detail(state.query):"student-dictionary.html";
     const el = document.getElementById("dictList");
     if (el) el.innerHTML = listHTML();
   }
 
   function render() {
     state.query = (new URLSearchParams(location.search).get("term") || "").slice(0,80);
-    state.topic = "all";
+    state.topic = "all"; state.limit=6;
     return `<div class="dict-root">${body()}</div>`;
   }
 
@@ -135,6 +139,9 @@ LF.views.dictionary = (function () {
     };
     window.addEventListener("lf:review-data",redraw);
     redraw();
+    root.addEventListener("change",e=>{
+      if(e.target.id==="dict-topic"){state.topic=e.target.value;state.limit=6;refreshList()}
+    });
     root.addEventListener("keydown", e=>{
       if (!e.isComposing && e.key==="Enter" && e.target.id==="dictSearch" && state.query.trim()){
         e.preventDefault();location.href=detail(state.query);
@@ -142,7 +149,7 @@ LF.views.dictionary = (function () {
     });
     root.addEventListener("input", (e) => {
       if (e.target.id === "dictSearch") {
-        state.query = e.target.value;
+        state.query = e.target.value; state.limit=6;
         refreshList();
       }
     });
@@ -174,9 +181,7 @@ LF.views.dictionary = (function () {
         return;
       }
 
-      const topic = t.closest("[data-topic]");
-      if (topic) { state.topic = topic.dataset.topic; LF.ui.sfx("tap"); paint(); return; }
-
+      if(t.closest("[data-more-words]")) {state.limit+=6;refreshList();return}
       const recent = t.closest("[data-recent]");
       if (recent) { state.query = recent.dataset.recent; state.topic = "all"; paint(); return; }
     });

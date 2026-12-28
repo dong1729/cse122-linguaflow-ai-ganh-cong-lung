@@ -122,3 +122,81 @@
 - AI (Claude) đã làm — Hiểu là sửa tiếp lỗi mũi tên quá to ở trang Ngữ pháp khu Tự học và ghi chú thích. Đặt kích thước cho .gram-head .chev trong assets/member-experience/css/tools.css kèm chú thích tiếng Việt. Thêm phần giải thích từng commit vào mô tả PR #6, không viết lại lịch sử commit.
 - Kết quả — Mũi tên còn 16 × 16 px ở 1440 px (sáng, tối) và 390 px, bấm mở chủ điểm được, không tràn ngang.
 - Nhóm kiểm chứng — Mở trang Ngữ pháp, đọc chú thích và tự giải thích lại từng commit.
+
+<a id="prompt-144"></a>
+## Prompt 144 · 28/12/2026 10:59:17 +0700 (ghi nhận) · Mốc 3–4 · LMS
+
+- Ý chính — Đọc thông báo VietCodeDi trên Cốc Cốc và hoàn thiện BTL.
+- AI đã làm — Xác minh khóa nộp 23:59 ngày 28/12, hai mốc chưa nộp, đối chiếu dev ca3ee0e. Xem trang chủ GitHub Pages.
+- Nhóm cần kiểm chứng — Phạm vi demo công khai và minh chứng OBS của từng người.
+
+<a id="prompt-145"></a>
+## Prompt 145 · 28/12/2026 10:59:17 +0700 (ghi nhận) · Mốc 3–4 · tests/app.test.mjs
+
+- Ý chính — Cho phép commit, push feature, PR vào dev và nộp hai báo cáo đúng tiến độ.
+- AI đã làm — Tạo nhánh feature/milestones-3-4, thêm kiểm thử nộp lại, chấm và tải lại trong bản sao dev. 289/290 đạt, hosted bị chặn mở cổng. Chưa tính PR hay nộp LMS là hoàn tất tại thời điểm ghi.
+- Nhóm cần kiểm chứng — Chạy lại hosted trên máy có quyền mở cổng, tự giải thích và quay OBS, rà soát PR và biên nhận LMS.
+
+<a id="prompt-147"></a>
+## Prompt 147 · 28/12/2026 11:05:16 +0700 (ghi nhận) · BTL-07 · Campus, README, docs/final, PR #7
+
+- Ý chính — Đọc lại đề, rà từng nhiệm vụ, hoàn thiện đúng bản LinguaFlow đang làm và cập nhật main.
+- AI đã làm — Đọc đề LMS, đối chiếu 16 màn, bảng việc và thư mục LinguaFlow-Campus với dev. Tích hợp thay đổi Campus vào bản kiểm tra, bổ sung điểm quiz theo tuần và kiểm thử, hướng dẫn quên mật khẩu, giới hạn bí danh admin mặc định, phục hồi 16 tài liệu README. 291/292 đạt, hosted gặp EPERM. PR #7 đã mở. Chưa tính merge hay nộp LMS là hoàn tất khi ghi mục này.
+- Nhóm kiểm chứng — Rà 3 thẻ M2 chờ minh chứng, quay OBS, giải thích thay đổi, kiểm tra bản mới trên thiết bị thật, chạy lại hosted, đối chiếu GitHub và biên nhận LMS.
+
+<a id="prompt-148"></a>
+## Prompt 148 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Hoàn thiện ngoài OBS, triển khai Campus và cập nhật GitHub, LMS.
+- AI — Thêm trang chọn vai, sửa lỗi Back, kiểm thử Node, Chrome và Docker.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-149"></a>
+## Prompt 149 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Chỉ dùng phương án miễn phí.
+- AI — Xuất bản GitHub Pages và chọn Render Free.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-150"></a>
+## Prompt 150 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Người dùng tự đăng nhập Render.
+- AI — Dùng kho công khai, không kết nối tài khoản GitHub riêng.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-151"></a>
+## Prompt 151 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Cho phép tạo mật khẩu demo ngẫu nhiên trên Render.
+- AI — Dùng Generate cho biến môi trường, không lưu mật khẩu trong mã hoặc báo cáo.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- AI — Kiểm tra CI, merge PR 9 và 10, khởi chạy Render Singapore từ 8db9542.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:21:25 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- Codex — Xác minh CI 52223349621, hợp nhất PR 9 và 10, triển khai Render Free tại Singapore từ 8db9542. Mở trang chủ trên Cốc Cốc và xác nhận LMS lưu URL cùng mốc 3 đạt tiến độ 100%, mốc 4 80%, đều chờ duyệt.
+- Nhóm kiểm chứng — Đăng nhập thực tế, kiểm tra trên thiết bị thật, review chéo và tự thực hiện OBS.
+
+<a id="prompt-153"></a>
+## Prompt 153 · 28/12/2026 15:34:38 +0700 (ghi nhận) · BTL-07 · kiểm tra trực tuyến
+
+- Ý chính — Dùng tài khoản demo Render để kiểm tra ba vai trò, sửa lỗi và rà soát các mốc.
+- Codex — Đã đăng nhập và đăng xuất cả ba vai trò trên Render, kiểm tra tải 23 màn. Bổ sung hai kịch bản sẵn có vào CI và xác nhận nhóm roles đạt. LMS sau tải lại hiển thị 90%, 90%, 100%, 80% và 6/7 thẻ xong. Không lưu mật khẩu. Không sửa mã ứng dụng khi chưa tái hiện lỗi.
+- Nhóm kiểm chứng — SV1 review LF-M2-02, xác nhận quyền xem Figma và prototype, điện thoại thật, OBS. Thử riêng các thao tác ghi trên lớp demo nếu cần, kết quả CI dùng dữ liệu tách biệt.
+
+<a id="prompt-154"></a>
+## Prompt 154 · 28/12/2026 15:44:04 +0700 (ghi nhận) · LF-M2-02 và Figma
+
+- Ý chính — SV1 nhờ review T01–T05, kiểm tra quyền xem Figma, hoàn thiện prototype mobile, cập nhật các mốc VietCodeDi trừ OBS.
+- Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
+- Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
+- Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.

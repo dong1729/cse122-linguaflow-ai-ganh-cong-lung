@@ -26,6 +26,11 @@ if (!container && process.env.LF_HOSTED!=='1' && !process.env.LF_AI_BASE_URL && 
 if (!container && process.env.LF_HOSTED!=='1' && process.env.LF_MAIL_ENABLED!=='1') process.env.LF_TEST_MAIL ??= '1';
 const { sharedStore } = await import('../backend/shared.js');
 const { seedDemoClass } = await import('./demo-class.mjs');
+  // Chỉ gói chạy thử trên máy cá nhân mới bật bí danh cho tài khoản demo.
+  if (!container && process.env.LF_HOSTED !== '1' && process.env.LF_LOCAL_ADMIN === '1') {
+    process.env.LF_TEAM_LOGIN = '1';
+    console.log('Đăng nhập quản trị trên máy này: admin / admin. Tắt bằng LF_LOCAL_ADMIN=0.');
+  }
 const store = sharedStore(dir);
 const file = join(dir, 'team-password.txt');
 try {
