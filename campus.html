@@ -15,7 +15,7 @@
 <header><b>LinguaFlow Campus</b><a href="index.html">Trang chủ ↗</a></header>
 <section><div><small>CSE122 · BTL-07</small><h1>Một lớp học,<br>bốn góc nhìn.</h1><p>Chọn vai trò để trải nghiệm lớp tiếng Anh. Bạn có thể đổi vai trong cùng trình duyệt để theo dõi một bài từ lúc giao đến khi nhận điểm.</p></div><img src="assets/images/home/campus.webp" alt=""></section>
 <nav aria-label="Chọn vai trò">
-<a href="pages/visitor-preview.html"><b>Khách</b><span>Khám phá bài học và thử thẻ từ vựng.</span><strong>Xem bài mẫu →</strong></a>
+<a id="visitor" href="pages/visitor-preview.html"><b>Khách</b><span>Khám phá bài học và thử thẻ từ vựng.</span><strong>Xem bài mẫu →</strong></a>
 <button data-role="student"><b>Sinh viên</b><span>Ôn từ, luyện nghe, làm quiz và nộp bài.</span><strong>Vào học →</strong></button>
 <button data-role="teacher"><b>Giảng viên</b><span>Soạn học liệu, giao bài, chấm và phản hồi.</span><strong>Mở lớp →</strong></button>
 <button data-role="admin"><b>Quản trị viên</b><span>Quản lý tài khoản mẫu, chủ đề và cấp độ.</span><strong>Quản lý →</strong></button>
@@ -25,8 +25,14 @@
 <footer>Dữ liệu demo chỉ lưu trong trình duyệt hiện tại. Không nhập dữ liệu thật. Máy chủ đồng bộ, AI trực tuyến và xử lý video cần <a href="https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung#readme">bản Node của nhóm</a>. · <a href="pages/register.html?campus=1">Tạo tài khoản mẫu</a></footer>
 </main>
 <script type="module">
+document.querySelector("#visitor").onclick=()=>sessionStorage.removeItem("linguaflow.session");
 const status=document.querySelector("#status");
 const buttons=document.querySelectorAll("button[data-role]");
+// Back may restore the disabled buttons from the browser cache.
+window.addEventListener("pageshow",()=>{
+  buttons.forEach(b=>b.disabled=false);
+  status.textContent="";
+});
 for (const button of buttons) button.onclick=async()=>{
   buttons.forEach(b=>b.disabled=true);
   status.textContent="Đang mở lớp…";
