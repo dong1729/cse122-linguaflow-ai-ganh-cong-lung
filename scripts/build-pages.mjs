@@ -21,3 +21,5 @@ if(existsSync(join(out,"js/domain/placement-bank.js")))throw Error("Không dùng
 unlinkSync(join(out,"_headers"));
 writeFileSync(join(out,".nojekyll"),"");
 console.log("GitHub Pages · "+out);
+// Keep the presentation entry outside the production server and its auth routes.
+writeFileSync(join(out,"campus.html"),readFileSync(new URL("./campus.html",import.meta.url)));

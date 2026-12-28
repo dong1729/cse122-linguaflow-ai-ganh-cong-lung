@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="lf-trial" content="1">
+<title>LinguaFlow Campus · Chọn vai trò</title>
+<link rel="icon" href="assets/images/brand/logo-mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f1;color:#163f3e;font:16px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:4vh 24px}header,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:32px}a{color:inherit}b{font-size:21px;letter-spacing:-.5px}small{font-weight:700;letter-spacing:1px}section{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;border-radius:26px;background:#103f40;color:white;overflow:hidden}section div{padding:clamp(24px,4vw,52px)}section img{width:100%;height:100%;object-fit:cover}h1{font-size:clamp(32px,4vw,50px);line-height:1.12;letter-spacing:-1.6px;margin:14px 0}section p{margin:0;color:#d8efec}section small{color:#f8d180}nav{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0}nav>*{border:1px solid #ceded4;text-decoration:none;border-radius:18px;display:flex;flex-direction:column;align-items:start;text-align:left;font:inherit;color:inherit;padding:21px;gap:9px;background:white;height:100%;cursor:pointer}nav span{color:#4b6664;font-size:15px}nav strong{margin-top:auto;padding-top:16px;color:#006960}nav>*:hover,nav>*:focus-visible{outline:3px solid #169580}aside{border-left:4px solid #d3a046;padding:1px 18px}aside p{margin:6px 0}footer{margin-top:24px;font-size:14px}button:disabled{opacity:.6}#status{color:#973a23}
+@media(max-width:820px){nav{grid-template-columns:repeat(2,1fr)}section{grid-template-columns:1fr}section img{max-height:155px}main{padding:22px 16px}}@media(max-width:480px){nav{grid-template-columns:1fr;gap:10px}nav>*{padding:16px;gap:3px}nav strong{padding-top:5px}}
+</style>
+</head>
+<body><main>
+<header><b>LinguaFlow Campus</b><a href="index.html">Trang chủ ↗</a></header>
+<section><div><small>CSE122 · BTL-07</small><h1>Một lớp học,<br>bốn góc nhìn.</h1><p>Chọn vai trò để trải nghiệm lớp tiếng Anh. Bạn có thể đổi vai trong cùng trình duyệt để theo dõi một bài từ lúc giao đến khi nhận điểm.</p></div><img src="assets/images/home/campus.webp" alt=""></section>
+<nav aria-label="Chọn vai trò">
+<a id="visitor" href="pages/visitor-preview.html"><b>Khách</b><span>Khám phá bài học và thử thẻ từ vựng.</span><strong>Xem bài mẫu →</strong></a>
+<button data-role="student"><b>Sinh viên</b><span>Ôn từ, luyện nghe, làm quiz và nộp bài.</span><strong>Vào học →</strong></button>
+<button data-role="teacher"><b>Giảng viên</b><span>Soạn học liệu, giao bài, chấm và phản hồi.</span><strong>Mở lớp →</strong></button>
+<button data-role="admin"><b>Quản trị viên</b><span>Quản lý tài khoản mẫu, chủ đề và cấp độ.</span><strong>Quản lý →</strong></button>
+</nav>
+<p role="status" id="status"></p>
+<aside><p><strong>Gợi ý trình diễn</strong></p><p>Vào Giảng viên để giao một bài viết. Đổi sang Sinh viên để nộp bài rồi quay lại Giảng viên để chấm. Mở lại bài ở vai Sinh viên để xem nhận xét.</p></aside>
+<footer>Dữ liệu demo chỉ lưu trong trình duyệt hiện tại. Không nhập dữ liệu thật. Máy chủ đồng bộ, AI trực tuyến và xử lý video cần <a href="https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung#readme">bản Node của nhóm</a>. · <a href="pages/register.html?campus=1">Tạo tài khoản mẫu</a></footer>
+</main>
+<script type="module">
+document.querySelector("#visitor").onclick=()=>sessionStorage.removeItem("linguaflow.session");
+const status=document.querySelector("#status");
+const buttons=document.querySelectorAll("button[data-role]");
+// Back may restore the disabled buttons from the browser cache.
+window.addEventListener("pageshow",()=>{
+  buttons.forEach(b=>b.disabled=false);
+  status.textContent="";
+});
+for (const button of buttons) button.onclick=async()=>{
+  buttons.forEach(b=>b.disabled=true);
+  status.textContent="Đang mở lớp…";
+  try{
+    const {api}=await import("./js/api.js");
+    await api.init();
+    const role=button.dataset.role;
+    const account=api.snapshot().users.find(u=>u.role===role&&u.status==="active"&&!u.isTrial);
+    if(!account) throw Error("Không có tài khoản mẫu đang hoạt động cho vai trò này.");
+    sessionStorage.setItem("linguaflow.session",JSON.stringify({id:account.id}));
+    location.assign("pages/"+role+"-dashboard.html");
+  }catch(error){
+    status.textContent="Không thể mở lớp. "+error.message+" Hãy kiểm tra kết nối và quyền lưu dữ liệu rồi thử lại.";
+    buttons.forEach(b=>b.disabled=false);
+  }
+};
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+name: Campus verification
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm test
+      - run: node scripts/build-pages.mjs "$RUNNER_TEMP/campus-public"
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: BROWSER_PATH="$(which google-chrome)" node tests/browser/acceptance.cjs campus
+      - run: LF_BROWSER="$(which google-chrome)" node tests/browser/shared-coursework.cjs
+      - name: Check browser demo under a subpath
+        if: success() || failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/web"
+          mv "$RUNNER_TEMP/campus-public" "$RUNNER_TEMP/web/campus"
+          python3 -m http.server 8091 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" >/dev/null 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8091/campus/campus.html >/dev/null
+          LF_BROWSER="$(which google-chrome)" node tests/browser/campus-online.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campus-viewport-checks
+          path: output/acceptance/campus/
+          retention-days: 7
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t classroom .
+      - name: Validate temporary classroom and demo accounts
+        run: |
+          export CAMPUS_DEMO_PASSWORD=$(openssl rand -hex 20)
+          docker run -d --name demo --memory=512m -p 127.0.0.1:8077:10000 -e CAMPUS_DEMO_PASSWORD classroom
+          trap 'docker logs demo; docker rm -f demo' EXIT
+          curl --retry 12 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8077/api/health
+          for role in student teacher admin; do
+            jq -n --arg role "$role" '{email:($role+"@linguaflow.test"),password:env.CAMPUS_DEMO_PASSWORD}' |
+              curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8077/api/auth/login |
+              jq -e --arg role "$role" '.user.role == $role'
+          done

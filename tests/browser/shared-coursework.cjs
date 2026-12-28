@@ -11,7 +11,7 @@ const {once}=require('node:events');
 (async()=>{
   const dir=mkdtempSync(join(tmpdir(),'lf-channel-test-'));
   const password=randomBytes(22).toString('hex');
-  const env={...process.env,VIDEO_DATA_DIR:dir,PORT:'0',HOST:'127.0.0.1',LF_ACCOUNT_PASSWORD:password};
+  const env={...process.env,VIDEO_DATA_DIR:dir,LF_APPROVAL_REQUIRED:'0',LF_SIGNUP_CODE:'',PORT:'0',HOST:'127.0.0.1',LF_ACCOUNT_PASSWORD:password};
   let server,browser;
   try {
     execFileSync(process.execPath,['scripts/create-account.mjs','teacher','teacher@example.test','Giảng viên kiểm thử'],{env});

@@ -485,6 +485,9 @@ const server = http.createServer(async (req, res) => {
         const payload=encodeURIComponent(JSON.stringify(notice));
         contents=contents.toString().replace("<head>", `<head><link rel="stylesheet" href="${basePath}/css/notice.css"><script type="module" src="${basePath}/js/announcement.js" data-notice="${payload}"></script>`);
       }
+      if(process.env.LF_TEMP_CLASSROOM==="1") {
+        contents=contents.toString().replace("<head>",'<head><meta name="lf-temporary" content="1">');
+      }
       if(localTeam(req)) contents=contents.toString().replace("<head>",'<head><meta name="lf-local-demo" content="1">');
       const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
       const student=shared.user(token);
