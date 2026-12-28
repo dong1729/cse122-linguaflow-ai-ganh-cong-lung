@@ -65,3 +65,10 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
 - Codex — Xác minh CI 52223349621, hợp nhất PR 9 và 10, triển khai Render Free tại Singapore từ 8db9542. Mở trang chủ trên Cốc Cốc và xác nhận LMS lưu URL cùng mốc 3 đạt tiến độ 100%, mốc 4 80%, đều chờ duyệt.
 - Nhóm kiểm chứng — Đăng nhập thực tế, kiểm tra trên thiết bị thật, review chéo và tự thực hiện OBS.
+
+<a id="prompt-153"></a>
+## Prompt 153 · 28/12/2026 15:34:38 +0700 (ghi nhận) · BTL-07 · kiểm tra trực tuyến
+
+- Ý chính — Dùng tài khoản demo Render để kiểm tra ba vai trò, sửa lỗi và rà soát các mốc.
+- Codex — Đã đăng nhập và đăng xuất cả ba vai trò trên Render, kiểm tra tải 23 màn. Bổ sung hai kịch bản sẵn có vào CI và xác nhận nhóm roles đạt. LMS sau tải lại hiển thị 90%, 90%, 100%, 80% và 6/7 thẻ xong. Không lưu mật khẩu. Không sửa mã ứng dụng khi chưa tái hiện lỗi.
+- Nhóm kiểm chứng — SV1 review LF-M2-02, xác nhận quyền xem Figma và prototype, điện thoại thật, OBS. Thử riêng các thao tác ghi trên lớp demo nếu cần, kết quả CI dùng dữ liệu tách biệt.
