@@ -1,14 +1,24 @@
 # LinguaFlow · BTL-07 · Báo cáo ngày 28/12/2026
 
+## Campus online · 28/12/2026
+
+[Máy chủ Campus](https://linguaflow-campus-67ttnt02.onrender.com/) · [Thử 4 vai trò không cần mật khẩu](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/campus.html?v=f3e5cad) · [Minh chứng CI](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52223349621)
+
+Render Free chạy Node 24 và SQLite từ 8db9542. Máy chủ có thể khởi động chậm và mất dữ liệu khi khởi động lại. Chỉ dùng dữ liệu giả. Bản này có FFmpeg, chưa cài Whisper hoặc khóa AI. GitHub Pages lưu riêng theo trình duyệt. Để thử độc lập, chọn Giảng viên, giao bài viết, đổi sang Sinh viên để nộp, quay lại Giảng viên để chấm rồi xem phản hồi ở vai Sinh viên.
+
+Mốc 3 đã nộp 100%, mốc 4 đã nộp 80%, đang chờ duyệt. Kiểm thử Node đạt 292/292, Chrome mở 58 lượt trong 6 phiên. CI kiểm tra giao và chấm bài ở hai phiên, đăng nhập ba vai trò trên Docker 512 MB. Đã mở trang chủ Render trên Cốc Cốc. Còn xác minh đăng nhập trên dịch vụ thật, thiết bị thật, review chéo và OBS.
+
+## Hồ sơ trước khi triển khai
+
 Lớp CSE122-67TTNT02 · AI Gánh Còng Lưng. Tỷ lệ dưới đây là ước lượng tiến độ, không phải điểm chấm.
 
-## Mốc 3 · 95%
+### Mốc 3 · 95% trước CI
 
 Bản Campus tích hợp trên nền dev ca3ee0e có 16 màn hình cốt lõi theo bốn vai trò, dữ liệu demo, tìm kiếm, lọc và CRUD. [Bộ kiểm thử](../../tests/app.test.mjs) kiểm tra tham chiếu dữ liệu, lưu qua lần tải lại và chặn xóa khi còn liên kết. Ca mới ghi hai lần cùng cặp sinh viên và bài tập, chấm điểm rồi đọc lại. Chỉ còn một bài của cặp đó, giữ nội dung mới, điểm và nhận xét. Các bài khác giữ nguyên.
 
 Chạy Node 24.22.0 với `npm test` trong bản sao sạch trước và sau khi thêm ca mới. Trước tích hợp đạt 288/289, sau ca nộp lại đạt 289/290. Bản Campus gồm thông báo và biểu đồ tuần đạt 291/292. Các lần chạy, tests/hosted.test.mjs gặp EPERM khi listen 127.0.0.1. Cần chạy lại `node --test tests/hosted.test.mjs` trên máy cho mở cổng. Kết quả Mock API không xác nhận phân quyền máy chủ.
 
-## Mốc 4 · 65%
+### Mốc 4 · 65% trước triển khai
 
 Đã mở [trang học thử](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/) bằng Cốc Cốc và thấy nút Học thử ngay. Bản tĩnh không chứng minh toàn bộ Campus chạy trực tuyến. [Biên bản ngày 20/12](report.md) và [ma trận quyền](access-matrix.md) là bằng chứng đợt trước. Xem [báo cáo AI](../ai-usage-report.md) và [nhật ký](../prompts-log.md#prompt-145).
 
