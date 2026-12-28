@@ -1,0 +1,128 @@
+/* =============================================================
+   ds-bridge.css — đưa các màn ứng dụng hiện có sang Design System v2
+   Cách làm: KHÔNG viết lại HTML/JS của từng màn. File này (nạp sau
+   linguaflow-ui.css và các CSS màn hình) gán lại token cũ (--bg, --ink,
+   --card, --radius...) bằng giá trị v2 trong css/design-system.css, rồi
+   chỉnh vài component dùng chung: sidebar, topbar, nút, card, form, bảng.
+   Khai báo trên body để thắng biến riêng từng trang trong learning-refresh.css.
+   ============================================================= */
+
+body:not(.dark) {
+  --bg: var(--ds-bg);
+  --bg-elev: var(--ds-surface);
+  --bg-soft: #eef2f8;
+  --bg-sink: #eef2f8;
+  --card: var(--ds-surface);
+  --surface: var(--ds-surface);
+  --ink: var(--ds-ink);
+  --ink-2: var(--ds-ink-2);
+  --muted: var(--ds-muted);
+  --faint: #8a94ab;
+  --line: var(--ds-line);
+  --line-strong: #cfd8e6;
+  --primary: var(--ds-primary);
+  --primary-ink: var(--ds-ink-mint);
+  --primary-deep: var(--ds-primary-strong);
+  --primary-soft: var(--ds-tint-mint);
+  --soft: var(--ds-tint-mint);
+  --sun-soft: var(--ds-tint-sun);
+  --sun-ink: var(--ds-ink-sun);
+  --violet-soft: var(--ds-tint-violet);
+  --violet-ink: var(--ds-ink-violet);
+  --accent-soft: var(--ds-tint-coral);
+  --accent-ink: var(--ds-ink-coral);
+  --bg-pattern:
+    radial-gradient(800px 480px at 100% -10%, rgba(41, 99, 204, 0.06), transparent 60%),
+    radial-gradient(700px 420px at 0% 0%, rgba(14, 147, 119, 0.05), transparent 60%);
+}
+
+body.dark {
+  --bg: var(--ds-bg);
+  --bg-elev: var(--ds-surface);
+  --bg-soft: #1a2440;
+  --bg-sink: #0f1730;
+  --card: var(--ds-surface);
+  --surface: var(--ds-surface);
+  --ink: var(--ds-ink);
+  --ink-2: var(--ds-ink-2);
+  --muted: var(--ds-muted);
+  --faint: #6f7a99;
+  --line: var(--ds-line);
+  --line-strong: rgba(200, 212, 245, 0.24);
+  --card-border: 1px solid var(--ds-line);
+  --bg-pattern:
+    radial-gradient(800px 480px at 100% -10%, rgba(107, 133, 255, 0.1), transparent 60%),
+    radial-gradient(700px 420px at 0% 0%, rgba(70, 198, 164, 0.08), transparent 60%);
+}
+
+/* Hình khối chung: bo góc và bóng theo v2 */
+body {
+  --radius-xl: var(--ds-radius-xl);
+  --radius-lg: var(--ds-radius-lg);
+  --radius: var(--ds-radius);
+  --radius-sm: var(--ds-radius-sm);
+  --shadow-sm: var(--ds-shadow-sm);
+  --glow: none;
+  --grad-primary: linear-gradient(var(--ds-primary), var(--ds-primary));
+  --font-display: var(--ds-font);
+  --ring: 0 0 0 3px rgba(41, 99, 204, 0.22);
+}
+
+/* Chữ: tiêu đề Be Vietnam Pro đậm như trang chủ v2 */
+h1, h2, h3, .page-heading h1, .topbar-title { font-family: var(--ds-font); letter-spacing: -0.02em; }
+h1, .page-heading h1 { font-weight: 800; }
+h2 { font-weight: 750; }
+.eyebrow { color: var(--ds-primary-strong); font-weight: 700; }
+.topbar-title { font-weight: 800; color: var(--ds-ink); }
+
+/* Sidebar: mục đang mở dùng kiểu chip đậm (ds-chip aria-pressed) */
+.sidebar { background: var(--ds-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sidebar .brand-icon { box-shadow: none; }
+.nav-link { border-radius: var(--ds-radius-sm); font-weight: 600; }
+.nav-link:hover { background: var(--ds-bg); transform: none; }
+.nav-link.active { background: var(--ds-ink); color: var(--ds-surface); }
+.nav-link.active::before { display: none; }
+.nav-link.active .nav-icon, .nav-link.active .icon { color: var(--ds-surface); }
+.nav-label { color: var(--ds-muted); font-weight: 700; }
+
+/* Topbar */
+.topbar { background: color-mix(in srgb, var(--ds-surface) 92%, transparent); }
+
+/* Nút: viên thuốc, phẳng, chữ đậm */
+.btn { border-radius: var(--ds-radius-pill); min-height: 44px; font-weight: 700; border-width: 1.5px; border-color: var(--ds-line); box-shadow: none; }
+.btn:hover { border-color: var(--ds-ink); background: var(--ds-surface); box-shadow: var(--ds-shadow-sm); }
+.btn.primary { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); box-shadow: none; }
+.btn.primary:hover { background: var(--ds-primary-strong); border-color: var(--ds-primary-strong); color: var(--ds-on-primary); filter: none; }
+.btn.sm { min-height: 36px; }
+.btn:focus-visible, .nav-link:focus-visible, a:focus-visible { outline: 3px solid var(--ds-blue); outline-offset: 2px; }
+
+/* Card */
+.card { border-radius: var(--ds-radius-lg); border-color: var(--ds-line); box-shadow: var(--ds-shadow-sm); }
+.stat-icon { border-radius: var(--ds-radius); background: var(--ds-tint-mint); color: var(--ds-ink-mint); }
+.stat-value { color: var(--ds-ink); }
+
+/* Form */
+input, select, textarea { border-radius: var(--ds-radius-sm); border-width: 1.5px; border-color: var(--ds-line); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--ds-blue); box-shadow: var(--ring); outline: none; }
+
+/* Bảng */
+table th { color: var(--ds-muted); font-size: var(--ds-text-xs); text-transform: uppercase; letter-spacing: 0.06em; }
+table tr:hover td { background: var(--ds-bg); }
+
+/* Khách: header và footer dùng chung với trang chủ v2 */
+.guest-header nav a { font-weight: 700; color: var(--ds-ink-2); }
+.guest-header nav a:hover { color: var(--ds-ink); }
+
+/* Trang tự học (assets/member-experience) có bộ CSS riêng: chỉ đồng bộ nền/chữ */
+body:has(> .member-context) { background: var(--ds-bg); color: var(--ds-ink); }
+
+/* Banner đầu các màn học (Từ vựng, Nghe, Quiz, Đọc, Phát âm, Video, Viết):
+   thay nền kem cũ bằng khung "sticker" của v2, giữ ảnh minh họa bên phải. */
+:root:not([data-ds-off]) body .skill-banner.skill-banner,
+:root:not([data-ds-off]) body .listening-banner.listening-banner {
+  background: radial-gradient(360px 200px at 100% 0%, var(--ds-tint-blue), transparent 70%), var(--ds-surface);
+  border: 2px solid var(--ds-ink);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-hard);
+}
+html body .skill-banner h1, html body .skill-banner h2 { font-weight: 800; }

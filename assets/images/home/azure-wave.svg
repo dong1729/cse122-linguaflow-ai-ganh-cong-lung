@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1800 920" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="ocean" x1="0" y1="0" x2=".26" y2="1"><stop stop-color="white"/><stop offset=".24" stop-color="#9fddff"/><stop offset=".7" stop-color="#138ffa"/><stop offset="1" stop-color="#7bd5ff"/></linearGradient>
+ <linearGradient id="film" x2=".06" y2="1"><stop stop-color="#f1fbff"/><stop offset=".1" stop-color="#fff" stop-opacity=".93"/><stop offset=".35" stop-color="#7fd4ff" stop-opacity=".7"/><stop offset=".86" stop-color="#207fee" stop-opacity=".55"/><stop offset="1" stop-color="#1cb5ff" stop-opacity=".04"/></linearGradient>
+ <linearGradient id="white" x2=".01" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#a6e7ff" stop-opacity=".6"/><stop offset="1" stop-color="#ecfbff" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="glass"><stop stop-color="#007eef"/><stop offset=".3" stop-color="white"/><stop offset=".46" stop-color="#52c0fd"/><stop offset=".68" stop-color="white"/><stop offset="1" stop-color="#1592fa"/></linearGradient>
+ <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="4" fill="#1eb2f8"/></pattern>
+ <radialGradient id="fade"><stop stop-color="white"/><stop offset="1"/></radialGradient>
+ <mask id="edge"><ellipse cx="0" cy="488" rx="233" ry="265" fill="url(#fade)"/><ellipse cx="1800" cy="708" rx="340" ry="202" fill="url(#fade)"/></mask>
+</defs>
+<path fill="url(#ocean)" d="M1370 -28 Q1674 311 1870 222 V-28Z"/>
+<path fill="url(#white)" d="M1392 -10 Q1555 172 1820 355 V261 Q1530 160 1510 -10Z"/>
+<path fill="url(#film)" stroke="url(#glass)" stroke-width="3" d="M1511 -12 Q1590 220 1824 269 V198 Q1680 188 1597 -12Z"/>
+<path fill="none" stroke="white" stroke-width="9" d="M1524 -25 Q1630 212 1850 229"/>
+<path d="M-18 321 C321 480 342 655 824 688 S1377 705 1822 428 V743 Q1404 935 948 830 C410 710 250 680 -18 885Z" fill="url(#film)" stroke="url(#glass)" stroke-width="3"/>
+<path d="M-18 347 C302 493 432 776 901 751 S1472 770 1830 404 Q1480 909 761 783 C333 722 153 523 -18 596Z" fill="url(#white)"/>
+<path d="M-22 550 C318 419 488 897 1078 776 C1444 701 1538 548 1828 465 V777 C1594 842 1313 978 931 898 C592 827 279 604 -22 702Z" fill="url(#ocean)" opacity=".86"/>
+<path d="M-22 553 C318 422 488 900 1078 779 S1538 548 1828 468" fill="none" stroke="url(#glass)" stroke-width="5"/>
+<path d="M-18 563 C358 529 682 987 1195 805 S1651 602 1818 442 V714 C1615 838 1183 926 947 868 C520 760 240 561 -18 665Z" fill="url(#film)"/>
+<path d="M-25 564 C378 529 413 901 941 864 S1522 763 1824 561 Q1420 980 1018 881 C545 912 364 689 -25 840Z" fill="url(#white)" opacity=".78"/>
+<path d="M-20 729 C458 885 561 512 1014 756 S1583 868 1820 615 L1820 805 C1251 1077 884 659 578 735 C326 796 146 731 -20 923Z" fill="url(#film)" opacity=".74"/>
+<path d="M-18 567 C382 529 638 964 1209 822 S1654 696 1820 474 M-30 765 C382 869 589 553 1029 754 S1564 855 1825 669" stroke="white" fill="none" stroke-width="3.4" opacity=".94"/>
+<path d="M-25 904 C342 514 597 954 946 838 S1559 600 1810 409" fill="none" stroke="#fff" stroke-width="2.3" opacity=".68"/>
+<rect width="1800" height="920" mask="url(#edge)" fill="url(#grid)"/>
+</svg>

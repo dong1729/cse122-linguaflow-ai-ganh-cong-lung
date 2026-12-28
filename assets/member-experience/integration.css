@@ -1,0 +1,31 @@
+.member-context {
+  position: sticky;
+  z-index: 1000;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 8px clamp(16px, 3vw, 36px);
+  border-bottom: 1px solid var(--line, #e5e9f2);
+  background: color-mix(in srgb, var(--bg-elev, #fff) 94%, transparent);
+  color: var(--ink, #0f1e3d);
+  backdrop-filter: blur(14px);
+}
+.member-context > span { display: grid; line-height: 1.35; }
+.member-context strong { color: var(--ink, #0f1e3d); }
+.member-context small { color: var(--muted, #5c6b85); font-size: 12px; }
+.member-context a { color: var(--primary, #2457d6); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.member-gate { max-width: 680px; margin: 48px auto; padding: 28px; }
+.member-gate h1 { margin-top: 0; }
+/* Thanh ngữ cảnh dùng chung chiếm một dải phía trên; sidebar cố định không được chui xuống dưới nó. */
+:root { --member-context-h: 58px; }
+@media (min-width: 921px) {
+  .sidebar { top: var(--member-context-h); }
+}
+@media (max-width: 600px) {
+  .member-context { align-items: flex-start; flex-direction: column; gap: 6px; padding-block: 10px; }
+  .member-context a { font-size: 12px; }
+  .member-gate { margin: 24px 16px; }
+}

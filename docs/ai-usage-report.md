@@ -1,0 +1,50 @@
+# Sử dụng AI · LinguaFlow
+
+Codex hỗ trợ phát triển mã, biên soạn học liệu mẫu, nhập các màn web vào Figma, rà soát PR #1, chạy kiểm thử và tổng hợp báo cáo. Yêu cầu chính là đối chiếu đề BTL-07, tích hợp nhánh phát triển, bảo toàn tính năng mở rộng, phân công trên LMS và chuẩn bị minh chứng.
+
+Codex tích hợp mã IPA đã có tại máy, chỉnh CSS của luồng khách và chọn vai trò, đồng thời soạn tài liệu. Các commit do AI thao tác dưới tài khoản Git hiện có cần được phân biệt với phần sinh viên tự thực hiện. Chưa có đủ bằng chứng để quy phần mã tự sửa cho từng thành viên.
+
+Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](milestone-2-submission.md). Nhóm cần kiểm chứng nội dung tiếng Anh, quyền học liệu, việc dùng micro và các tình huống lỗi, sau đó cập nhật phần tự sửa bằng liên kết PR, commit và OBS của từng người.
+
+- [Prompt 129](prompts-log.md#prompt-129) · 19/12/2026 11:05:33 +0700 — Bản deliverables/LinguaFlow-Campus, js/domain/campus.js và backend/coursework.js bổ sung 8 chủ điểm, 4 đề ngữ pháp, 4 bài đọc mô phỏng ULIS/USSH và 12 bài nghe. Nhóm cần rà đáp án, mức độ và định dạng tham khảo trước khi dùng để đánh giá.
+
+- [Prompt 130](prompts-log.md#prompt-130) · 19/12/2026 11:05:33 +0700 — js/learning/listening.js bổ sung chọn đáp án và sắp xếp câu, giữ chép câu, điền từ, chép đoạn. 277 kiểm thử đạt. API tài khoản sinh viên trả về đủ 12 bài nghe mới. Nhóm cần thử phát giọng tiếng Anh, chấm và tải lại tiến độ từng kiểu trên Cốc Cốc.
+
+- [Prompt 131](prompts-log.md#prompt-131) · 19/12/2026 11:20:13 +0700 — AI xây dựng CMS ngữ pháp, 18 bài, 54 câu, phân quyền và kiểm thử ba vai trò trên Campus. 280/280 kiểm thử đạt. Nhóm rà học thuật và thử theo lớp.
+
+- [Prompt 132](prompts-log.md#prompt-132) · 19/12/2026 11:38:46 +0700 — Tách commit trên feature/campus-cms-subtitles. Cài bộ đọc YouTube, sửa phát hiện công cụ, bổ sung nhập bản chép lời có mốc. Đã thử Cốc Cốc với video mẫu BBC tới bước xuất SRT, API nhập SRT/VTT và văn bản. Build máy chủ và 281 kiểm thử đạt.
+
+- [Prompt 133](prompts-log.md#prompt-133) · 19/12/2026 11:38:46 +0700 — Tạo docs/master-prompt-final.md từ danh mục 34 trang và hai trang gốc, quy định nhiệm vụ, minh chứng và tiêu chí nghiệm thu. Đây là prompt, chưa phải báo cáo nghiệm thu.
+
+- [Prompt 134](prompts-log.md#prompt-134) · 20/12/2026 12:58:54 +0700 — Đã nhận xét và merge PR #3 vào dev tại 5036efb. Chạy kiểm thử gốc và khảo sát trang. Nhóm cần thử thiết bị thật.
+
+- [Prompt 135](prompts-log.md#prompt-135) · 20/12/2026 12:58:54 +0700 — Sửa ghi chú, tiến độ và điều hướng. Đạt 283 kiểm thử, khảo sát 58 lượt trên Cốc Cốc. Xem docs/final/report.md. Nhóm cần thử thiết bị thật.
+
+- [Prompt 136](prompts-log.md#prompt-136) · 20/12/2026 13:05:32 +0700 — Thử Whisper, dịch và khôi phục khi mất mạng trên macOS, cập nhật prompt nghiệm thu. Nhóm thử máy khác.
+
+## Rà soát Campus · Mốc 3–4 · PR #5
+
+- [Prompt 137](prompts-log.md#prompt-137) · 20/12/2026 21:36:15 +0700 · Đối chiếu dev 933ba9b, mã Recovery, bản Campus trên máy, đề BTL-07 đã lưu và docs/master-prompt-final.md. Tách thay đổi theo tính năng, thử trên SQLite tạm và mở [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5). Nhóm cần kiểm chứng — Đọc diff và phân biệt thay đổi do AI thực hiện với phần tự làm của sinh viên.
+
+- [Prompt 137a](prompts-log.md#prompt-137a) · 20/12/2026 21:36:15 +0700 · Thử lại gói lưu cũ, giữ câu vừa sửa, kiểm tra hạn, phiên bản và biên nhận trong backend/exams.js, views/exams.js, exams.test.mjs và exam-session.cjs. Nhóm cần kiểm chứng — Thử mạng di động thật và chính sách thi trước khi sử dụng ngoài luyện tập.
+
+- [Prompt 137b](prompts-log.md#prompt-137b) · 20/12/2026 21:36:15 +0700 · Sửa coursework.js, recordings.js và các màn lớp học. Thử hai lớp, chuyển lớp, giờ Việt Nam và đồng hồ trình duyệt chạy nhanh bảy ngày. Nhóm cần kiểm chứng — Thử lớp thật và xác nhận quy tắc cho tài khoản chưa xếp lớp.
+
+- [Prompt 137c](prompts-log.md#prompt-137c) · 20/12/2026 21:36:15 +0700 · Rà studio.js, video-studio.js và video-vietnamese.js. Thử Whisper, video im lặng, SRT, VTT, lưu lại khi mất biên nhận, dịch chậm và sửa tay. Nhóm cần kiểm chứng — Nghe lại giọng khác, duyệt nghĩa dịch và kiểm tra máy Windows.
+
+- [Prompt 137d](prompts-log.md#prompt-137d) · 20/12/2026 21:36:15 +0700 · Thử đường dẫn coach với dữ liệu tổng hợp. Mô hình trả về thay walk bằng walks và có giải thích. Không áp dụng vào bài sinh viên. Nhóm cần kiểm chứng — Giảng viên kiểm tra gợi ý trước khi dùng trong học liệu.
+
+- [Prompt 137e](prompts-log.md#prompt-137e) · 20/12/2026 21:36:15 +0700 · Thử studio-ai với hai câu mẫu. Mô hình trả hai nghĩa, một câu hỏi và bốn lựa chọn. Không gửi tệp hay bài nộp thật, không lưu kết quả vào thư viện. Nhóm cần kiểm chứng — Duyệt cách dịch và phương án gây nhiễu.
+
+- [Prompt 138](prompts-log.md#prompt-138) · 20/12/2026 21:36:15 +0700 · Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub. Nhóm cần kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
+
+### Rà soát 28/12/2026
+
+- [Prompt 144](prompts-log.md#prompt-144) · AI đối chiếu thông báo khóa sớm với LMS và kiểm tra trang demo.
+- [Prompt 145](prompts-log.md#prompt-145) · AI viết kiểm thử Mock API và tổng hợp tiến độ. 289/290 đạt, hosted bị chặn mở cổng. Nhóm cần chạy lại, kiểm tra thiết bị và cung cấp OBS. Chưa xác nhận sinh viên tự sửa.
+
+### Kiểm chứng và bài học kỹ thuật · 28/12
+
+[Prompt 147](prompts-log.md#prompt-147) · Codex tích hợp mã Campus của nhóm, bổ sung biểu đồ điểm tuần, hướng dẫn quên mật khẩu, chuyển đăng nhập tắt quản trị sang chế độ chủ động bật, thêm kiểm thử và khôi phục tài liệu. Không quy tác giả mã có sẵn cho cá nhân. Nhóm chưa xác nhận phần tự sửa hoặc điều từng bạn đã học.
+
+Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 được 8,5. Một tuần không làm bài phải giữ null, khác điểm 0. Mốc 17:00 UTC chuyển ngày tại Việt Nam. Để tự kiểm chứng, đổi một điểm, dự đoán kết quả, chạy thử rồi giải thích vì sao phải nhóm theo ngày địa phương. Xem kết quả và giới hạn tại [báo cáo](final/milestones-3-4.md).

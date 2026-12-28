@@ -1,5 +1,19 @@
 # LinguaFlow — CSE122 / BTL-07
 
+## Bản nộp Campus · 28/12/2026
+
+[Báo cáo mốc 3–4](docs/final/milestones-3-4.md) · [Kiểm kê màn hình](docs/screen-list.md) · [Khai báo AI](docs/ai-usage-report.md) · [PR tích hợp](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/7)
+
+Để chấm cả bốn vai trò, dùng mã Campus bên dưới. GitHub Pages là bản học thử tĩnh riêng. Các tài liệu mốc 1–2 phản ánh thời điểm viết. [Thông báo khóa nộp](https://vietcodedi.id.vn/student/announcements#tb-4) lúc 23:59 ngày 28/12/2026 áp dụng cả khi từng mốc hiển thị ngày muộn hơn.
+
+## Chạy bản Campus CMS của nhóm
+
+[Tải ZIP nhánh main](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/main.zip) và giải nén, hoặc clone nhánh main. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+
+Xem [biên bản kiểm thử Campus](docs/final/report.md) và [ma trận phân quyền](docs/final/access-matrix.md).
+
+Đọc [hướng dẫn chạy](DOC-TRUOC.txt), [quyền và CMS](docs/grammar-cms.md) và [prompt nghiệm thu](docs/master-prompt-final.md). Dùng Python 3.13 và `npm run setup:captions` để đọc phụ đề YouTube. SRT, VTT và bản chép lời có mốc hoạt động mà không cần Python. Nhận dạng âm thanh, dịch và AI cần cài thêm theo hướng dẫn.
+
 Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ (Tiếng Anh). Nguyên mẫu web đa trang, bốn vai trò, HTML/CSS và JavaScript ES module (ES2022), Mock API và LocalStorage.
 
 | Thông tin | Nội dung |
@@ -11,6 +25,23 @@ Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ (Tiến
 | Thành viên | PHAM XUAN PHU; NGUYEN ANH DUONG |
 | Nguyên tắc | Độ đầy đủ nghiệp vụ quan trọng hơn số lượng giao diện |
 | Phạm vi cốt lõi | Khách 3; Sinh viên 5; Giảng viên 5; Admin 3; thành phần dùng chung |
+
+## Chạy thử LinguaFlow
+
+[Mở bản học thử trên GitHub Pages](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/) · [Video Anh – Việt](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/pages/trial.html?skill=video)
+
+Bản công khai cho phép học thử ngay trên trình duyệt bằng học liệu mẫu. Mở **Học qua video** để nghe, đọc hai dòng Anh – Việt, lặp câu và luyện chính tả. Trạng thái học thử được lưu trên thiết bị. Không nhập dữ liệu thật trong bản demo.
+
+Để đăng nhập bằng tài khoản riêng và xử lý phụ đề, dùng Node.js 24 với SQLite. Chạy `npm test` để kiểm tra dự án, sau đó chạy `npm start` và mở [bản cục bộ](http://127.0.0.1:5179/).
+
+- Cài FFmpeg và Python 3.13 rồi chạy `npm run setup:video` và `sh scripts/setup-vietnamese.sh` nếu cần xử lý video và dịch cục bộ. Lần cài đầu cần kết nối mạng để tải mô hình. Xem [tài liệu phụ đề và API](docs/update-03-api.md).
+- AI bên ngoài là tùy chọn. Chỉ kích hoạt trên máy chủ khi đã cấu hình khóa riêng và được phép dùng dữ liệu. Xem [hướng dẫn máy chủ](docs/host-server.md).
+- Xuất bản Pages bằng `node scripts/build-pages.mjs ../linguaflow-public`. Chỉ đưa nội dung thư mục đầu ra mới lên gốc nhánh `gh-pages`. Giữ riêng tệp cấu hình, dữ liệu máy chủ và tài khoản của nhóm.
+- Mã ứng dụng và tài liệu kỹ thuật trong đợt này có hỗ trợ của Codex. Các kết quả kiểm thử tự động không thay thế đánh giá của giảng viên và minh chứng do thành viên thực hiện.
+
+## Tài liệu Mốc 1
+
+Các phần sau ghi lại thiết kế và quy trình ban đầu. Hướng dẫn chạy hiện tại ở trên và trong tài liệu máy chủ.
 
 ## Stack, dependency và lý do giữ
 
@@ -40,9 +71,9 @@ Mốc 1 chuẩn bị tổ chức nhóm, cấu trúc kho mã, phân tích nghiệ
 | Tài liệu đề xuất, phân công, kiểm kê, đặc tả thiết kế | Đã soạn; chờ nhóm rà soát/phê duyệt |
 | 32 khung wireframe SVG Desktop/Mobile | Có tệp cục bộ; chưa đồng nghĩa đã dựng/duyệt trên Figma |
 | Kho Git cục bộ | Xem `docs/milestone-1-checklist.md` và trạng thái Git thực tế |
-| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mới đăng 5 tệp bắt buộc Mốc 1, mã nguồn ứng dụng vẫn ở workspace cục bộ; chưa có PR. |
-| File Figma/Canva và prototype tương tác trực tuyến | Chưa có link xác nhận; xem `design/figma-link.txt` |
-| Thẻ công việc và báo cáo trên LMS | Đã chuẩn bị nội dung; chưa đăng lên LMS |
+| Kho GitHub, quyền truy cập, nhánh/PR trên GitHub | [Kho Public](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung) đã tạo; `main` và `dev` đã xác nhận. Mã Campus đã có trên dev. Xem [PR #5](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/5) để rà soát phần khôi phục dữ liệu. |
+| File Figma/Canva và prototype tương tác trực tuyến | [Figma desktop](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2) đã có trong hồ sơ. Chưa xác nhận quyền xem và prototype. |
+| Thẻ công việc và báo cáo trên LMS | Xem [biên bản Mốc 2](docs/milestone-2-submission.md). Chưa kiểm tra lại trạng thái trực tuyến trong vòng này. |
 | Tự sửa của từng SV, peer review, video OBS | Nhóm cần thực hiện và gắn bằng chứng thật |
 
 ## Lịch và kiểm tra Mốc 1
@@ -183,3 +214,7 @@ Nhóm phải bổ sung link GitHub, PR, thiết kế, bảng LMS và minh chứn
 ## Mở rộng học qua video
 
 Sinh viên: [Học qua video](pages/student-video.html), cũng có trong sidebar/dashboard. Giảng viên: [Xây dựng học liệu → Video](pages/teacher-content-build.html). Đây là màn mở rộng, không thay bất kỳ màn nào trong 16 core. Có 3 MP4 bài giảng gốc A2/B1/B2, transcript EN/VI theo mốc, tra từ/Cần ôn, bài tập và tiến độ từng SV. Backend JSON cục bộ hướng dẫn tại [docs/video-backend.md](docs/video-backend.md); chạy với `npm start`. Xem [kiến trúc video](docs/video-learning.md) và [kết quả kiểm chứng trước đó](docs/video-verification.md).
+
+## Mốc 2 · Giao diện và kiểm thử
+
+[Báo cáo và phân công](docs/milestone-2-submission.md) · [Thiết kế Figma](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2) · [Khai báo AI](docs/ai-usage-report.md)

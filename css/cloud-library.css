@@ -1,0 +1,10 @@
+:is(.lf-scene,.flight)[data-backdrop^="cloud_library"]{
+ background:radial-gradient(ellipse at 12% 94%,#fff 0 19%,transparent 20%),
+ radial-gradient(ellipse at 99% 85%,#e9f9ff 0 22%,transparent 23%),
+ radial-gradient(circle at 85% 14%,#ffed9c 5%,transparent 5.5%),linear-gradient(#7fc8ff,#ddd6ff)!important
+}
+:is(.lf-scene,.flight)[data-rim="sky_frame_v1"]{box-shadow:inset 0 0 0 6px #61c4fa,inset 0 0 0 10px #ffdc75}
+@media(prefers-reduced-motion:no-preference){
+  :is(.lf-scene,.flight)[data-backdrop="cloud_library_bg_v1"]{background-size:110% 100%!important;animation:clouds 12s ease-in-out infinite alternate}
+  @keyframes clouds{to{background-position:100% 0}}
+}

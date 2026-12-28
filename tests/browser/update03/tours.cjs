@@ -1,0 +1,42 @@
+const assert=require("node:assert/strict");
+module.exports=async({ctx,p,b,admin,base,invite,visit,click,q,size,snap,errors,sleep})=>{
+ const url=base+"/api/admin/tours?page=dashboard";
+ assert.equal((await ctx.request.get(url)).status(),401);
+ const client=await b.newContext({viewport:{width:390,height:844},locale:"vi-VN"});
+ try{
+  const device=await client.newPage();device.setDefaultTimeout(6000);
+  device.on("pageerror",e=>errors.push(e.message));
+  const data={email:"tour@example.test",name:"Hà Ly",password:require("crypto").randomUUID(),level:"A2",invite};
+  assert.ok((await client.request.post(base+"/api/auth/register",{data})).ok());
+  assert.equal((await client.request.get(url)).status(),403);
+  assert.ok((await ctx.request.post(base+"/api/auth/login",{data:admin})).ok());
+  const tours=async()=>(await client.request.get(base+"/api/me/tours")).json();
+  p.on("dialog",d=>d.accept());
+  await size(1440);await visit("features");await click('[href="tour-editor.html"]');
+  await q("#tour-edit").waitFor();assert.equal(await p.locator("#page option").count(),27);
+  await click("#down");await q("#title").fill("Hôm nay cùng Lumi");
+  assert.equal(await q("#heading").innerText(),"Hôm nay cùng Lumi");
+  await click("#width");await snap("preview");
+  await click("#save");await q("#publish:enabled").waitFor();
+  assert.equal((await tours()).editions.dashboard,undefined);
+  assert.equal((await ctx.request.post(url,{data:{action:"publish",rev:0}})).status(),409);
+  await click("#publish");await p.getByText("Đã xuất bản.").waitFor();
+  const live=(await tours()).editions.dashboard;
+  assert.equal(live.version,2);assert.equal(live.steps[1].title,"Hôm nay cùng Lumi");
+  await device.goto(base+"/pages/student-dashboard.html");
+  await device.click('[aria-label="Hướng dẫn cùng Lumi"]');
+  await device.click("dialog #next");await device.locator("dialog").getByText("Hôm nay cùng Lumi").waitFor();
+  await device.click("dialog #skip");await device.waitForSelector("dialog[open]",{state:"detached"});
+  assert.equal((await tours()).pages.find(x=>x.page==="dashboard").version,2);
+  await click("#mode");await size(320);await sleep(300);await snap("mobile");
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.locator(".tour-preview summary").last().click();await click("[data-revert]");
+  await p.getByText("Đã khôi phục.").waitFor();
+  const next=await tours();
+  assert.equal(next.editions.dashboard.version,3);assert.notEqual(next.editions.dashboard.steps[1].title,"Hôm nay cùng Lumi");
+  assert.equal(next.pages.find(x=>x.page==="dashboard").state,"skipped");
+  await q("#page").selectOption("member-write");
+  await q("#title").waitFor();await p.waitForFunction(()=>document.querySelector("#title")?.value==="Chọn đề");
+  assert.deepEqual(errors,[]);console.log("Tour publication, permissions, progress and restore OK");
+ }finally{await client.close()}
+};

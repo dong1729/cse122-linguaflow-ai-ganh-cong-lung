@@ -1,0 +1,174 @@
+/* IPA course. Namespaced so the guest and student layouts share one lesson. */
+.ipa-app{--ip-ink:#142548;--ip-sub:#556887;--ip-blue:#195bdc;--ip-edge:#d9e2ef;--ip-paper:white;--ip-soft:#edf4ff;--ip-shadow:0 4px 16px #233f7b07;--ip-good:#087153;--ip-mint:#e2f7ef;--ip-warn:#795419;--ip-sand:#fff3ce;--ip-red:#a92a29;--ip-pink:#fff0ee;--ip-gap:clamp(14px,1.45vw,24px);
+  font:500 15px/1.6 "Plus Jakarta Sans Variable",system-ui,sans-serif;color:var(--ip-ink);display:grid;gap:var(--ip-gap);min-width:0;scroll-margin:88px;overflow-wrap:anywhere}
+html[data-surface=dark] .ipa-app,body.dark .ipa-app{--ip-ink:#ecf3ff;--ip-sub:#b5c7e5;--ip-blue:#92baff;--ip-paper:#162542;--ip-soft:#233b63;--ip-edge:#354966;--ip-good:#9bf2d0;--ip-mint:#153f41;--ip-warn:#ffda80;--ip-sand:#41351e;--ip-red:#ffb5b0;--ip-pink:#4f2a3a}
+.ipa-app *{box-sizing:border-box;min-width:0}
+.ipa-app [hidden],#ipa-bank[hidden]{display:none!important}
+.ipa-app :is(h1,h2,h3,p,small,ol){color:inherit;line-height:1.38;margin:0}
+.ipa-app h1{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.038em}
+.ipa-app h2{font-size:clamp(22px,2vw,29px);letter-spacing:-.03em}
+.ipa-app h3{display:flex;gap:8px;align-items:center;font-size:18px;letter-spacing:-.02em}
+.ipa-app :is(small,p,[data-time]){color:var(--ip-sub);line-height:1.55}
+.ipa-app p{font-size:15px}
+.ipa-app small{font-size:13px;display:block}
+.ipa-app :is(h1,h2,h3)+p{margin-top:6px}
+.ipa-app :is(h1,h2):focus{outline:none}
+.ipa-app :is(button,a,summary){touch-action:manipulation}
+.ipa-app button,.ipa-app input{border:1px solid var(--ip-edge);border-radius:10px;padding:9px 15px;max-width:100%;min-height:42px;box-shadow:none;background:var(--ip-paper);color:var(--ip-ink);line-height:1.5;font-family:inherit;font-size:14px;font-weight:700}
+.ipa-app input{padding:10px 14px;width:min(100%,225px);font-weight:500}
+.ipa-app button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .18s,box-shadow .2s,transform .2s}
+.ipa-app .icon{width:19px;height:19px;flex:none;vertical-align:middle}
+.ipa-app :is(button.ipa-primary,button[aria-pressed=true]),.ipa-app .ipa-number.hot{color:#fff;background:#195ee1;border-color:#195ee1}
+.ipa-app button:not(:disabled):hover{border-color:var(--ip-blue);box-shadow:0 5px 16px #1a56dc20;transform:translateY(-1px)}
+.ipa-app button:disabled{opacity:.54;cursor:default}
+.ipa-app :focus-visible{outline:3px solid #db9327;outline-offset:3px}
+.ipa-app :is(a,summary),.ipa-app h3 .icon,.ipa-app .ipa-top h1{color:var(--ip-blue)}
+.ipa-app :is(a,summary){font-weight:700;text-decoration:none;cursor:pointer;font-size:14px}
+.ipa-app progress{display:block;appearance:none;width:100%;height:6px;border:none;border-radius:12px;background:var(--ip-edge);overflow:hidden}
+.ipa-app progress::-webkit-progress-bar{background:var(--ip-edge)}
+.ipa-app progress::-webkit-progress-value{background:#2368e9;border-radius:12px}
+.ipa-app progress::-moz-progress-bar{background:#2368e9}
+.ipa-app :is(.ipa-row,.ipa-line,.ipa-chips,.ipa-crumb){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ipa-app .ipa-line{justify-content:space-between}
+.ipa-app :is(.ipa-stack,.ipa-groups,.ipa-focus,.ipa-course,.ipa-save){display:grid;gap:var(--ip-gap);align-content:start}
+.ipa-app .ipa-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(246px,1fr);gap:var(--ip-gap);align-items:start}
+.ipa-app :is(.ipa-card,.ipa-focus,.ipa-course){display:grid;align-content:start;gap:14px;padding:clamp(17px,1.75vw,28px);background:var(--ip-paper);border:1px solid var(--ip-edge);border-radius:16px;box-shadow:var(--ip-shadow)}
+.ipa-app .ipa-layout aside .ipa-card{padding:18px;gap:8px}
+.ipa-app .ipa-card p{margin:0}
+.ipa-app .ipa-overall{grid-template-columns:auto 1fr;align-items:center;gap:20px;padding:16px 22px}
+.ipa-app .ipa-overall progress{margin-bottom:6px}
+.ipa-app .ipa-overall>b{font-size:26px;color:var(--ip-blue)}
+.ipa-app .ipa-feature{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ipa-app .ipa-feature h2{margin:5px 0 8px}
+.ipa-app .ipa-wave{display:flex;gap:4px;align-items:end;height:48px;justify-content:end;margin-bottom:12px}
+.ipa-app .ipa-wave i{width:4px;background:var(--ip-blue);border-radius:9px;transform-origin:bottom}
+.ipa-app .ipa-label{font-weight:750;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ip-sub)}
+.ipa-app .ipa-review,.ipa-app .ipa-tile{padding:18px;gap:9px}
+.ipa-app .ipa-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(209px,100%),1fr));gap:12px;align-items:start}
+.ipa-app .ipa-tile .ipa-row{flex-wrap:nowrap}
+.ipa-app .ipa-tile b{display:block;font-size:14px;line-height:1.4}
+.ipa-app .ipa-tile progress{margin:6px 0}
+.ipa-app .ipa-number{display:grid;place-items:center;flex:none;background:var(--ip-soft);color:var(--ip-blue);border-radius:10px;width:39px;height:39px;font-weight:800}
+.ipa-app details[open]>summary{margin-bottom:10px}
+.ipa-app .ipa-chips{gap:7px}
+.ipa-app .ipa-chips :is(button,span){padding:7px 12px;border-radius:22px;min-height:36px}
+.ipa-app .ipa-chips small{font-weight:500}
+.ipa-app .ipa-issue{display:grid;grid-template-columns:auto 1fr auto;border:none;border-top:1px solid var(--ip-edge);border-radius:0;gap:12px;text-align:left;padding:10px 0;color:var(--ip-blue)}
+.ipa-app .ipa-issue span{font-weight:500;color:var(--ip-sub);font-size:13px}
+.ipa-app .ipa-issue progress{margin-top:5px}
+.ipa-app .ipa-week{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:6px;min-height:118px;text-align:center}
+.ipa-app .ipa-week i{display:block;background:var(--ip-soft);border-radius:5px 5px 0 0;margin:6px 0}
+.ipa-app .ipa-week div:last-child i{background:var(--ip-blue)}
+.ipa-app .ipa-week small{font-size:11px}
+.ipa-app .ipa-lumi{background:linear-gradient(115deg,var(--ip-soft),var(--ip-paper))}
+.ipa-app .ipa-lumi button{margin:8px 0}
+.ipa-app .ipa-crumb{font-size:14px;color:var(--ip-sub)}
+.ipa-app .ipa-crumb button{padding:0;min-height:30px;border:none;background:none;color:inherit}
+.ipa-app .ipa-crumb b{color:var(--ip-ink)}
+.ipa-app .ipa-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--ip-gap)}
+.ipa-app .ipa-steps li{border-top:4px solid var(--ip-edge);padding:12px 0 4px;color:var(--ip-sub)}
+.ipa-app .ipa-steps small{font-size:12px;display:inline;text-transform:uppercase;margin-right:4px}
+.ipa-app .ipa-steps .reached{border-color:var(--ip-blue);color:var(--ip-good)}
+.ipa-app .ipa-steps [aria-current] b{color:var(--ip-blue)}
+.ipa-app .ipa-blue{padding:clamp(22px,2vw,36px);background:linear-gradient(125deg,#103884,#1043a2);color:#fff;gap:15px}
+.ipa-app .ipa-blue :is(p,.ipa-label){color:#dbe8ff}
+.ipa-app .ipa-blue .ipa-label{display:flex;align-items:center;gap:15px}
+.ipa-app .ipa-blue .ipa-label:after{content:"";height:1px;background:#ffffff42;flex:1}
+.ipa-app .ipa-blue strong{font-size:clamp(50px,5vw,76px);font-weight:600;line-height:1.2}
+.ipa-app .ipa-blue button{background:white;color:#0d3888;border-color:#fff}
+.ipa-app .ipa-blue button[data-slow]{background:transparent;color:white;border-color:#ffffff80}
+.ipa-app .ipa-warn{background:var(--ip-sand);border-color:color-mix(in srgb,var(--ip-warn) 23%,transparent)}
+.ipa-app .ipa-warn :is(p,b){color:var(--ip-warn)}
+.ipa-app .ipa-warn b:before{content:"⚠ ";font-size:16px}
+.ipa-app .ipa-movie,.ipa-app .ipa-movie button,.ipa-app .ipa-movie iframe{width:100%;display:block;aspect-ratio:16/9;border:0;padding:0;border-radius:10px;position:relative;overflow:hidden;background:#143871}
+.ipa-app .ipa-movie img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ipa-app .ipa-movie span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:62px;height:62px;background:#000a;border-radius:50%;color:#fff}
+.ipa-app .ipa-movie .icon{width:26px;height:26px;fill:currentColor}
+.ipa-app .ipa-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ipa-app .ipa-pair button{display:grid;text-align:left;justify-content:start;gap:4px;padding:clamp(12px,1.3vw,20px)}
+.ipa-app .ipa-pair b{font-size:23px;line-height:1.26}
+.ipa-app .ipa-pair span{color:var(--ip-sub);font-weight:500}
+.ipa-app .ipa-pair [data-sample]:first-child{background:var(--ip-soft);border-color:var(--ip-blue)}
+.ipa-app .ipa-pair [data-sample] span:last-child{color:var(--ip-blue);margin-top:8px;font-weight:750}
+.ipa-app .ipa-card>.ipa-primary{justify-self:start}
+.ipa-app .ipa-tabs button{border-radius:30px;font-size:13px}
+.ipa-app .ipa-numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+.ipa-app .ipa-numbers button{background:var(--ip-soft);border:0;min-height:34px;padding:3px 0;border-radius:6px}
+.ipa-app .ipa-numbers [aria-pressed=true]{box-shadow:0 0 0 2px var(--ip-blue);color:var(--ip-blue)}
+.ipa-app .ok,.ipa-app button[data-match=match]{background:var(--ip-mint);color:var(--ip-good);opacity:1}
+.ipa-app .redo,.ipa-app button:is([data-match=delete],[data-match=substitute]){background:var(--ip-pink);color:var(--ip-red);opacity:1}
+.ipa-app .ipa-answer,.ipa-app .ipa-mark{display:grid;gap:10px;background:var(--ip-soft);padding:14px;border-radius:12px}
+.ipa-app .ipa-answer .ipa-chips span{font-size:13px;font-weight:700}
+.ipa-app .ipa-record{display:grid;gap:12px;border-top:1px solid var(--ip-edge);padding-top:16px}
+.ipa-app .ipa-record :is([data-audio-info],[data-time]){font-size:13px}
+.ipa-app .ipa-record .ipa-line{justify-content:start}
+.ipa-app .ipa-record .is-live{color:#fff;background:#b71e3e;border-color:#b71e3e}
+.ipa-app .ipa-record audio{display:block;width:100%;height:42px}
+.ipa-app .ipa-record form,.ipa-app .ipa-preview{display:grid;gap:9px}
+.ipa-app .ipa-record input{width:100%;margin-top:7px}
+.ipa-app .ipa-signal,.ipa-app .ipa-signal i{display:flex;align-items:center;gap:2px;justify-content:center;height:48px}
+.ipa-app .ipa-signal:empty{display:none}
+.ipa-app .ipa-signal i{background:var(--ip-blue);border-radius:4px;flex:1;opacity:.55}
+.ipa-app .ipa-signal i.heard{opacity:1}
+.ipa-app .ipa-result{width:min(100%,590px);margin:0 auto}
+.ipa-app .ipa-result article:first-child{text-align:center;justify-items:center}
+.ipa-app .ipa-ring{display:grid;place-items:center;width:158px;height:158px;padding:11px;border-radius:50%;background:conic-gradient(#c12d29 var(--score),var(--ip-edge) 0)}
+.ipa-app .ipa-ring.passed{background:conic-gradient(#0e9d72 var(--score),var(--ip-edge) 0)}
+.ipa-app .ipa-ring div{width:100%;height:100%;background:var(--ip-paper);border-radius:50%;display:grid;place-content:center;color:var(--ip-sub);font-size:13px}
+.ipa-app .ipa-ring b{font-size:48px;color:var(--ip-ink);line-height:1.2}
+.ipa-app .ipa-notice:not(:empty){position:sticky;bottom:80px;z-index:3;color:var(--ip-red);background:var(--ip-pink);padding:12px;border-radius:10px}
+.ipa-app .ipa-notice:empty,.ipa-app [data-speech]:empty,.ipa-app [data-marked]:empty{display:none}
+.ipa-app>.ipa-lab{display:grid;gap:var(--ip-gap);grid-template-columns:minmax(230px,1fr) minmax(0,2.3fr);align-items:start}
+.ipa-app .ipa-topics{display:grid;gap:6px}
+.ipa-app .ipa-topics button{justify-content:flex-start;text-align:left;gap:12px}
+.ipa-app .ipa-topics button[aria-pressed=true] small{color:white}
+.ipa-app .ipa-focus{scroll-margin-top:85px}
+.ipa-app .ipa-focus .ipa-line,.ipa-app .ipa-words{display:flex;gap:8px;flex-wrap:wrap}
+.ipa-app .ipa-words button{display:grid;flex:auto;gap:2px;padding:9px 13px}
+.ipa-app .ipa-words button[aria-pressed=true]{background:var(--ip-ink);color:var(--ip-paper);box-shadow:inset 0 -4px 0 #5791ff}
+.ipa-app .ipa-words b{font-size:20px}
+.ipa-app .ipa-words span{font-size:14px;font-weight:500}
+.ipa-app .ipa-words small{color:inherit}
+.ipa-app .ipa-coach{display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--ip-soft);border-radius:14px}
+.ipa-app .ipa-coach>[data-symbol]{font-size:26px;color:var(--ip-blue);font-weight:750}
+.ipa-app .ipa-coach p{margin:5px 0 12px}
+#ipa-bank{display:grid;gap:18px;min-width:0;margin-top:24px}
+#pronounce-search{scroll-margin-top:128px}
+body.entry:has(.ipa-app) header{padding-bottom:18px}
+.entry #flow>.ipa-app{margin-top:14px}
+@media(max-width:1040px){
+  .ipa-app .ipa-tiles{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+}
+@media(max-width:840px){
+  .ipa-app .ipa-layout,.ipa-app>.ipa-lab{grid-template-columns:minmax(0,1fr)}
+  .ipa-app .ipa-topics{grid-template-columns:1fr 1fr;gap:6px}
+  .ipa-app .ipa-movie span{width:46px;height:46px}
+  .ipa-app .ipa-layout:has(.ipa-blue)>.ipa-stack:first-child{display:contents}
+  .ipa-app .ipa-layout:has(.ipa-blue) aside{grid-row:2}
+}
+@media(max-width:540px){
+  .ipa-app{font-size:14px}
+  .ipa-app :is(p,button,a){font-size:14px}
+  .ipa-app button{padding:9px 11px}
+  .ipa-app .ipa-steps{gap:8px}
+  .ipa-app .ipa-steps small{display:block;font-size:11px}
+  .ipa-app .ipa-steps b{font-size:13px}
+  .ipa-app .ipa-wave{display:none}
+  .ipa-app .ipa-feature>div{width:100%}
+  .ipa-app .ipa-topics{grid-template-columns:1fr;max-height:190px;overflow-y:auto}
+  .ipa-app .ipa-numbers button{padding:1px}
+  .ipa-app .ipa-signal{gap:1px}
+  .ipa-app .ipa-card{padding:16px}
+  .ipa-app .ipa-layout:has(.ipa-blue) aside{grid-row:auto}
+  .ipa-app .ipa-layout:has(.ipa-blue)>.ipa-stack:first-child{display:grid}
+
+  .ipa-app .ipa-coach{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ipa-app .ipa-wave i{animation:ipaPulse 1.8s ease-in-out infinite alternate}
+  .ipa-app .ipa-wave i:nth-child(3n+1){animation-delay:-.7s}
+  .ipa-app .ipa-wave i:nth-child(even){animation-delay:-1.2s}
+  .ipa-app .ipa-card{animation:ipaFade .25s ease-out}
+  @keyframes ipaPulse{to{transform:scaleY(.56)}}
+  @keyframes ipaFade{from{opacity:0;transform:translateY(5px)}}
+}
