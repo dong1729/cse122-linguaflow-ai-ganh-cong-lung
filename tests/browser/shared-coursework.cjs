@@ -26,6 +26,35 @@ const {once}=require('node:events');
     await t.locator('#editor [name=password]').fill(password);
     await t.locator('#editor [type=submit]').click();
     await t.waitForURL('**/teacher-dashboard.html');
+    // LF-M2-02: capture both breakpoints with isolated test accounts.
+    async function capture(name){
+      for(const width of [390,1440]){
+        await t.setViewportSize({width,height:width===390?844:950});
+        await t.evaluate(()=>document.fonts.ready.then(()=>true));
+        assert.ok(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow '+width);
+        await t.screenshot({path:'output/acceptance/campus/'+name+'-'+width+'.png'});
+      }
+    }
+    await t.locator('#class-search').waitFor();
+    await t.locator('#class-search').fill('lf-no-such-user');
+    await t.getByText('Không có sinh viên phù hợp',{exact:true}).waitFor();
+    await capture('T01-empty');
+    let release;
+    const gate=new Promise(resolve=>{release=resolve});
+    await t.route('**/modules/teacher.js*',async route=>{await gate;await route.abort()},{times:1});
+    await t.reload({waitUntil:'commit'});
+    try {
+      await t.locator('#content .loading').waitFor({timeout:10000});
+      await capture('T01-loading');
+    } finally { release() }
+    await t.locator('#retry').waitFor();
+    await capture('T01-error');
+    await t.reload();
+    await t.locator('#class-search').waitFor();
+    await t.goto(base+'/pages/teacher-content-build.html');
+    await t.locator('#create').click();
+    await t.locator('#editor [name=title]').waitFor();
+    await capture('T03-quiz');
     await s.goto(base+'/pages/register.html');
     await s.locator('[name=name]').fill('Sinh viên kiểm thử');
     await s.locator('[name=email]').fill('student@example.test');
@@ -36,6 +65,7 @@ const {once}=require('node:events');
     await t.goto(base+'/pages/teacher-vocab-manage.html?tab=vocabSets');
     await t.locator('#create').click();
     await t.locator('[name=title]').fill('Campus test deck');
+    await capture('T02-editor');
     await t.locator('#editor [type=submit]').click();
     await t.getByText('Campus test deck',{exact:true}).first().waitFor();
     await t.goto(base+'/pages/teacher-assignment.html');
@@ -44,6 +74,7 @@ const {once}=require('node:events');
     await t.locator('#editor [name=description]').fill('Write about your campus and library.');
     await t.locator('[name=dueAt]').fill('2027-12-20T18:00');
     await t.locator('input[name^="student-"]').first().check();
+    await capture('T04-deadline');
     await t.locator('#editor [type=submit]').click();
     await t.getByRole('heading',{name:'Campus writing test'}).waitFor();
     await s.goto(base+'/pages/student-submission.html');
@@ -74,13 +105,18 @@ const {once}=require('node:events');
     await s.goto(base+'/pages/student-submission.html');
     await t.locator('[name=score]').fill('8.5');
     await t.locator('[name=feedback]').fill('Good work. Please add more examples next time.');
+    await capture('T05-feedback');
     t.once("dialog",d=>d.accept());
     await t.locator('#grading-form [type=submit]').click();
     await t.locator('#grade-list .badge').filter({hasText:'Đã chấm'}).waitFor();
+    await capture('T05-saved');
     await s.reload();
     await s.locator('[data-assignment]').first().click();
     await s.getByText('Điểm chính thức: 8.5/10',{exact:true}).waitFor();
     assert.ok(await s.getByText('Good work. Please add more examples next time.',{exact:true}).isVisible());
+    await t.goto(base+'/pages/teacher-dashboard.html');
+    await t.locator('#class-search').waitFor();
+    await capture('T01-class');
     console.log('PASS two browser profiles: create deck, assign, submit, grade, read feedback');
   } finally {
     if(browser) await browser.close();
