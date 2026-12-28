@@ -40,7 +40,7 @@ export function teacherGrading({ api, user, cleanup }) {
         (!student || s.studentId === student) &&
         `${a.title} ${u?.name}`.toLowerCase().includes(term) &&
         (!state || state === "late"
-          ? !state || isLate(s, a)
+          ? !state || isLate(s, s.brief || a)
           : s.status === state) &&
         (!skill || a.type === skill)
       );
@@ -49,7 +49,7 @@ export function teacherGrading({ api, user, cleanup }) {
       ? rows
           .map((s) => {
             const a = db.assignments.find((a) => a.id === s.assignmentId);
-            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(db.users.find((u) => u.id === s.studentId)?.name)}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN")} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
+            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(db.users.find((u) => u.id === s.studentId)?.name)}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("")
       : empty("Không có bài phù hợp");

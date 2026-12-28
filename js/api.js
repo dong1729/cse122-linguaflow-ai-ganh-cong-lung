@@ -1,3 +1,4 @@
+import { addCampus } from "./domain/campus.js";
 import { validateCategory } from "./domain/taxonomy.js";
 import { importMemberCatalog } from "./domain/member-catalog.js";
 import { migrateVideos } from "./domain/video.js";
@@ -16,7 +17,7 @@ let database;
 let failNext = false;
 const clone = (value) => structuredClone(value);
 export function migrate(db) {
-  const next = adaptCurriculum(db);
+  const next = addCampus(adaptCurriculum(db));
   // Nâng cấp không xóa dữ liệu người dùng từ bản nguyên mẫu trước.
   for (const name of [
     "cardReviews",

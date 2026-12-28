@@ -60,11 +60,12 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
   }
   $("#login").onclick = () => {
     if (sharedBackend) {
-      showModal("Đăng nhập", field("email","Email","","email",'required autocomplete="username"')+
+      const local=!!document.querySelector('meta[name="lf-local-demo"]');
+      showModal("Đăng nhập", field("email",local?"Email hoặc tài khoản":"Email","",local?"text":"email",'required autocomplete="username"')+
       field("password","Mật khẩu","","password",'required autocomplete="current-password"'),
       async data=>login((await request("auth/login",data)).user),"Đăng nhập");
       revealPassword($("#editor"));
-      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a>`);
+      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a><details><summary>Quên mật khẩu?</summary><p>Liên hệ quản trị viên lớp để xác minh tài khoản. Không gửi mật khẩu cũ. Liên kết kích hoạt chỉ dùng cho tài khoản chưa kích hoạt.</p></details>`);
       if(page==="index"){
         const dialog=$("#modal"), form=$("#editor");
         dialog.classList.add("lf-signin");
@@ -76,7 +77,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
           <img class="signin-fly" src="assets/images/home/lumi-flight.webp" alt="">
         </aside>`);
         form.insertAdjacentHTML("afterbegin",'<p class="signin-intro">Tiếp tục hành trình học tiếng Anh của bạn.</p>');
-        form.elements.email.placeholder="ban@example.com";
+        form.elements.email.placeholder=local?"Email hoặc admin":"ban@example.com";
         form.elements.password.placeholder="Nhập mật khẩu";
         const toggle=form.querySelector(".lf-show-password");
         form.elements.password.closest("label").before(toggle);
@@ -99,8 +100,8 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
     );
     $("#editor [type=submit]").textContent = "Vào không gian học tập";
   };
-  if(trialUser && page==="register"){
-    $("#main").innerHTML=`<section class="card" style="max-width:560px;margin:6vh auto"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
+  if(trialUser && page==="register" && new URLSearchParams(location.search).get("campus")!=="1"){
+    $("#main").innerHTML=`<section class="card trial-entry"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
     $("#trial-start").onclick=()=>login(trialUser);
     $("#trial-role").onclick=()=>$("#login").click();
     return;
@@ -177,7 +178,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
           { id: "student", name: "Sinh viên" },
           { id: "teacher", name: "Giảng viên" },
         ],
-      )}${select("level", "Cấp độ đầu vào", ["A2", "B1", "B2", "C1"], "B1")}<label class="row"><input name="terms" type="checkbox" required>Tôi hiểu dữ liệu chỉ được lưu trên trình duyệt.</label><p class="form-error" role="alert"></p><button class="btn primary" style="width:100%">Tạo tài khoản và bắt đầu</button></form></div>`;
+      )}${select("level", "Cấp độ đầu vào", ["A2", "B1", "B2", "C1"], "B1")}<label class="row"><input name="terms" type="checkbox" required>Tôi hiểu dữ liệu chỉ được lưu trên trình duyệt.</label><p class="form-error" role="alert"></p><button class="btn primary register-submit">Tạo tài khoản và bắt đầu</button></form></div>`;
     if (sharedBackend) {
       const form = $("#register-form");
       form.elements.role.closest("label").outerHTML = field("password","Mật khẩu","","password",'required minlength="10" maxlength="200" autocomplete="new-password"');

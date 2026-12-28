@@ -1,5 +1,5 @@
 export const sharedBackend = Boolean(globalThis.document?.querySelector?.('meta[name="linguaflow-backend"]'));
-export const providerName=globalThis.document?.querySelector?.('meta[name="lf-ai"]')?.content||"FreeLLMAPI";
+export const providerName=/** @type {HTMLMetaElement|null} */(globalThis.document?.querySelector?.('meta[name="lf-ai"]'))?.content||"FreeLLMAPI";
 export const publicTrial = !sharedBackend && Boolean(globalThis.document?.querySelector?.('meta[name="lf-trial"]'));
 export const hasWallet = sharedBackend || publicTrial;
 export async function request(path, data) {
@@ -7,10 +7,15 @@ export async function request(path, data) {
     const {trialWallet}=await import("./trial-wallet.js");
     return trialWallet(path,data);
   }
-  const response = await fetch("/api/" + path, data === undefined ? {cache:"no-store"} : {
-    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data),
-  });
-  const result = await response.json();
+  let response, result;
+  try {
+    response = await fetch("/api/" + path, data === undefined ? {cache:"no-store"} : {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data),
+    });
+    result = await response.json();
+  } catch {
+    throw Error("Chưa nhận được phản hồi máy chủ. Kiểm tra kết nối và trạng thái đã lưu trước khi thử lại.");
+  }
   if (!response.ok) throw Error(result.error || "Không kết nối được kho dùng chung.");
   return result;
 }

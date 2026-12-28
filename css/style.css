@@ -1654,3 +1654,23 @@ body:is([data-page="teacher-dashboard"], [data-page="admin-dashboard"]) #content
 body:is([data-page="teacher-dashboard"], [data-page="admin-dashboard"]) #content > .page-heading:first-child p {
   color: #dfefe9;
 }
+
+/* Guest entry and role selection */
+.card.access-denied,
+.card.demo-login {
+  margin: 60px auto;
+  max-width: 500px;
+}
+
+.card.demo-login {
+  max-width: 650px;
+}
+
+.card.trial-entry {
+  margin: 6vh auto;
+  max-width: 560px;
+}
+
+.btn.register-submit {
+  width: 100%;
+}

@@ -217,10 +217,11 @@
     if(active.bottom>box.bottom-16||active.top<box.top)nav.scrollTop+=active.top-box.top-box.height/2+active.height/2;
   };
   const pages="dashboard personal-learning video dictionary submission talk flashcard listening reading grammar pronunciation quiz".split(" ");
-  const routes="dashboard path planner profile rewards listen read write speak pron grammar exams chat flashcards dictionary onboarding placement focus practice".split(" ");
+  const routes="dashboard path planner profile rewards listen read write speak pron grammar exams chat flashcards dictionary onboard onboarding placement focus practice".split(" ");
   function safe(target,role){
     if(!target||target.length>1400||/[\x00-\x1f\\]/.test(target))return "";
     const m=/^([\w-]+)\.html(\?[^#]*)?(#\/([\w-]+)(?:\?[^#]*)?)?$/.exec(target);
+    if(m?.[1]==="student-grammar"&&["teacher","admin"].includes(role)&&!m[4])return target;
     if(!m||!m[1].startsWith(role+"-")||m[4]&&!routes.includes(m[4]))return "";
     if(role==="student"?!pages.includes(m[1].slice(8)):! /^(teacher-(dashboard|assignment|grading|content-build|vocab-manage)|admin-(dashboard|user-management|config))$/.test(m[1]))return "";
     return target;

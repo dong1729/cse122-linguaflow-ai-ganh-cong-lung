@@ -96,6 +96,22 @@ export function classOverview(db, teacherId, now = new Date()) {
     average: mean(gradeValues),
   };
 }
+// Bốn khoảng 7 ngày tính đến hôm nay, cùng múi giờ với streak.
+export function weeklyQuizScores(results, now = new Date()) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+  const today = Date.parse(day.format(now));
+  const buckets = Array.from({ length: 4 }, () => []);
+  for (const result of results) {
+    const time = Date.parse(result.completedAt || result.createdAt);
+    if (!Number.isFinite(time) || time > now.getTime() || !Number.isFinite(result.score)) continue;
+    const age = (today - Date.parse(day.format(time))) / 86400000;
+    if (age >= 0 && age < 28) buckets[3 - Math.floor(age / 7)].push(result.score);
+  }
+  return buckets.map((scores, i) => ({
+    label: "Tuần " + (i + 1), value: mean(scores), count: scores.length,
+  }));
+}
+
 export function studentOverview(db, id, now = new Date()) {
   const logs = db.progressLogs.filter((l) => l.studentId === id),
     results = db.quizResults.filter((r) => r.studentId === id),
@@ -136,6 +152,7 @@ export function studentOverview(db, id, now = new Date()) {
     minutes: Math.round(logs.reduce((s, l) => s + l.minutes, 0) * 100) / 100,
     average: mean(results.map((r) => r.score)),
     weeks,
+    quizWeeks: weeklyQuizScores(results, now),
     skills: skillsFor(db, id),
     activity: Object.entries(SKILLS).map(([key, label]) => ({
       label,

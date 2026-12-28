@@ -216,10 +216,9 @@ function video(unit){
 }
 function practice(unit){
   const chat=["Can we meet on Friday?","What time works for you?","Where shall we meet?","Can you bring your notes?","Could you confirm the plan?"];
-  const speak=["Could we meet at four instead?","Is the study room available?","Let's reschedule our meeting."];
-  const lines=active==="chat"?[chat[unit]]:active==="pronunciation"?[speak[unit]]:dialogue.slice(0,2);
+  const lines=active==="chat"?[chat[unit]]:dialogue.slice(0,2);
   const live=state.provider&&["writing","chat"].includes(active);
-  const oral=active==="speaking"||active==="pronunciation";
+  const oral=active==="speaking";
   body(`<div class="slab">${active==="chat"?"Hội thoại theo kịch bản · Không dùng AI trực tiếp":active==="classroom"?"Lớp mẫu · Nộp thử, không gửi cho người thật":"Đổi lịch học nhóm"}</div>
     ${oral||active==="chat"?script(lines):""}
     <p lang="en">${active==="chat"?lines[0]:oral?"Read aloud. Suggest a new meeting time.":"Write to Maya. Move the meeting to 4 p.m. in the upstairs study room."}</p>
@@ -323,6 +322,14 @@ async function start(){
   if(active==="grammar")return location.replace("grammar-lab.html?trial=1");
   if(active==="words"||active==="dictionary")return lexicon();
   if(active==="cards")return cards();
+  if(active==="pronunciation"){
+    const {ipaSession}=await import("../learning/ipa-session.js");
+    show(`<div class="between"><a href="trial.html">← Học thử</a><span class="pill">${rule.remaining} lượt còn lại</span></div>
+      <div class="ipa-lab ipa-app" id="ipa-course"></div>`);
+    return ipaSession($("#ipa-course"),{trial:unit,onFinish:async()=>{
+      await update("pronunciation",unit);end("Đã hoàn thành lượt luyện phát âm.");
+    }});
+  }
   if(active==="video")return video(unit);
   if(active==="rewards"){
     const items=goods.filter(g=>["body","neck","pin"].includes(g.slot));

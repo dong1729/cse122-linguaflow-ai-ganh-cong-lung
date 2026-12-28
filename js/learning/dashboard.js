@@ -128,7 +128,12 @@ export function dashboard({ api, user }) {
             "Chưa có bài đã nộp",
             "Bài nộp và phản hồi của giảng viên sẽ xuất hiện tại đây.",
           )
-    }</section><div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz qua các lượt</h2>${
+    }</section><div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
+      ${s.quizWeeks.some(w => w.count)
+        ? barChart(s.quizWeeks, "Điểm trung bình trên 10 theo tuần", 10)
+        : empty("Chưa làm quiz trong 28 ngày gần đây")}
+      <p class="small muted">Mỗi tuần gồm 7 ngày. Tuần 4 kết thúc hôm nay. Dấu — là tuần chưa làm bài.</p>
+      <h3>Điểm quiz qua các lượt</h3>${
       s.results.length
         ? barChart(
             s.results.slice(-7).map((r, i) => ({
