@@ -1,5 +1,15 @@
 # LinguaFlow — CSE122 / BTL-07
 
+## Campus online · 28/12/2026
+
+[Máy chủ Campus](https://linguaflow-campus-67ttnt02.onrender.com/) · [Thử 4 vai trò không cần mật khẩu](https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/campus.html?v=f3e5cad) · [Minh chứng CI](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52223349621)
+
+Render Free chạy Node 24 và SQLite từ 8db9542. Máy chủ có thể khởi động chậm và mất dữ liệu khi khởi động lại. Chỉ dùng dữ liệu giả. Bản này có FFmpeg, chưa cài Whisper hoặc khóa AI. GitHub Pages lưu riêng theo trình duyệt. Để thử độc lập, chọn Giảng viên, giao bài viết, đổi sang Sinh viên để nộp, quay lại Giảng viên để chấm rồi xem phản hồi ở vai Sinh viên.
+
+Mốc 3 đã nộp 100%, mốc 4 đã nộp 80%, đang chờ duyệt. Kiểm thử Node đạt 292/292, Chrome mở 58 lượt trong 6 phiên. CI kiểm tra giao và chấm bài ở hai phiên, đăng nhập ba vai trò trên Docker 512 MB. Đã mở trang chủ Render trên Cốc Cốc. Còn xác minh đăng nhập trên dịch vụ thật, thiết bị thật, review chéo và OBS.
+
+## Hồ sơ trước khi triển khai
+
 ## Bản nộp Campus · 28/12/2026
 
 [Báo cáo mốc 3–4](docs/final/milestones-3-4.md) · [Kiểm kê màn hình](docs/screen-list.md) · [Khai báo AI](docs/ai-usage-report.md) · [PR tích hợp](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/7)

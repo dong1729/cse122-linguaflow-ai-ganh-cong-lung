@@ -125,3 +125,45 @@
 - Ý chính — Đọc lại đề, rà từng nhiệm vụ, hoàn thiện đúng bản LinguaFlow đang làm và cập nhật main.
 - AI đã làm — Đọc đề LMS, đối chiếu 16 màn, bảng việc và thư mục LinguaFlow-Campus với dev. Tích hợp thay đổi Campus vào bản kiểm tra, bổ sung điểm quiz theo tuần và kiểm thử, hướng dẫn quên mật khẩu, giới hạn bí danh admin mặc định, phục hồi 16 tài liệu README. 291/292 đạt, hosted gặp EPERM. PR #7 đã mở. Chưa tính merge hay nộp LMS là hoàn tất khi ghi mục này.
 - Nhóm kiểm chứng — Rà 3 thẻ M2 chờ minh chứng, quay OBS, giải thích thay đổi, kiểm tra bản mới trên thiết bị thật, chạy lại hosted, đối chiếu GitHub và biên nhận LMS.
+
+<a id="prompt-148"></a>
+## Prompt 148 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Hoàn thiện ngoài OBS, triển khai Campus và cập nhật GitHub, LMS.
+- AI — Thêm trang chọn vai, sửa lỗi Back, kiểm thử Node, Chrome và Docker.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-149"></a>
+## Prompt 149 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Chỉ dùng phương án miễn phí.
+- AI — Xuất bản GitHub Pages và chọn Render Free.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-150"></a>
+## Prompt 150 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Người dùng tự đăng nhập Render.
+- AI — Dùng kho công khai, không kết nối tài khoản GitHub riêng.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-151"></a>
+## Prompt 151 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Cho phép tạo mật khẩu demo ngẫu nhiên trên Render.
+- AI — Dùng Generate cho biến môi trường, không lưu mật khẩu trong mã hoặc báo cáo.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:18:55 +0700 (ghi nhận) · Campus mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- AI — Kiểm tra CI, merge PR 9 và 10, khởi chạy Render Singapore từ 8db9542.
+- Nhóm kiểm chứng — Thử trên thiết bị thật, rà phân quyền và minh chứng cá nhân.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:21:25 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- Codex — Xác minh CI 52223349621, hợp nhất PR 9 và 10, triển khai Render Free tại Singapore từ 8db9542. Mở trang chủ trên Cốc Cốc và xác nhận LMS lưu URL cùng mốc 3 đạt tiến độ 100%, mốc 4 80%, đều chờ duyệt.
+- Nhóm kiểm chứng — Đăng nhập thực tế, kiểm tra trên thiết bị thật, review chéo và tự thực hiện OBS.

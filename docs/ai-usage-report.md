@@ -48,3 +48,20 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 [Prompt 147](prompts-log.md#prompt-147) · Codex tích hợp mã Campus của nhóm, bổ sung biểu đồ điểm tuần, hướng dẫn quên mật khẩu, chuyển đăng nhập tắt quản trị sang chế độ chủ động bật, thêm kiểm thử và khôi phục tài liệu. Không quy tác giả mã có sẵn cho cá nhân. Nhóm chưa xác nhận phần tự sửa hoặc điều từng bạn đã học.
 
 Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 được 8,5. Một tuần không làm bài phải giữ null, khác điểm 0. Mốc 17:00 UTC chuyển ngày tại Việt Nam. Để tự kiểm chứng, đổi một điểm, dự đoán kết quả, chạy thử rồi giải thích vì sao phải nhóm theo ngày địa phương. Xem kết quả và giới hạn tại [báo cáo](final/milestones-3-4.md).
+
+[Prompt 148](prompts-log.md#prompt-148) · Codex · Thêm trang chọn vai, sửa lỗi Back, kiểm thử Node, Chrome và Docker. Nhóm cần kiểm tra thực tế.
+
+[Prompt 149](prompts-log.md#prompt-149) · Codex · Xuất bản GitHub Pages và chọn Render Free. Nhóm cần kiểm tra thực tế.
+
+[Prompt 150](prompts-log.md#prompt-150) · Codex · Dùng kho công khai, không kết nối tài khoản GitHub riêng. Nhóm cần kiểm tra thực tế.
+
+[Prompt 151](prompts-log.md#prompt-151) · Codex · Dùng Generate cho biến môi trường, không lưu mật khẩu trong mã hoặc báo cáo. Nhóm cần kiểm tra thực tế.
+
+[Prompt 152](prompts-log.md#prompt-152) · Codex · Kiểm tra CI, merge PR 9 và 10, khởi chạy Render Singapore từ 8db9542. Nhóm cần kiểm tra thực tế.
+
+<a id="prompt-152"></a>
+## Prompt 152 · 28/12/2026 15:21:25 +0700 (thời điểm ghi) · Mốc 3–4
+
+- Ý chính — Tiếp tục nhiệm vụ chưa hoàn thành.
+- Codex — Xác minh CI 52223349621, hợp nhất PR 9 và 10, triển khai Render Free tại Singapore từ 8db9542. Mở trang chủ trên Cốc Cốc và xác nhận LMS lưu URL cùng mốc 3 đạt tiến độ 100%, mốc 4 80%, đều chờ duyệt.
+- Nhóm kiểm chứng — Đăng nhập thực tế, kiểm tra trên thiết bị thật, review chéo và tự thực hiện OBS.
