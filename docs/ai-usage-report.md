@@ -37,3 +37,8 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 137e](prompts-log.md#prompt-137e) · 20/12/2026 21:36:15 +0700 · Thử studio-ai với hai câu mẫu. Mô hình trả hai nghĩa, một câu hỏi và bốn lựa chọn. Không gửi tệp hay bài nộp thật, không lưu kết quả vào thư viện. Nhóm cần kiểm chứng — Duyệt cách dịch và phương án gây nhiễu.
 
 - [Prompt 138](prompts-log.md#prompt-138) · 20/12/2026 21:36:15 +0700 · Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub. Nhóm cần kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
+
+### Rà soát 28/12/2026
+
+- [Prompt 144](prompts-log.md#prompt-144) · AI đối chiếu thông báo khóa sớm với LMS và kiểm tra trang demo.
+- [Prompt 145](prompts-log.md#prompt-145) · AI viết kiểm thử Mock API và tổng hợp tiến độ. 289/290 đạt, hosted bị chặn mở cổng. Nhóm cần chạy lại, kiểm tra thiết bị và cung cấp OBS. Chưa xác nhận sinh viên tự sửa.

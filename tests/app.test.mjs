@@ -167,3 +167,24 @@ test("Mock API: create/update/delete, reload persistence, guard references, erro
   assert.equal(reset.topics.filter((topic) => topic.source === "member-demo").length, 3);
   assert.equal(reset.flashcards.filter((card) => card.source === "member-demo").length, 24);
 });
+
+test("Mock API: repeated submission and grading survive reload without changing another student's work", async () => {
+  await api.init();
+  const before = await api.list("submissions");
+  const original = before[0];
+  const key = { assignmentId: original.assignmentId, studentId: 2 };
+  const matches = row => row.assignmentId === key.assignmentId && row.studentId === key.studentId;
+  const sent = await api.save("submissions", { ...key, status: "submitted", text: "I study on Monday." });
+  const revised = await api.save("submissions", { ...key, status: "submitted", text: "I study every Monday." });
+  assert.equal(revised.id, sent.id);
+  await api.save("submissions", { id: sent.id, status: "graded", score: 8, feedback: "Add an example." });
+  await api.init();
+  const after = await api.list("submissions");
+  assert.deepEqual(after.filter(row => !matches(row)), before.filter(row => !matches(row)));
+  const rows = after.filter(matches);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].text, revised.text);
+  assert.equal(rows[0].score, 8);
+  assert.equal(rows[0].feedback, "Add an example.");
+  assert.equal(rows[0].status, "graded");
+});

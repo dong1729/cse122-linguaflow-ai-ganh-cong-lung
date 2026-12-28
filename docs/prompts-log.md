@@ -104,3 +104,17 @@
 - Người dùng · Nguyên văn — tiếp tục
 - AI đã làm — Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub.
 - Nhóm kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
+
+<a id="prompt-144"></a>
+## Prompt 144 · 28/12/2026 10:59:17 +0700 (ghi nhận) · Mốc 3–4 · LMS
+
+- Ý chính — Đọc thông báo VietCodeDi trên Cốc Cốc và hoàn thiện BTL.
+- AI đã làm — Xác minh khóa nộp 23:59 ngày 28/12, hai mốc chưa nộp, đối chiếu dev ca3ee0e. Xem trang chủ GitHub Pages.
+- Nhóm cần kiểm chứng — Phạm vi demo công khai và minh chứng OBS của từng người.
+
+<a id="prompt-145"></a>
+## Prompt 145 · 28/12/2026 10:59:17 +0700 (ghi nhận) · Mốc 3–4 · tests/app.test.mjs
+
+- Ý chính — Cho phép commit, push feature, PR vào dev và nộp hai báo cáo đúng tiến độ.
+- AI đã làm — Tạo nhánh feature/milestones-3-4, thêm kiểm thử nộp lại, chấm và tải lại trong bản sao dev. 289/290 đạt, hosted bị chặn mở cổng. Chưa tính PR hay nộp LMS là hoàn tất tại thời điểm ghi.
+- Nhóm cần kiểm chứng — Chạy lại hosted trên máy có quyền mở cổng, tự giải thích và quay OBS, rà soát PR và biên nhận LMS.
