@@ -20,6 +20,7 @@ jobs:
       - run: BROWSER_PATH="$(which google-chrome)" node tests/browser/acceptance.cjs campus
       - run: LF_BROWSER="$(which google-chrome)" node tests/browser/shared-coursework.cjs
       - name: Check browser demo under a subpath
+        if: success() || failure()
         run: |
           mkdir -p "$RUNNER_TEMP/web"
           mv "$RUNNER_TEMP/campus-public" "$RUNNER_TEMP/web/campus"
@@ -33,3 +34,22 @@ jobs:
           name: campus-viewport-checks
           path: output/acceptance/campus/
           retention-days: 7
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t classroom .
+      - name: Validate temporary classroom and demo accounts
+        run: |
+          export CAMPUS_DEMO_PASSWORD=$(openssl rand -hex 20)
+          docker run -d --name demo --memory=512m -p 127.0.0.1:8077:10000 -e CAMPUS_DEMO_PASSWORD classroom
+          trap 'docker logs demo; docker rm -f demo' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8077/api/health
+          for role in student teacher admin; do
+            jq -n --arg role "$role" '{email:($role+"@linguaflow.test"),password:env.CAMPUS_DEMO_PASSWORD}' |
+              curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8077/api/auth/login |
+              jq -e --arg role "$role" '.user.role == $role'
+          done
