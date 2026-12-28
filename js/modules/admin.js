@@ -273,5 +273,9 @@ export async function renderAdmin(page, ctx) {
     list();
   } else {
     mountTaxonomy(root, ctx);
+    if(sharedBackend && new URLSearchParams(location.search).get("tab")!=="topics") {
+      const {noticeEditor}=await import("../announcement.js");
+      await noticeEditor(root);
+    }
   }
 }

@@ -1,8 +1,14 @@
 # LinguaFlow — CSE122 / BTL-07
 
+## Bản nộp Campus · 28/12/2026
+
+[Báo cáo mốc 3–4](docs/final/milestones-3-4.md) · [Kiểm kê màn hình](docs/screen-list.md) · [Khai báo AI](docs/ai-usage-report.md) · [PR tích hợp](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/7)
+
+Để chấm cả bốn vai trò, dùng mã Campus bên dưới. GitHub Pages là bản học thử tĩnh riêng. Các tài liệu mốc 1–2 phản ánh thời điểm viết. [Thông báo khóa nộp](https://vietcodedi.id.vn/student/announcements#tb-4) lúc 23:59 ngày 28/12/2026 áp dụng cả khi từng mốc hiển thị ngày muộn hơn.
+
 ## Chạy bản Campus CMS của nhóm
 
-[Tải ZIP nhánh dev](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/dev.zip) và giải nén, hoặc clone nhánh dev. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
+[Tải ZIP nhánh main](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/archive/refs/heads/main.zip) và giải nén, hoặc clone nhánh main. Cài Node.js 24 và chạy `npm run team` trong thư mục chứa package.json. Mở http://127.0.0.1:5207/ và dùng tài khoản demo hiển thị ở Terminal. Mỗi máy tự tạo dữ liệu và mật khẩu riêng trong `local-data/team/team-password.txt`. Không gửi thư mục local-data hoặc công khai máy chủ demo.
 
 Xem [biên bản kiểm thử Campus](docs/final/report.md) và [ma trận phân quyền](docs/final/access-matrix.md).
 

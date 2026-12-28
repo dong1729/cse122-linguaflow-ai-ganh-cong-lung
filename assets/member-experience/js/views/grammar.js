@@ -14,7 +14,8 @@ LF.views.grammar = (function () {
   const saved=LF.drafts.read("grammar-v1");
   if(saved?.quiz && Array.isArray(saved.solved)) {
     state.quiz=saved.quiz;
-    state.solved=saved.solved;
+    state.solved=LF.data.grammarPoints.filter(g=>saved.solved.includes(g.id)).map(g=>g.id);
+    state.open=LF.data.grammarPoints.find(g=>!state.solved.includes(g.id))?.id || "perfect";
   }
   let rootEl = null;
 
@@ -36,7 +37,7 @@ LF.views.grammar = (function () {
           const ok = choice !== undefined && choice === g.quiz.answer;
           return `
             <article class="gram-point ${open ? "open" : ""}">
-              <button class="gram-head" data-gp="${g.id}">
+              <button class="gram-head" data-gp="${g.id}" aria-expanded="${open}">
                 <span class="gram-ico ${g.tone}">${LF.icon(g.icon)}</span>
                 <span class="grow"><b>${esc(g.title)}</b><span>${esc(g.level)} · ${esc(g.formula)}</span></span>
                 ${done ? `<span class="pill pill-success pill-sm">${LF.icon("check")} Đã luyện</span>` : ""}
@@ -63,10 +64,10 @@ LF.views.grammar = (function () {
                           if (i === g.quiz.answer) cls = "right";
                           else if (i === choice) cls = "wrong";
                         }
-                        return `<button class="quiz-opt ${cls}" data-gq="${g.id}" data-gi="${i}"><span class="q-letter">${String.fromCharCode(65 + i)}</span>${esc(opt)}</button>`;
+                        return `<button class="quiz-opt ${cls}" data-gq="${g.id}" data-gi="${i}" aria-pressed="${choice===i}" ${done ? "disabled" : ""}><span class="q-letter">${String.fromCharCode(65 + i)}</span>${esc(opt)}</button>`;
                       }).join("")}
                     </div>
-                    ${choice !== undefined ? `<div class="fb ${ok ? "ok" : "bad"}">${LF.icon(ok ? "check" : "alert")}${esc(g.quiz.explain)}</div>` : ""}
+                    ${choice !== undefined ? `<div role="status" class="fb ${ok ? "ok" : "bad"}">${LF.icon(ok ? "check" : "alert")}${esc(g.quiz.explain)}</div>` : ""}
                   </div>
                 </div>` : ""}
             </article>`;
@@ -125,7 +126,7 @@ LF.views.grammar = (function () {
     const r = state.review;
     const p = LF.store.getProgress();
     const item = (p.mistakes || []).find(m => m.id === r.queue[r.i]);
-    if (!item) return mistakesHTML();
+    if (!item) { state.review=null; return mistakesHTML(); }
     const total = r.queue.length;
     return `
       <div class="card card-pad">
@@ -155,24 +156,25 @@ LF.views.grammar = (function () {
   function body() {
     const p = LF.store.getProgress();
     const due = dueList().length;
+    const total = LF.data.grammarPoints.length;
+    const next = LF.data.grammarPoints.find(g=>!state.solved.includes(g.id));
+    const server = document.querySelector('meta[name="linguaflow-backend"]');
     return `
-      <div class="dash">
-        <section class="card card-pad">
-          <div class="section-head">
-            <div>
-              <h3 class="section-title">Ngữ pháp & Sổ lỗi sai</h3>
-              <p class="section-sub">Nắm công thức bằng ví dụ thật, rồi để hệ thống nhắc lại đúng chỗ bạn hay sai.</p>
+      <div class="dash gram-workspace">
+        <section class="card card-pad gram-map">
+          <div class="gram-intro">
+            <div><h3 class="section-title">Ôn nhanh · ${state.solved.length}/${total} chủ điểm</h3>
+              <progress max="${total}" value="${state.solved.length}" aria-label="Chủ điểm đã luyện"></progress>
+              <p class="section-sub">${next ? "Tiếp theo · "+esc(next.title) : "Bạn đã luyện hết các chủ điểm."} · ${p.toolStats.grammar || 0} lượt luyện</p>
             </div>
-            <span class="pill pill-violet">${LF.icon("layers")} ${state.solved.length}/${LF.data.grammarPoints.length} chủ điểm đã luyện</span>
+            <a class="btn btn-primary" href="student-grammar.html${server ? "?view=library" : ""}">${LF.icon("book")} Mở giáo trình</a>
           </div>
-          <div class="flex gap-8 wrap">
-            <span class="pill pill-ghost pill-sm">${LF.icon("alert")} ${due} lỗi đến hạn</span>
-            <span class="pill pill-ghost pill-sm">${LF.icon("check")} ${(p.toolStats.grammar || 0)} lượt luyện ngữ pháp</span>
-          </div>
-          <a class="btn btn-primary" href="grammar-lab.html">Học bằng cảnh động cùng Lumi →</a>
-          <div class="tab-row">
-            <button class="tab-btn ${state.tab === "lessons" ? "active" : ""}" data-tab="lessons">${LF.icon("book")} Học ngữ pháp</button>
-            <button class="tab-btn ${state.tab === "mistakes" ? "active" : ""}" data-tab="mistakes">${LF.icon("alert")} Sổ lỗi sai ${due ? `<span class="tab-badge">${due}</span>` : ""}</button>
+          <div class="gram-shortcuts">
+            <div class="tab-row">
+              <button class="tab-btn ${state.tab === "lessons" ? "active" : ""}" aria-pressed="${state.tab==="lessons"}" data-tab="lessons">Ôn nhanh</button>
+              <button class="tab-btn ${state.tab === "mistakes" ? "active" : ""}" aria-pressed="${state.tab==="mistakes"}" data-tab="mistakes">Sổ lỗi sai${due ? `<span class="tab-badge">${due}</span>` : ""}</button>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="grammar-lab.html">Học qua hoạt cảnh →</a>
           </div>
         </section>
         ${state.review ? reviewHTML() : state.tab === "lessons" ? lessonsHTML() : mistakesHTML()}
@@ -269,7 +271,16 @@ LF.views.grammar = (function () {
       if (rm) { LF.store.removeMistake(rm.dataset.mistakeRemove); LF.ui.sfx("tap"); paint(); return; }
 
       const mr = t.closest("[data-mistake-route]");
-      if (mr) { LF.router.nav(mr.dataset.mistakeRoute); return; }
+      if (mr) {
+        const id=mr.closest(".mistake-row")?.querySelector("[data-mistake-remove]")?.dataset.mistakeRemove;
+        if (mr.dataset.mistakeRoute==="grammar"){
+          const point=LF.data.grammarPoints.find(g=>"gram-"+g.id===id);
+          if(point) state.open=point.id;
+          state.tab="lessons";paint();
+          rootEl.querySelector(".gram-point.open")?.scrollIntoView({block:"center"});
+        } else LF.router.nav(mr.dataset.mistakeRoute);
+        return;
+      }
 
       if (t.closest("[data-review-start]")) { startReview(); return; }
       if (t.closest("[data-review-reveal]") && state.review) { state.review.revealed = true; LF.ui.sfx("tap"); paint(); return; }

@@ -689,3 +689,42 @@
     white-space: nowrap;
   }
 }
+
+/* Ưu tiên ô tìm và nghĩa của từ. Các danh sách phụ đặt sau kết quả. */
+#app .lex-focus{max-width:850px;margin:clamp(4px,3vh,36px) auto 60px;grid-template-columns:minmax(0,1fr);gap:16px}
+#app .lex-focus .lex-main{gap:16px}
+#app .lex-focus .lex-search{padding:clamp(18px,3vw,32px);background:linear-gradient(118deg,#556cff0d,transparent 75%),var(--lf-card);box-shadow:0 9px 35px #2547970a}
+.lex-focus .lex-title{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin:0 0 20px}
+.lex-focus .lex-title h1{margin:0;font-weight:800;font-size:clamp(23px,3vw,31px);letter-spacing:-.045em}
+.lex-focus .lex-directions{margin:0;gap:12px;font-size:14px}
+.lex-focus .lex-directions button{width:36px;height:36px}
+#app .lex-focus #dict-form{padding:5px;gap:4px;border-radius:19px;background:var(--lf-card);border:1px solid var(--lf-stroke);box-shadow:0 2px 6px #1945a408}
+#app .lex-focus #dict-form:focus-within{outline:3px solid #5a7cfa35;border-color:#6585f4}
+#app .lex-focus #dict-input{border:0;background:transparent;box-shadow:none;outline:none;padding-inline:12px}
+#app .lex-focus #dict-form .btn{border-radius:14px;background:#3558dc;color:white;box-shadow:none}
+#app .lex-focus .lex-directions button:hover{transform:none}
+#app .lex-focus :is([hidden],#dict-result:empty){display:none}
+#app .lex-focus .lex-recent{padding:18px 23px}
+.lex-focus .lex-recent>.row:first-child{justify-content:space-between;margin-bottom:8px}
+.lex-focus .lex-recent h3{font-size:15px;margin:0}
+.lex-focus .lex-terms{gap:8px}
+.lex-focus .lex-terms button{font-size:13px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.lex-focus .lex-choices button{font-size:13px;font-weight:600}
+.lex-focus summary{cursor:pointer}
+.lex-focus .lex-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.lex-focus .lex-shelf h2,.lex-focus .lex-shelf summary{font-size:16px;font-weight:750;margin:0}
+.lex-focus .lex-shelf .lex-link{margin-top:8px}
+.lex-focus .lex-shelf .card-head{margin-bottom:0}
+.lex-focus .lex-attribution{order:5}
+.lex-focus .lex-options{font-size:13px;font-weight:600}
+.lex-focus .lex-options .lex-link{display:inline-block}
+@media(max-width:640px){
+ #app .lex-focus{margin-top:4px}
+ .lex-focus .lex-shelf{grid-template-columns:minmax(0,1fr)}
+ .lex-focus .lex-title{margin-bottom:14px}
+ .lex-focus .lex-directions{gap:7px;font-size:13px}
+ #app .lex-focus #dict-form .btn{padding-inline:13px;min-width:0;white-space:nowrap}
+ #app .lex-focus #dict-form .btn svg{display:none}
+ #app .lex-focus .card{padding:16px}
+ #app .lex-focus #dict-input{padding-inline:7px}
+}

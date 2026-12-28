@@ -136,6 +136,7 @@ function decorate() {
   if (!view || !view.firstElementChild || view.firstElementChild.classList.contains("loading")) return;
   const key = guideKey();
   studentDock(view,key);
+  if(key==="dictionary" || key==="grammar" && view.querySelector(".gram-workspace")) return;
   if(view.querySelector(".lf-store,.lf-account"))return;
   const data = roleGuides[key] || guides[key] || (key.startsWith("admin-") ? guides.admin : guides.teacher);
   const [pose, label, tip] = data;

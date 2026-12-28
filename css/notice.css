@@ -1,0 +1,25 @@
+dialog.lf-notice {
+  box-sizing:border-box; width:min(430px,92vw); max-height:85dvh; margin:auto;
+  border:1px solid var(--line,#dbe3fa); border-radius:24px;
+  text-align:left; padding:clamp(21px,5vw,32px);
+  color:var(--ink,#17274a); background:var(--card,#fff);
+  box-shadow:0 25px 70px #101c4938; overflow-wrap:anywhere;
+  font:500 15px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;
+}
+.lf-notice::backdrop{background:#06122e91;backdrop-filter:blur(5px)}
+.lf-notice .notice-brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.lf-notice .notice-brand span{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#3355ea,#7843df);color:white;font-size:23px}
+.lf-notice h2{font-size:23px;line-height:1.32;margin:22px 0 10px;letter-spacing:-.03em}
+.lf-notice p{white-space:pre-wrap;margin:0 0 23px;color:inherit}
+.lf-notice form button.btn{width:100%;border-radius:13px;background:#3558dc;color:white;font:inherit;font-weight:750;padding:11px 16px;cursor:pointer}
+.lf-notice form button:focus-visible{outline:3px solid #8badff;outline-offset:3px}
+#app #notice-panel{margin:0 0 18px;padding:18px 22px;min-height:0}
+#notice-panel summary{cursor:pointer;font-weight:750;line-height:1.9}
+#notice-panel summary span{font-size:12px;margin-left:8px;padding:5px 10px;border-radius:16px;background:#8999bf22}
+#notice-panel summary .is-on{background:#dbf7ed;color:#14664e}
+#notice-panel form:not([hidden]){display:grid;gap:15px;margin-top:16px;max-width:750px}
+#notice-panel label{display:grid;gap:6px}
+#notice-panel label.notice-switch{display:flex;align-items:center;gap:10px}
+#notice-panel input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#3558dc}
+#notice-panel p:empty{display:none}
+#notice-panel p{margin:12px 0 0}

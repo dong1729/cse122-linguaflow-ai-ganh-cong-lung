@@ -48,6 +48,30 @@ export function sharedStore(dir) {
   const audit = (actorId, action, targetId, detail) =>
     db.prepare("INSERT INTO audit_log(at,actor_id,action,target_id,detail) VALUES(?,?,?,?,?)")
       .run(new Date().toISOString(), actorId ?? null, action, targetId ?? null, JSON.stringify(detail || {}));
+  db.exec("CREATE TABLE IF NOT EXISTS site_notice(id INTEGER PRIMARY KEY CHECK(id=1),enabled INTEGER NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,revision INTEGER NOT NULL)");
+  db.prepare("INSERT OR IGNORE INTO site_notice VALUES(1,?,?,?,1)").run(
+    process.env.LF_TEAM_LOGIN==="1" ? 1 : 0, "Chào mừng bạn đến với LinguaFlow!",
+    "Hôm nay, hãy thử nghe một đoạn hội thoại ngắn và lưu ba từ mới vào bộ thẻ của bạn.");
+  function announcement(actor, draft) {
+    if(actor && actor.role!=="admin" || !actor && draft!==undefined) fail(403,"Chỉ quản trị viên có thể chỉnh sửa.");
+    if (draft!==undefined) {
+      if(typeof draft?.enabled!=="boolean" || typeof draft.title!=="string" || typeof draft.body!=="string" ||
+          !Number.isSafeInteger(draft.revision)) fail(400,"Dữ liệu thông báo không hợp lệ.");
+      const title=draft.title.trim(), body=draft.body.trim();
+      if(title.length>100 || body.length>1000 || (draft.enabled && (!title || !body)))
+        fail(400,"Cần tiêu đề tối đa 100 ký tự và nội dung tối đa 1.000 ký tự khi bật.");
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        const result=db.prepare("UPDATE site_notice SET enabled=?,title=?,body=?,revision=revision+1 WHERE id=1 AND revision=?")
+          .run(Number(draft.enabled),title,body,draft.revision);
+        if(!result.changes)fail(409,"Thông báo đã thay đổi. Sao chép bản nháp rồi tải lại trang.");
+        audit(actor.id,"notice.save",1,{enabled:draft.enabled,revision:draft.revision+1});
+        db.exec("COMMIT");
+      } catch(e) {db.exec("ROLLBACK");throw e;}
+    }
+    const row=db.prepare("SELECT title,body,enabled,revision FROM site_notice WHERE id=1").get();
+    return actor || row.enabled ? {...row,enabled:Boolean(row.enabled)} : {enabled:false};
+  }
   const snapshot = JSON.parse(readFileSync(new URL("../assets/data/studee-video-recommendations.json", import.meta.url)));
   if (!db.prepare("SELECT id FROM catalog").get()) {
     const initial = seedContentSources({videoRecommendations:snapshot});
@@ -184,6 +208,7 @@ export function sharedStore(dir) {
     create,
     saveAccount,
     accounts() { return db.prepare("SELECT id,name,email,role,level,status FROM accounts ORDER BY id").all().map(profile); },
+    announcement,
     auditLog(limit=100) {
       return db.prepare("SELECT id,at,actor_id actorId,action,target_id targetId,detail FROM audit_log ORDER BY id DESC LIMIT ?")
         .all(Math.min(500, Math.max(1, Number(limit) || 100))).map(r => ({...r, detail: JSON.parse(r.detail || "{}")}));

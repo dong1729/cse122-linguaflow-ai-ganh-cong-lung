@@ -118,3 +118,10 @@
 - Ý chính — Cho phép commit, push feature, PR vào dev và nộp hai báo cáo đúng tiến độ.
 - AI đã làm — Tạo nhánh feature/milestones-3-4, thêm kiểm thử nộp lại, chấm và tải lại trong bản sao dev. 289/290 đạt, hosted bị chặn mở cổng. Chưa tính PR hay nộp LMS là hoàn tất tại thời điểm ghi.
 - Nhóm cần kiểm chứng — Chạy lại hosted trên máy có quyền mở cổng, tự giải thích và quay OBS, rà soát PR và biên nhận LMS.
+
+<a id="prompt-147"></a>
+## Prompt 147 · 28/12/2026 11:05:16 +0700 (ghi nhận) · BTL-07 · Campus, README, docs/final, PR #7
+
+- Ý chính — Đọc lại đề, rà từng nhiệm vụ, hoàn thiện đúng bản LinguaFlow đang làm và cập nhật main.
+- AI đã làm — Đọc đề LMS, đối chiếu 16 màn, bảng việc và thư mục LinguaFlow-Campus với dev. Tích hợp thay đổi Campus vào bản kiểm tra, bổ sung điểm quiz theo tuần và kiểm thử, hướng dẫn quên mật khẩu, giới hạn bí danh admin mặc định, phục hồi 16 tài liệu README. 291/292 đạt, hosted gặp EPERM. PR #7 đã mở. Chưa tính merge hay nộp LMS là hoàn tất khi ghi mục này.
+- Nhóm kiểm chứng — Rà 3 thẻ M2 chờ minh chứng, quay OBS, giải thích thay đổi, kiểm tra bản mới trên thiết bị thật, chạy lại hosted, đối chiếu GitHub và biên nhận LMS.
