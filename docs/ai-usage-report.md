@@ -82,3 +82,5 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
 
 - [Prompt 155](prompts-log.md#prompt-155) · 28/12/2026 20:31:58 +0700 · Claude kiểm tra T01–T05 theo hướng dẫn SV2, sửa tìm kiếm không dấu, liên kết Xem bài nộp và trạng thái trống ở commit fab99c3. Phú cần tự lặp lại, giải thích mã và quay OBS.
+
+- [Prompt 156](prompts-log.md#prompt-156) · 28/12/2026 20:59:03 +0700 · Claude sửa thông báo lỗi tràn ngang ở 390 px (commit 13c6796), thêm kiểm thử và đặt lịch rà soát 8 tiếng. Phú cần tự lặp lại và giải thích.

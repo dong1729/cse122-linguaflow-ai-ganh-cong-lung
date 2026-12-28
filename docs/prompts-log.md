@@ -191,3 +191,12 @@
 - AI (Claude) đã làm — Tạo nhánh feature/sv2-teacher từ dev, đi qua T01–T05 bằng Chrome tự động trên dữ liệu tách biệt. Tái hiện và sửa ba lỗi ở commit fab99c3: T04/T05 không tìm được khi gõ không dấu; nút Xem bài nộp báo trống khi sinh viên chỉ có bài đã chấm; danh sách trống hướng dẫn sai và thiếu nút xóa bộ lọc.
 - Kết quả — Kịch bản tests/browser/shared-coursework.cjs thất bại trên mã cũ, đạt trên mã mới. Không thấy tràn ngang ở 360, 390, 768, 1440 px. npm test trên Windows, Node 26: 292 kiểm thử, 291 đạt, 1 lỗi demo-export đã có sẵn trên dev, bản sửa nằm ở PR 6.
 - Nhóm kiểm chứng — Phú tự lặp lại các bước trên trình duyệt, giải thích showEmpty() và searchable(), quay OBS. SV1 review PR.
+
+<a id="prompt-156"></a>
+## Prompt 156 · 28/12/2026 20:59:03 +0700 (thời điểm ghi) · PR 6, PR 17
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — cứ mỗi 8 tiếng lại cập nhật lại commit với ra soát  xem có lỗi với các vấn đề thì xem lại giúp tôi và nếu có sáng kiến mới thì nhớ bảo tôi để tôi xem duyệt thì mới làm
+- Người dùng · Nguyên văn — chỗ nào xung đột xử lí lỗi luôn với commit càng nhiều càng tốt
+- AI (Claude) đã làm — Đặt lịch rà soát 06:00, 14:00, 22:00 trên máy của Phú. Tìm nguyên nhân lỗi tràn ngang lúc có lúc không ở màn báo lỗi 390 px: địa chỉ tệp dài trong .error-note không xuống dòng. Sửa ở commit 13c6796, kiểm thử tách commit riêng. Gộp thử dev vào nhánh PR 6 trên máy, chưa đẩy được vì GitHub yêu cầu quyền workflow.
+- Kết quả — Kịch bản shared-coursework thất bại trên CSS cũ, đạt 6 lần liên tiếp trên CSS mới.
+- Nhóm kiểm chứng — Chặn tải js/modules/teacher.js trong DevTools ở 390 px rồi xem thông báo lỗi; giải thích overflow-wrap.
