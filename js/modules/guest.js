@@ -100,7 +100,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
     );
     $("#editor [type=submit]").textContent = "Vào không gian học tập";
   };
-  if(trialUser && page==="register"){
+  if(trialUser && page==="register" && new URLSearchParams(location.search).get("campus")!=="1"){
     $("#main").innerHTML=`<section class="card trial-entry"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
     $("#trial-start").onclick=()=>login(trialUser);
     $("#trial-role").onclick=()=>$("#login").click();
