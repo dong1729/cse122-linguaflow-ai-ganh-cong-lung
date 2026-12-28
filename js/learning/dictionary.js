@@ -15,39 +15,38 @@ export function dictionary({ api, user, cleanup }) {
     preview = 0,
     timer,
     reverse = false;
-  root.innerHTML = `<section class="lex-hero">
-    <div><p class="eyebrow">Từ điển song ngữ</p><h1>Tra từ cùng Lumi</h1>
-    <p>Tra nghĩa, nghe cách đọc và lưu từ để ôn lại.</p></div>
-  </section>
-  <div class="lex-grid">
+  root.innerHTML = `<div class="lex-grid lex-focus">
     <div class="lex-main">
     <section class="card lex-search">
-      <div class="lex-directions"><span>Tiếng Anh</span><button type="button" aria-label="Đảo chiều dịch" title="Đảo chiều dịch">⇄</button><span>Tiếng Việt</span></div>
+      <div class="lex-title"><h1>Tra từ</h1>
+        <div class="lex-directions"><span>Tiếng Anh</span><button type="button" aria-label="Đảo chiều dịch" title="Đảo chiều dịch">⇄</button><span>Tiếng Việt</span></div>
+      </div>
       <form id="dict-form" role="search">
        <input id="dict-input" type="search" maxlength="160" required autocomplete="off" spellcheck="false" aria-label="Tra từ hoặc cụm từ" placeholder="Nhập từ hoặc cụm từ tiếng Anh">
        <button type="submit" class="btn primary">${icon("search")} Tra từ</button>
       </form>
-      ${dictionaryLink}
+
       <div id="dict-suggestions"></div>
       <div class="lex-choices"></div>
-      <details class="lex-options"><summary>Tùy chọn tra cứu</summary>
+      <details class="lex-options"><summary>Nguồn tra cứu</summary>
+        ${dictionaryLink}
         <label class="inline-check"><input type="checkbox" id="lex-en"> Thêm định nghĩa tiếng Anh từ Free Dictionary khi bấm Tra từ đơn</label>
         <p>Mặc định tra trên máy. Nếu bật tùy chọn này, từ tiếng Anh bạn nhập sẽ được gửi đến Free Dictionary.</p>
       </details>
     </section>
     <section id="dict-result" class="card dict-result" aria-live="polite"></section>
-    <div class="lex-attribution">Dữ liệu gốc từ ${credits}. <a href="../assets/lexicon/credits.html" target="_blank" rel="noopener">Nguồn và cách xử lý</a></div>
+    <details class="lex-attribution"><summary>Thông tin dữ liệu</summary>Dữ liệu gốc từ ${credits}. <a href="../assets/lexicon/credits.html" target="_blank" rel="noopener">Nguồn và cách xử lý</a></details>
     </div>
-    <aside class="stack">
+    <aside class="stack lex-shelf">
       <section class="card"><div class="card-head"><h2>Cần ôn</h2><span id="saved-count" class="badge"></span></div>
       <div id="saved-words"></div><a href="${href("student-flashcard")}" class="lex-link">Ôn thẻ từ vựng ${icon("arrow-right")}</a></section>
-      <section class="card"><h2>Từ trong lộ trình</h2><div class="lex-bank">${cards
+      <details class="card"><summary>Từ trong lộ trình</summary><div class="lex-bank">${cards
         .slice(0, 8)
         .map(
           (c) =>
             `<button type="button" data-term="${esc(c.word)}"><span>${esc(c.word)}</span><small>${esc(c.level)}</small></button>`,
         )
-        .join("")}</div></section>
+        .join("")}</div></details>
     </aside>
   </div>`;
   const result = $("#dict-result"),
@@ -60,6 +59,7 @@ export function dictionary({ api, user, cleanup }) {
       .snapshot()
       .personalWords.filter((w) => w.studentId === user.id)
       .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    $("#saved-words").hidden=!rows.length;
     $("#saved-count").textContent = rows.length + " từ";
     $("#saved-words").innerHTML = rows.length
       ? rows
@@ -90,7 +90,8 @@ export function dictionary({ api, user, cleanup }) {
       .join("");
     input.value = "";
     suggestions.replaceChildren();
-    result.innerHTML = `<p class="muted">Chọn một từ gợi ý hoặc nhập nội dung muốn tra.</p>`;
+    result.replaceChildren();
+    $(".lex-choices").hidden=false;
   }
   async function vietnamese(key, id) {
     const words = await reverseLookup(key).catch(() => []);
@@ -121,6 +122,7 @@ export function dictionary({ api, user, cleanup }) {
     clearTimeout(timer);
     preview++;
     suggestions.replaceChildren();
+    $(".lex-choices").hidden=true;
     const id = ++token;
     if (!sample) {
       recent=[{key,reverse},...recent.filter(x=>x.key!==key||x.reverse!==reverse)].slice(0,10);
@@ -175,6 +177,12 @@ export function dictionary({ api, user, cleanup }) {
       seq = ++preview;
     clearTimeout(timer);
     suggestions.replaceChildren();
+    $(".lex-choices").hidden=!!key;
+    if (!key) {
+      result.replaceChildren();
+      history.replaceState(null,"",location.pathname + (reverse?"?lang=vi":""));
+      return;
+    }
     if (key.length < 2) return;
     timer = setTimeout(async () => {
       const words = await suggestTerms(key, reverse ? "vi" : "en").catch(() => []);
@@ -228,12 +236,13 @@ export function dictionary({ api, user, cleanup }) {
     if(Array.isArray(rows))recent=rows.filter(v=>typeof v?.key==="string").slice(0,10);
   } catch {}
   const panel=document.createElement("section");
-  panel.className="card mt";
+  panel.className="card lex-recent";
   result.after(panel);
   function renderHistory(){
+    panel.hidden=!(recent.length || initial.get("from")==="memory" || lessonId>0);
     panel.innerHTML=`<div class="row"><h3>Tra gần đây</h3>${recent.length?'<button type="button" class="btn sm" data-erase>Xóa lịch sử</button>':""}</div>
-      <div class="row mb">${recent.map((v,i)=>`<button type="button" class="btn sm" data-recent="${i}">${esc(v.key)} · ${v.reverse?"VI":"EN"}</button>`).join("")||"Chưa tra từ trên máy này."}</div>
-      <a class="btn" href="student-flashcard.html?set=personal">Ôn từ đã lưu</a>`;
+      <div class="row lex-terms">${recent.map((v,i)=>`<button type="button" class="btn sm" data-recent="${i}">${esc(v.key)} · ${v.reverse?"VI":"EN"}</button>`).join("")||"Chưa tra từ trên máy này."}</div>
+      `;
     if(initial.get("from")==="memory"){
       const back=document.createElement("a");
       back.className="btn";back.href="student-personal-learning.html#/flashcards";
@@ -249,13 +258,13 @@ export function dictionary({ api, user, cleanup }) {
   panel.onclick=e=>{
     if(e.target.hasAttribute("data-erase")){recent=[];renderHistory();return}
     const item=recent[e.target.dataset.recent];
-    if(item){direction(item.reverse);search(item.key);}
+    if(item){direction(item.reverse);search(item.key);input.focus();$(".lex-search").scrollIntoView({block:"nearest"});}
   };
   renderHistory();
   direction(initial.get("lang") === "vi");
   showSaved();
   if (initial.get("word")) search(initial.get("word"));
-  else if (!reverse) search("explaining", false, true);
+
   cleanup(() => {
     root.removeEventListener("click", handleTerm);
     token++;

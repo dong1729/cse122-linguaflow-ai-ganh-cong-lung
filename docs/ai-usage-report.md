@@ -1,4 +1,4 @@
-# Sử dụng AI · Mốc 2
+# Sử dụng AI · LinguaFlow
 
 Codex hỗ trợ phát triển mã, biên soạn học liệu mẫu, nhập các màn web vào Figma, rà soát PR #1, chạy kiểm thử và tổng hợp báo cáo. Yêu cầu chính là đối chiếu đề BTL-07, tích hợp nhánh phát triển, bảo toàn tính năng mở rộng, phân công trên LMS và chuẩn bị minh chứng.
 
@@ -37,3 +37,14 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 - [Prompt 137e](prompts-log.md#prompt-137e) · 20/12/2026 21:36:15 +0700 · Thử studio-ai với hai câu mẫu. Mô hình trả hai nghĩa, một câu hỏi và bốn lựa chọn. Không gửi tệp hay bài nộp thật, không lưu kết quả vào thư viện. Nhóm cần kiểm chứng — Duyệt cách dịch và phương án gây nhiễu.
 
 - [Prompt 138](prompts-log.md#prompt-138) · 20/12/2026 21:36:15 +0700 · Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub. Nhóm cần kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
+
+### Rà soát 28/12/2026
+
+- [Prompt 144](prompts-log.md#prompt-144) · AI đối chiếu thông báo khóa sớm với LMS và kiểm tra trang demo.
+- [Prompt 145](prompts-log.md#prompt-145) · AI viết kiểm thử Mock API và tổng hợp tiến độ. 289/290 đạt, hosted bị chặn mở cổng. Nhóm cần chạy lại, kiểm tra thiết bị và cung cấp OBS. Chưa xác nhận sinh viên tự sửa.
+
+### Kiểm chứng và bài học kỹ thuật · 28/12
+
+[Prompt 147](prompts-log.md#prompt-147) · Codex tích hợp mã Campus của nhóm, bổ sung biểu đồ điểm tuần, hướng dẫn quên mật khẩu, chuyển đăng nhập tắt quản trị sang chế độ chủ động bật, thêm kiểm thử và khôi phục tài liệu. Không quy tác giả mã có sẵn cho cá nhân. Nhóm chưa xác nhận phần tự sửa hoặc điều từng bạn đã học.
+
+Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 được 8,5. Một tuần không làm bài phải giữ null, khác điểm 0. Mốc 17:00 UTC chuyển ngày tại Việt Nam. Để tự kiểm chứng, đổi một điểm, dự đoán kết quả, chạy thử rồi giải thích vì sao phải nhóm theo ngày địa phương. Xem kết quả và giới hạn tại [báo cáo](final/milestones-3-4.md).

@@ -60,11 +60,12 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
   }
   $("#login").onclick = () => {
     if (sharedBackend) {
-      showModal("Đăng nhập", field("email","Email","","email",'required autocomplete="username"')+
+      const local=!!document.querySelector('meta[name="lf-local-demo"]');
+      showModal("Đăng nhập", field("email",local?"Email hoặc tài khoản":"Email","",local?"text":"email",'required autocomplete="username"')+
       field("password","Mật khẩu","","password",'required autocomplete="current-password"'),
       async data=>login((await request("auth/login",data)).user),"Đăng nhập");
       revealPassword($("#editor"));
-      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a>`);
+      $("#editor").insertAdjacentHTML("beforeend",`<a href="${href("placement")}?resend=1">Gửi lại liên kết kích hoạt</a><details><summary>Quên mật khẩu?</summary><p>Liên hệ quản trị viên lớp để xác minh tài khoản. Không gửi mật khẩu cũ. Liên kết kích hoạt chỉ dùng cho tài khoản chưa kích hoạt.</p></details>`);
       if(page==="index"){
         const dialog=$("#modal"), form=$("#editor");
         dialog.classList.add("lf-signin");
@@ -76,7 +77,7 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
           <img class="signin-fly" src="assets/images/home/lumi-flight.webp" alt="">
         </aside>`);
         form.insertAdjacentHTML("afterbegin",'<p class="signin-intro">Tiếp tục hành trình học tiếng Anh của bạn.</p>');
-        form.elements.email.placeholder="ban@example.com";
+        form.elements.email.placeholder=local?"Email hoặc admin":"ban@example.com";
         form.elements.password.placeholder="Nhập mật khẩu";
         const toggle=form.querySelector(".lf-show-password");
         form.elements.password.closest("label").before(toggle);

@@ -1,3 +1,4 @@
+import { libraryView } from "./student/library.js";
 import { esc, toast } from "../../ui.js";
 import {
   curriculum,
@@ -20,6 +21,14 @@ export async function mountGrammar({ user, api, cleanup }) {
     tab = 0,
     noteDirty = false,
     busy = false;
+  const params=new URLSearchParams(location.search);
+  const library=!staff && params.get("view")==="library";
+  const resumeKey="lf.grammar.last."+user.id;
+  if(!staff){
+    const requested=params.get("lesson");
+    const group=groups.find(x=>x.lessons.some(y=>y.id===requested));
+    if(group) select(group,group.lessons.find(y=>y.id===requested));
+  }
   const uid = () => crypto.randomUUID();
   const warn = (e) => toast(e.message, "error");
   const pending = () => dirty || noteDirty;
@@ -42,9 +51,13 @@ export async function mountGrammar({ user, api, cleanup }) {
       .join("");
   }
   function render() {
+    if(library) return libraryView(root, groups, notes, resumeKey, viewOnly);
+    if(!staff && l) {
+      try{localStorage.setItem(resumeKey,l.id)}catch{}
+    }
     const mobile = matchMedia("(max-width:760px)").matches;
     root.innerHTML = `<section class="gc"><div class="gc-top"><div><small>LINGUAFLOW / GRAMMAR</small><h1>Ngữ pháp</h1></div>
- <div class="row">${staff ? button("mode", editing ? "Xem trước như học viên" : "Trở lại chỉnh sửa") + (editing ? button("addGroup", "+ Nhóm") + button("export", "Xuất JSON") + button("import", "Nhập JSON") + '<input hidden type="file" id="gc-import" accept=".json">' : "") + button("save", "Lưu giáo trình") : '<a class="btn sm" href="?classic=1">Ôn tập cũ</a><a class="btn sm" id="lab-link" href="grammar-lab.html">Phòng thực hành ↗</a>'}</div></div>
+ <div class="row">${staff ? button("mode", editing ? "Xem trước như học viên" : "Trở lại chỉnh sửa") + (editing ? button("addGroup", "+ Nhóm") + button("export", "Xuất JSON") + button("import", "Nhập JSON") + '<input hidden type="file" id="gc-import" accept=".json">' : "") + button("save", "Lưu giáo trình") : '<a class="btn primary sm" href="?view=library">Tất cả bài học</a><a class="btn sm" href="student-personal-learning.html#/grammar">Ôn nhanh & sổ lỗi</a><a class="btn sm" href="?classic=1">Bài tập bổ sung</a><a class="btn sm" id="lab-link" href="grammar-lab.html">Phòng thực hành ↗</a>'}</div></div>
  <p id="gc-info" role="status">${staff ? (editing ? "Chỉ bài và nhóm cùng xuất bản mới hiển thị với học viên." : "Xem trước gồm cả bản nháp. Điểm thử không được lưu.") + (dirty ? " • Chưa lưu" : "") : viewOnly ? "Đang ở chế độ chỉ đọc." : ""}</p>
  <div class="gc-grid"><details class="gc-tree" ${mobile && l ? "" : "open"}><summary>Mục lục · ${groups.length} nhóm</summary><div id="gc-list">${tree()}</div></details>
  <article>${editing ? editor(g, l, user) : l ? view(l, tab, notes[l.id] || {}, staff, viewOnly) : "Chưa có bài học. Chọn nhóm khác."}</article></div></section>`;
@@ -206,6 +219,7 @@ export async function mountGrammar({ user, api, cleanup }) {
       }
       if (a === "pick" || a === "group") {
         select(groups[i], groups[i].lessons[Number(b.dataset.j)]);
+        if(!staff && l) history.replaceState(null,"","?lesson="+encodeURIComponent(l.id));
         return render();
       }
       if (a === "card" && !staff && !viewOnly)

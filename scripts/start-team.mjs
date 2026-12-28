@@ -22,6 +22,11 @@ if (!container && process.env.LF_HOSTED!=='1' && !process.env.LF_AI_BASE_URL && 
   process.env.LF_AI_FALLBACKS ??= 'gpt-oss-20b';
 }
 const { sharedStore } = await import('../backend/shared.js');
+  // Chỉ gói chạy thử trên máy cá nhân mới bật bí danh cho tài khoản demo.
+  if (!container && process.env.LF_HOSTED !== '1' && process.env.LF_LOCAL_ADMIN === '1') {
+    process.env.LF_TEAM_LOGIN = '1';
+    console.log('Đăng nhập quản trị trên máy này: admin / admin. Tắt bằng LF_LOCAL_ADMIN=0.');
+  }
 const store = sharedStore(dir);
 const file = join(dir, 'team-password.txt');
 try {

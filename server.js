@@ -109,6 +109,14 @@ function validateProgress(row, userId) {
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2":"font/woff2", ".wav":"audio/wav", ".gz":"application/gzip", ".mp4": "video/mp4", ".webm": "video/webm" };
 
 const shared = sharedStore(dataDir);
+// Chỉ launcher của nhóm có tệp mật khẩu demo. Kho tài khoản và phiên vẫn xác thực như bình thường.
+function localTeam(req) {
+  return process.env.LF_TEAM_LOGIN === "1" && process.env.LF_LOCAL_ADMIN !== "0" &&
+    process.env.LF_HOSTED !== "1" && process.env.LF_TEAM_CONTAINER !== "1" && !secure &&
+    host === "127.0.0.1" && req.socket.remoteAddress === "127.0.0.1" &&
+    ["localhost:", "127.0.0.1:"].some(prefix => req.headers.host === prefix + req.socket.localPort) &&
+    !Object.keys(req.headers).some(h=>h==="forwarded"||h.startsWith("x-forwarded-"));
+}
 const studio = createStudio(dataDir,{body,json,
   removeProgress:(owner,id)=>updateVideoState(owner,next=>{
     next.progress=next.progress.filter(p=>p.studentId!==owner||p.lessonId!==id);
@@ -178,6 +186,11 @@ const server = http.createServer(async (req, res) => {
       }
       if (["POST","PATCH"].includes(req.method) && url.pathname !== "/api/studio/upload" && req.headers["content-type"]?.split(";")[0] !== "application/json")
         fail(415,"Hãy gửi dữ liệu JSON.");
+      if(req.method==="GET" && url.pathname==="/api/announcement") return json(res,200,shared.announcement());
+      if(["GET","POST"].includes(req.method) && url.pathname==="/api/admin/announcement"){
+        requireRole("admin");
+        return json(res,200,shared.announcement(user,req.method==="POST"?await body(req):undefined));
+      }
       const trialProvider=()=>process.env.LF_TRIAL_AI==="1"&&ai.credential()?ai.label:null;
       if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
         if(!trialProvider())fail(503,"AI học thử đang tắt. Bạn vẫn có thể luyện với bài mẫu.");
@@ -266,10 +279,13 @@ const server = http.createServer(async (req, res) => {
         const signingIn = url.pathname.endsWith("/login");
         if(!signingIn && approval)fail(403,"Hoàn tất kiểm tra trình độ và gửi hồ sơ trước.");
         if(!signingIn && !allowed(data.invite))fail(403,"Mã mời không chính xác. Hãy hỏi người tổ chức.");
-        const account = signingIn ? await shared.authenticate(data) : await shared.create(data).catch(error=>{
+        const demo = signingIn && localTeam(req) && data.email === "admin" && data.password === "admin";
+        const credentials = demo ? {email:"admin@linguaflow.test",password:(await readFile(path.join(dataDir,"team-password.txt"),"utf8")).trim()} : data;
+        const account = signingIn ? await shared.authenticate(credentials) : await shared.create(data).catch(error=>{
           if(error.status===409)fail(400,"Không thể đăng ký với thông tin này. Hãy kiểm tra lại hoặc đăng nhập.");
           throw error;
         });
+        if (demo && account.role !== "admin") fail(403,"Tài khoản demo đã thay đổi vai trò.");
         if (signingIn) limit.count--;
         shared.end(token);
         res.setHeader("Set-Cookie",cookie(shared.start(account.id),28800));
@@ -463,6 +479,13 @@ const server = http.createServer(async (req, res) => {
       if(process.env.LF_LIVE_PREVIEW==="1"&&process.env.LF_HOSTED!=="1"&&process.env.HOST==="127.0.0.1"&&req.socket.remoteAddress==="127.0.0.1"){
         contents=contents.toString().replace("<head>",'<head><script defer src="/js/live-preview.js"></script>');
       }
+      const notice=shared.announcement();
+      const basePath=req.url.startsWith("/lingflow/")?"/lingflow":"";
+      if (notice.enabled || relative.endsWith("admin-config.html")) {
+        const payload=encodeURIComponent(JSON.stringify(notice));
+        contents=contents.toString().replace("<head>", `<head><link rel="stylesheet" href="${basePath}/css/notice.css"><script type="module" src="${basePath}/js/announcement.js" data-notice="${payload}"></script>`);
+      }
+      if(localTeam(req)) contents=contents.toString().replace("<head>",'<head><meta name="lf-local-demo" content="1">');
       const token = (req.headers.cookie || "").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1] || "";
       const student=shared.user(token);
       if(student){
