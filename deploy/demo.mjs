@@ -23,4 +23,5 @@ try {
 // Only the pre-created classroom can sign in, no public sign-up on temporary storage.
 process.env.LF_SIGNUP_CODE=randomBytes(32).toString("hex");
 process.env.LF_APPROVAL_REQUIRED="0";
+process.env.LF_TEMP_CLASSROOM="1";
 await import("../server.js");
