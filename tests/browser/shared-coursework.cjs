@@ -52,6 +52,10 @@ const {once}=require('node:events');
     } finally { release() }
     await t.locator('#retry').waitFor();
     await capture('T01-error');
+    // Địa chỉ tệp trong thông báo lỗi không có khoảng trắng, phải tự xuống dòng ở 390 px.
+    await t.setViewportSize({width:390,height:844});
+    await t.locator('.error-note').evaluate(el=>{el.textContent='Không tải được https://example.test/'+'module'.repeat(15)+'.js'});
+    assert.ok(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'long error overflow 390');
     await t.reload();
     await t.locator('#class-search').waitFor();
     await t.goto(base+'/pages/teacher-content-build.html');
