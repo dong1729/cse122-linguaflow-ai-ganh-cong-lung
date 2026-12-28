@@ -30,6 +30,11 @@ function revealPassword(form) {
 }
 
 export async function renderGuest(page, api, login, brand, bindTheme) {
+  const temporary=sharedBackend && !!document.querySelector('meta[name="lf-temporary"]');
+  if (temporary && page==="register") {
+    location.replace(href("index")+"?login=1");
+    return;
+  }
   const approval=!!document.querySelector('meta[name="lf-approval"]');
   if(page==="register"&&approval){
     location.replace(href("placement"));return;
@@ -84,6 +89,12 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
         form.querySelector(".modal-actions").after(form.querySelector("a"));
         form.insertAdjacentHTML("beforeend",`<p class="signin-new">Chưa có tài khoản? <a href="${href(approval?"placement":"register")}">${approval?"Kiểm tra đầu vào":"Đăng ký ngay"} ↗</a></p>`);
       }
+      if(temporary){
+        $("#editor .signin-new")?.remove();
+        $("#editor a")?.remove();
+        const intro=$("#editor .signin-intro");
+        if(intro)intro.textContent="Dùng tài khoản demo của nhóm. Dữ liệu không lưu lâu dài.";
+      }
       $("#editor [name=email]").focus();
       return;
     }
@@ -100,11 +111,19 @@ export async function renderGuest(page, api, login, brand, bindTheme) {
     );
     $("#editor [type=submit]").textContent = "Vào không gian học tập";
   };
-  if(trialUser && page==="register"){
+  if(trialUser && page==="register" && new URLSearchParams(location.search).get("campus")!=="1"){
     $("#main").innerHTML=`<section class="card trial-entry"><h1>Học thử cùng Lumi</h1><p>Tiến độ chỉ lưu trong trình duyệt này. Bạn không cần nhập thông tin cá nhân.</p><button class="btn primary" id="trial-start">Dùng thử với Lumi</button> <button class="btn" id="trial-role">Chọn tài khoản mẫu</button></section>`;
     $("#trial-start").onclick=()=>login(trialUser);
     $("#trial-role").onclick=()=>$("#login").click();
     return;
+  }
+  if(temporary && page==="index"){
+    const start=$("#home-account a");
+    if(start){ start.textContent="Demo 4 vai trò"; start.href="https://dong1729.github.io/cse122-linguaflow-ai-ganh-cong-lung/campus.html?v=f3e5cad"; }
+    const note=document.createElement("p");
+    note.className="note";
+    note.textContent="Lớp demo tạm thời · Dữ liệu có thể mất khi máy chủ khởi động lại. Chỉ dùng tài khoản mẫu, không nhập thông tin thật.";
+    $("#app").prepend(note);
   }
   if (sharedBackend && location.search.includes("login=1")) $("#login").click();
   if (page === "index") {
