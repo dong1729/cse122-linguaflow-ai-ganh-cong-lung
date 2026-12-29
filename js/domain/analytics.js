@@ -61,11 +61,9 @@ export function classOverview(db, teacherId, now = new Date()) {
     const missing = own.filter(
       (a) => !submitted.some((s) => s.assignmentId === a.id),
     );
+    // Hạn lúc nộp nằm trong brief: giảng viên sửa hạn sau đó không đổi nhãn nộp muộn.
     const late = submitted.filter((s) =>
-      isLate(
-        s,
-        own.find((a) => a.id === s.assignmentId),
-      ),
+      isLate(s, s.brief || own.find((a) => a.id === s.assignmentId)),
     );
     const skills = skillsFor(db, student.id, teacherId),
       weak = skills.filter((s) => s.score !== null && s.score < 5);
