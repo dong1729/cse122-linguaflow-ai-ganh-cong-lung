@@ -613,7 +613,10 @@
 .gram-ico.warm { background: var(--accent-soft); color: var(--accent-ink); }
 .gram-head .grow b { display: block; font-size: 14px; }
 .gram-head .grow span { font-size: 11.5px; color: var(--muted); }
-.gram-head .chev { color: var(--faint); transition: transform 0.2s var(--ease); }
+/* Mũi tên mở/đóng chủ điểm: SVG không tự có kích thước nên phải đặt rộng, cao.
+   Thiếu hai giá trị này, mũi tên giãn hết chỗ trống và ép tên chủ điểm thành một cột hẹp.
+   flex: none giữ mũi tên không bị co lại khi tên chủ điểm dài. */
+.gram-head .chev { width: 16px; height: 16px; flex: none; color: var(--faint); transition: transform 0.2s var(--ease); }
 .gram-point.open .gram-head .chev { transform: rotate(90deg); }
 .gram-body { display: none; padding: 0 18px 18px; }
 .gram-point.open .gram-body { display: block; }
