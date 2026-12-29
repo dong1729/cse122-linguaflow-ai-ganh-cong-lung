@@ -1027,6 +1027,8 @@ tbody tr:last-child td {
 }
 
 .error-note {
+  /* Thông báo lỗi có thể chứa địa chỉ dài không có khoảng trắng. */
+  overflow-wrap: anywhere;
   color: var(--live-ink);
   font-weight: 600;
 }
