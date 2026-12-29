@@ -136,15 +136,22 @@ export function teacherAssignments({ api, user }) {
     );
     function resource() {
       const type = $("[name=type]", $("#editor")).value,
-        table = type === "listening" ? "listeningLessons" : "vocabSets";
+        table = type === "listening" ? "listeningLessons" : "vocabSets",
+        // Giữ học liệu đang gắn dù đã lưu trữ, nếu không lưu lại sẽ gỡ mất nó.
+        currentId = row.resourceId && row.resourceType === table ? row.resourceId : "",
+        active = db[table].filter((r) => r.status === "active"),
+        archived = currentId && !active.some((r) => r.id === currentId)
+          ? [{ id: currentId, name: `${db[table].find((r) => r.id === currentId)?.title || "Học liệu hiện tại"} (đã lưu trữ)` }]
+          : [];
       $("#assignment-resource").innerHTML = select(
         "resourceId",
         type === "listening" ? "Bài nghe đính kèm" : "Bộ từ đính kèm",
         [
           { id: "", name: "Không đính kèm" },
-          ...db[table].filter((r) => r.status === "active"),
+          ...archived,
+          ...active,
         ],
-        row.resourceId || "",
+        currentId,
       );
     }
     $("[name=type]", $("#editor")).onchange = resource;
