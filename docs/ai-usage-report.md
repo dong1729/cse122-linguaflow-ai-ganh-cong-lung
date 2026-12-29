@@ -88,3 +88,5 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [Prompt 155](prompts-log.md#prompt-155) · 28/12/2026 20:31:58 +0700 · Claude kiểm tra T01–T05 theo hướng dẫn SV2, sửa tìm kiếm không dấu, liên kết Xem bài nộp và trạng thái trống ở commit fab99c3. Phú cần tự lặp lại, giải thích mã và quay OBS.
 
 - [Prompt 156](prompts-log.md#prompt-156) · 28/12/2026 20:59:03 +0700 · Claude sửa thông báo lỗi tràn ngang ở 390 px (commit 13c6796), thêm kiểm thử và đặt lịch rà soát 8 tiếng. Phú cần tự lặp lại và giải thích.
+
+- [Prompt 157](prompts-log.md#prompt-157) · 29/12/2026 23:11:03 +0700 · Claude sửa 4 lỗi ở màn giảng viên (nộp muộn, thẻ và bài giao dùng bộ từ đã lưu trữ, sinh viên bị khóa), thêm kiểm thử. Phú cần tự lặp lại và giải thích.

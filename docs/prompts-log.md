@@ -218,3 +218,12 @@
 - AI (Claude) đã làm — Đặt lịch rà soát 06:00, 14:00, 22:00 trên máy của Phú. Tìm nguyên nhân lỗi tràn ngang lúc có lúc không ở màn báo lỗi 390 px: địa chỉ tệp dài trong .error-note không xuống dòng. Sửa ở commit 13c6796, kiểm thử tách commit riêng. Gộp thử dev vào nhánh PR 6 trên máy, chưa đẩy được vì GitHub yêu cầu quyền workflow.
 - Kết quả — Kịch bản shared-coursework thất bại trên CSS cũ, đạt 6 lần liên tiếp trên CSS mới.
 - Nhóm kiểm chứng — Chặn tải js/modules/teacher.js trong DevTools ở 390 px rồi xem thông báo lỗi; giải thích overflow-wrap.
+
+<a id="prompt-157"></a>
+## Prompt 157 · 29/12/2026 23:11:03 +0700 (thời điểm ghi) · Màn giảng viên T01, T02, T04, T05
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — cập nhật tiếp commit với các thứ cho tôi
+- Cách hiểu — Rà soát tiếp từ dev mới nhất (sau khi PR 6 và PR 17 đã gộp), sửa lỗi thật, mỗi lỗi một commit, đẩy lên feature/sv2-teacher.
+- AI (Claude) đã làm — Sửa 4 lỗi đã tái hiện: nhãn nộp muộn ở Tổng quan tính sai sau khi sửa hạn (aaaf0ad); sửa thẻ làm thẻ rời bộ từ đã lưu trữ (bc361eb); gia hạn bài giao làm mất học liệu đã lưu trữ (a92116a); không lưu được bài giao khi sinh viên đã nộp bị khóa tài khoản, tên bị để trống (b64b308). Thêm 3 kiểm thử Node và kịch bản tests/browser/teacher-edits.cjs.
+- Kết quả — Windows, Node 26: npm test 296/296 đạt; teacher-edits.cjs đạt 5/5 trên mã mới, trên dev cũ có 4 kiểm tra thất bại; shared-coursework.cjs đạt. Kịch bản mới chưa chạy trong CI vì chưa thêm vào workflow. Nhãn nộp muộn chỉ kiểm bằng kiểm thử Node.
+- Nhóm kiểm chứng — Phú lưu trữ một bộ từ rồi sửa thẻ, gia hạn bài giao có bộ từ đó; giải thích vì sao dùng brief.dueAt và vì sao máy chủ chỉ nới điều kiện cho sinh viên, học liệu đã có sẵn trong bài. SV1 review PR.
