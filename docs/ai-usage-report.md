@@ -38,6 +38,10 @@ Kết quả và giới hạn kiểm tra nằm trong [báo cáo Mốc 2](mileston
 
 - [Prompt 138](prompts-log.md#prompt-138) · 20/12/2026 21:36:15 +0700 · Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub. Nhóm cần kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
 
+- [Prompt 139](prompts-log.md#prompt-139) · 26/12/2026 23:41:46 +0700 · Claude sửa nền tối khu Tự học, lệnh dựng demo trên Windows, bật hộp thư thử, thêm lớp mẫu cho giảng viên và bổ sung tài liệu README dẫn tới. 289/290 kiểm thử đạt, 1 bỏ qua. Mã do AI viết theo yêu cầu của PHAM XUAN PHU; cần sinh viên đọc hiểu, tự sửa thêm và thành viên khác review.
+
+- [Prompt 140](prompts-log.md#prompt-140) · 26/12/2026 23:55:05 +0700 · Claude sửa kích thước mũi tên ở trang Ngữ pháp, ghi chú thích trong CSS và giải thích từng commit trong mô tả PR #6. Nhóm cần đọc hiểu và tự trình bày lại.
+
 ### Rà soát 28/12/2026
 
 - [Prompt 144](prompts-log.md#prompt-144) · AI đối chiếu thông báo khóa sớm với LMS và kiểm tra trang demo.
@@ -80,3 +84,7 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
+
+- [Prompt 155](prompts-log.md#prompt-155) · 28/12/2026 20:31:58 +0700 · Claude kiểm tra T01–T05 theo hướng dẫn SV2, sửa tìm kiếm không dấu, liên kết Xem bài nộp và trạng thái trống ở commit fab99c3. Phú cần tự lặp lại, giải thích mã và quay OBS.
+
+- [Prompt 156](prompts-log.md#prompt-156) · 28/12/2026 20:59:03 +0700 · Claude sửa thông báo lỗi tràn ngang ở 390 px (commit 13c6796), thêm kiểm thử và đặt lịch rà soát 8 tiếng. Phú cần tự lặp lại và giải thích.

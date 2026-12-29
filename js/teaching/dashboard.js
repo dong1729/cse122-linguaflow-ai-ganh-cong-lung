@@ -7,6 +7,7 @@ import {
   stat,
   options,
   empty,
+  showEmpty,
   chart,
 } from "../ui.js";
 import { classOverview, SKILLS } from "../domain/analytics.js";
@@ -75,9 +76,19 @@ export function teacherDashboard({ api, user }) {
           (state === "overdue" && r.overdue > 0)) &&
         (!skill || r.weak.some((s) => s.key === skill)),
     );
-    $("#class-table").innerHTML = rows.length
-      ? `<table><thead><tr><th>Sinh viên</th><th>Hoàn thành</th><th>Chưa nộp / muộn</th><th>Điểm TB</th><th>Cảnh báo sớm</th></tr></thead><tbody>${rows.map((r) => `<tr><td><button class="text-button" data-student="${r.student.id}">${esc(r.student.name)}</button><small>${esc(r.student.level)}</small></td><td>${r.submitted}/${r.assigned} · ${r.completion}%</td><td>${r.missing} / ${r.late}<small>${r.overdue} bài đã quá hạn</small></td><td>${r.average ?? "—"}</td><td>${r.weak.length ? r.weak.map((s) => `<span class="badge amber">${s.label} ${s.score}/10</span>`).join(" ") : '<span class="small muted">Chưa có cảnh báo điểm</span>'}</td></tr>`).join("")}</tbody></table>`
-      : empty("Không có sinh viên phù hợp");
+    if (rows.length)
+      $("#class-table").innerHTML = `<table><thead><tr><th>Sinh viên</th><th>Hoàn thành</th><th>Chưa nộp / muộn</th><th>Điểm TB</th><th>Cảnh báo sớm</th></tr></thead><tbody>${rows.map((r) => `<tr><td><button class="text-button" data-student="${r.student.id}">${esc(r.student.name)}</button><small>${esc(r.student.level)}</small></td><td>${r.submitted}/${r.assigned} · ${r.completion}%</td><td>${r.missing} / ${r.late}<small>${r.overdue} bài đã quá hạn</small></td><td>${r.average ?? "—"}</td><td>${r.weak.length ? r.weak.map((s) => `<span class="badge amber">${s.label} ${s.score}/10</span>`).join(" ") : '<span class="small muted">Chưa có cảnh báo điểm</span>'}</td></tr>`).join("")}</tbody></table>`;
+    else
+      showEmpty(
+        $("#class-table"),
+        ["#class-search", "#class-state", "#class-skill"],
+        {
+          noMatch: "Không có sinh viên phù hợp",
+          title: "Chưa có sinh viên được giao bài",
+          text: "Giao bài đầu tiên để theo dõi tiến độ của lớp.",
+        },
+        list,
+      );
     $$("[data-student]").forEach(
       (b) =>
         (b.onclick = () => {

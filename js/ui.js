@@ -106,8 +106,29 @@ export const badge = (status) =>
 export const empty = (
   title = "Chưa có dữ liệu",
   text = "Thử thay đổi bộ lọc hoặc tạo bản ghi đầu tiên.",
+  action = "",
 ) =>
-  `<div class="empty"><div class="symbol">${icon("inbox")}</div><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+  `<div class="empty"><div class="symbol">${icon("inbox")}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
+// Danh sách trống có hai nguyên nhân: bộ lọc không khớp, hoặc chưa có dữ liệu.
+// Trường hợp đầu có nút xóa bộ lọc, trường hợp sau chỉ ra việc cần làm.
+export function showEmpty(box, filters, { noMatch, title, text }, render) {
+  if (!filters.some((s) => $(s)?.value)) {
+    box.innerHTML = empty(title, text);
+    return;
+  }
+  box.innerHTML = empty(
+    noMatch,
+    "Thử từ khóa khác hoặc xóa bộ lọc để xem lại toàn bộ danh sách.",
+    '<button class="btn mt" type="button" data-clear-filters>Xóa bộ lọc</button>',
+  );
+  $("[data-clear-filters]", box).onclick = () => {
+    filters.forEach((s) => {
+      if ($(s)) $(s).value = "";
+    });
+    render();
+    $(filters[0]).focus();
+  };
+}
 export const link = (slug, text, primary = false) =>
   `<a class="btn ${primary ? "primary" : ""}" href="${href(slug)}">${text}</a>`;
 export const heading = (title, subtitle, action = "", eyebrow = "") =>

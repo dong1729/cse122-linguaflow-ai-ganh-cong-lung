@@ -15,7 +15,7 @@ function copy(name) {
   if (file.isSymbolicLink()) throw Error("Không cho phép liên kết " + name);
   if (file.isDirectory()) {
     for (const child of fs.readdirSync(filename)) {
-      if (!child.startsWith(".")) copy(path.join(name, child));
+      if (!child.startsWith(".")) copy(name + "/" + child); // Luôn dùng / để các điều kiện bên dưới đúng cả trên Windows.
     }
     return;
   }
