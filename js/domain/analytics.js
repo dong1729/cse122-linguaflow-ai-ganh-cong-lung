@@ -5,6 +5,9 @@ export const SKILLS = {
   speaking: "Nói",
   writing: "Viết",
 };
+// Máy chủ không gửi tài khoản đã khóa cho giảng viên, nên tên có thể không còn.
+export const studentName = (db, id) =>
+  db.users.find((u) => u.id === id)?.name || `Tài khoản đã khóa #${id}`;
 export const mean = (values) =>
   values.length
     ? Math.round((values.reduce((s, n) => s + n, 0) / values.length) * 10) / 10

@@ -13,7 +13,7 @@ import {
   toast,
   busy,
 } from "../ui.js";
-import { SKILLS } from "../domain/analytics.js";
+import { SKILLS, studentName } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
 import { isLate } from "../domain/assessment.js";
 import { mountAI } from "../components/ai-panel.js";
@@ -38,7 +38,7 @@ export function teacherGrading({ api, user, cleanup }) {
         u = db.users.find((u) => u.id === s.studentId);
       return (
         a?.teacherId === user.id &&
-        searchable(`${a.title} ${u?.name} ${u?.email}`).includes(term) &&
+        searchable(`${a.title} ${studentName(db, s.studentId)} ${u?.email || ""}`).includes(term) &&
         (!state || state === "late"
           ? !state || isLate(s, s.brief || a)
           : s.status === state) &&
@@ -49,7 +49,7 @@ export function teacherGrading({ api, user, cleanup }) {
       $("#grade-list").innerHTML = rows
           .map((s) => {
             const a = db.assignments.find((a) => a.id === s.assignmentId);
-            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(db.users.find((u) => u.id === s.studentId)?.name)}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
+            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("");
     else
@@ -80,7 +80,7 @@ export function teacherGrading({ api, user, cleanup }) {
     const a={keywords:[],targetWords:80,...current,...sub.brief};
     const when=value=>new Date(value).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
     $("#grade-detail").innerHTML =
-      `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(a.title)}</h2><p>${esc(db.users.find((u) => u.id === sub.studentId)?.name)}</p><details><summary>Đề bài lúc nộp · phiên bản ${Number(a.revision)||1}</summary><p>${esc(a.description||a.title)}</p>
+      `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(a.title)}</h2><p>${esc(studentName(db, sub.studentId))}</p><details><summary>Đề bài lúc nộp · phiên bản ${Number(a.revision)||1}</summary><p>${esc(a.description||a.title)}</p>
       <p>Hạn ${when(a.dueAt)} · ${isLate(sub,a)?"Nộp muộn":"Đúng hạn"}</p>
       ${(sub.earlier||[]).map(x=>`<p>Lần ${Number(x.attempt)} · ${when(x.submittedAt)} · ${Number(x.chars)} ký tự</p>`).join("")}</details>
       <p class="small">Lần nộp ${Number(sub.attempt)||1} · ${when(sub.submittedAt)}</p>
