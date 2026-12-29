@@ -25,6 +25,9 @@ LINGUAFLOW · CSE122 · BTL-07 · Campus CMS
    0:04 The library is on the left.
    Kiểm tra mốc kết thúc cuối cùng trước khi lưu. Nếu không nhập thời lượng,
    phần mềm ước tính dòng cuối kéo dài 4 giây.
+   Giảng viên demo có sẵn lớp mẫu ở lần chạy đầu. Học viên mẫu chỉ để hiển thị, không đăng nhập.
+   Thử đăng ký mới bằng email đuôi @example.test. Thư xác minh hiện ngay trên trang,
+   không gửi ra ngoài. Quản trị hoặc giảng viên duyệt ở mục Hồ sơ đầu vào.
 5. Thử giảng viên giao bài, sinh viên nộp, giảng viên chấm rồi sinh viên xem phản hồi.
    Dừng bằng Ctrl+C. Mở lại cùng cách để giữ dữ liệu. Nếu cổng bận, dừng phiên cũ.
    Dữ liệu Node nằm trong local-data/team. Mỗi máy có dữ liệu riêng.

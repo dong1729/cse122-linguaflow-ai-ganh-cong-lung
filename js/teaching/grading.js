@@ -7,6 +7,8 @@ import {
   field,
   textarea,
   empty,
+  showEmpty,
+  searchable,
   badge,
   toast,
   busy,
@@ -25,34 +27,42 @@ export function teacherGrading({ api, user, cleanup }) {
       "Phản hồi có căn cứ, điểm do bạn quyết định",
       "AI chỉ phân tích bản viết/kịch bản. Chấp nhận gợi ý chưa công bố điểm.",
     ) +
-    `<div class="toolbar"><input id="grade-search" aria-label="Tìm bài nộp" placeholder="Tên sinh viên hoặc bài tập…"><select id="grade-state" aria-label="Trạng thái bài nộp"><option value="">Tất cả bài</option><option value="pending" selected>Chờ chấm</option><option value="graded">Đã chấm</option><option value="late">Nộp muộn</option></select><select id="grade-skill" aria-label="Kỹ năng chấm"><option value="">Tất cả kỹ năng</option>${options(Object.entries(SKILLS).map(([id, name]) => ({ id, name })))}</select></div><div class="grid two"><section id="grade-list" class="stack"></section><section class="card" id="grade-detail">${empty("Chọn bài cần chấm")}</section></div>`;
+    `<div class="toolbar"><input id="grade-search" aria-label="Tìm bài nộp" placeholder="Tên, email sinh viên hoặc bài tập…"><select id="grade-state" aria-label="Trạng thái bài nộp"><option value="">Tất cả bài</option><option value="pending" selected>Chờ chấm</option><option value="graded">Đã chấm</option><option value="late">Nộp muộn</option></select><select id="grade-skill" aria-label="Kỹ năng chấm"><option value="">Tất cả kỹ năng</option>${options(Object.entries(SKILLS).map(([id, name]) => ({ id, name })))}</select></div><div class="grid two"><section id="grade-list" class="stack"></section><section class="card" id="grade-detail">${empty("Chọn bài cần chấm", "Bấm một bài trong danh sách để đọc, cho điểm và phản hồi.")}</section></div>`;
   function list() {
     const db = api.snapshot(),
-      term = $("#grade-search").value.toLowerCase(),
+      term = searchable($("#grade-search").value),
       state = $("#grade-state").value,
-      skill = $("#grade-skill").value,
-      student = Number(new URLSearchParams(location.search).get("student"));
+      skill = $("#grade-skill").value;
     const rows = db.submissions.filter((s) => {
       const a = db.assignments.find((a) => a.id === s.assignmentId),
         u = db.users.find((u) => u.id === s.studentId);
       return (
         a?.teacherId === user.id &&
-        (!student || s.studentId === student) &&
-        `${a.title} ${u?.name}`.toLowerCase().includes(term) &&
+        searchable(`${a.title} ${u?.name} ${u?.email}`).includes(term) &&
         (!state || state === "late"
           ? !state || isLate(s, s.brief || a)
           : s.status === state) &&
         (!skill || a.type === skill)
       );
     });
-    $("#grade-list").innerHTML = rows.length
-      ? rows
+    if (rows.length)
+      $("#grade-list").innerHTML = rows
           .map((s) => {
             const a = db.assignments.find((a) => a.id === s.assignmentId);
             return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(db.users.find((u) => u.id === s.studentId)?.name)}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
-          .join("")
-      : empty("Không có bài phù hợp");
+          .join("");
+    else
+      showEmpty(
+        $("#grade-list"),
+        ["#grade-search", "#grade-state", "#grade-skill"],
+        {
+          noMatch: "Không có bài phù hợp",
+          title: "Chưa có bài nộp",
+          text: "Bài sinh viên nộp sẽ xuất hiện tại đây.",
+        },
+        list,
+      );
     $$("[data-submission]").forEach(
       (b) => (b.onclick = () => open(Number(b.dataset.submission))),
     );
@@ -198,6 +208,14 @@ export function teacherGrading({ api, user, cleanup }) {
   $("#grade-state").onchange = list;
   $("#grade-skill").onchange = list;
   cleanup(() => player?.dispose());
+  // Mở từ trang Tổng quan (?student=ID): điền email vào ô tìm để giảng viên thấy
+  // đang lọc theo ai, và bỏ mặc định "Chờ chấm" để hiện cả bài đã chấm.
+  const studentId = Number(new URLSearchParams(location.search).get("student")),
+    student = api.snapshot().users.find((u) => u.id === studentId);
+  if (student) {
+    $("#grade-search").value = student.email || student.name;
+    $("#grade-state").value = "";
+  }
   list();
   const id = Number(new URLSearchParams(location.search).get("submission"));
   if (id) open(id);

@@ -105,6 +105,24 @@
 - AI đã làm — Tiếp tục sửa và review PR #5. Bản sạch cb9588d đạt 289 kiểm thử Node, 58 lượt mở trang với 6 phiên Cốc Cốc và kiểm thử CMS. Kiểm tra cú pháp 324 tệp. Lập [biên bản](final/report.md), ma trận quyền, bảng lỗi và gói ảnh. Đã sao lưu, thử phục hồi riêng và chạy lại máy chủ 5207. Tại thời điểm ghi, PR chờ bước xác nhận merge trên GitHub.
 - Nhóm kiểm chứng — Kiểm tra trạng thái PR trên GitHub, nội dung, thiết bị thật, Figma, video OBS và LMS. Chưa xác nhận sinh viên tự sửa hoặc phê duyệt.
 
+<a id="prompt-139"></a>
+## Prompt 139 · 26/12/2026 23:41:46 +0700 (thời điểm ghi) · Mốc 3 · nhánh feature/sv2-review-fixes
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — hãy commit thêm vào link đấy và  hãy nhập vai là một người giám khảo chấm và bạn cần xem đang thiếu những cái gì rồi đưa ra ý kiến để tôi duyệt xem có được không
+- Người dùng · Nguyên văn, sau khi xem 5 đề xuất — cập nhật cho tôi cả commit
+- Người dùng · Nguyên văn, xác nhận làm cả 5 mục qua fork và PR — ok
+- AI (Claude) đã làm — Sửa js/session-ui.js để nền tối khu Tự học dùng đúng màu; sửa đường dẫn trong scripts/build-demo.mjs trên Windows; bật hộp thư thử trong scripts/start-team.mjs; thêm scripts/demo-class.mjs và tests/demo-class.test.mjs; cập nhật README, DOC-TRUOC.txt và bổ sung tài liệu Mốc 1 cùng wireframe mà README dẫn tới.
+- Kết quả — npm test trên Windows có 290 kiểm thử, 289 đạt, 1 bỏ qua. Đã mở các màn sinh viên và giảng viên ở 1440 px, 390 px, sáng và tối; đăng ký thử từ bài đánh giá tới đăng nhập; chạy lại kịch bản classroom, signin, study-campus. Chưa thử thiết bị thật, macOS và Docker.
+- Nhóm kiểm chứng — Đọc hiểu từng commit, tự sửa thêm phần của mình, thành viên khác review PR trước khi gộp. Rà lại câu tiếng Anh trong lớp mẫu. Tài liệu Mốc 1 bổ sung là bản ghi ngày 02–05/12/2026.
+
+<a id="prompt-140"></a>
+## Prompt 140 · 26/12/2026 23:55:05 +0700 (thời điểm ghi) · Mốc 3 · PR #6
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — sửa commit nưã ghi chú thích vào đấy
+- AI (Claude) đã làm — Hiểu là sửa tiếp lỗi mũi tên quá to ở trang Ngữ pháp khu Tự học và ghi chú thích. Đặt kích thước cho .gram-head .chev trong assets/member-experience/css/tools.css kèm chú thích tiếng Việt. Thêm phần giải thích từng commit vào mô tả PR #6, không viết lại lịch sử commit.
+- Kết quả — Mũi tên còn 16 × 16 px ở 1440 px (sáng, tối) và 390 px, bấm mở chủ điểm được, không tràn ngang.
+- Nhóm kiểm chứng — Mở trang Ngữ pháp, đọc chú thích và tự giải thích lại từng commit.
+
 <a id="prompt-144"></a>
 ## Prompt 144 · 28/12/2026 10:59:17 +0700 (ghi nhận) · Mốc 3–4 · LMS
 
@@ -182,3 +200,21 @@
 - Codex — Đọc mã, xem 10 ảnh cũ, bổ sung kiểm thử ở [PR 15](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/15), commit b8080e3. [CI 52258862596](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions/runs/52258862596) đạt test, roles, render. Trong campus-viewport-checks (7 ngày), tìm T01–T05 ở 390 và 1440 px. T01 có lớp, tìm rỗng, chặn tải module để kiểm tra đang tải và lỗi rồi tải lại. T02 tạo bộ từ, T03 mở form quiz, T04 đặt hạn, T05 chấm và xác nhận sinh viên nhận 8,5 cùng phản hồi. Không thấy tràn ngang toàn trang ở các điểm đo. Chưa kiểm tra lưu quiz trong kịch bản này.
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
+
+<a id="prompt-155"></a>
+## Prompt 155 · 28/12/2026 20:31:58 +0700 (thời điểm ghi) · LF-M2-02 · T01–T05
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — đọc file này và làm theo tất cả các mục trong file cho tôi r đẩy lên github tôi đang mở lưu ý nhớ cả commit
+- Tệp kèm — LinguaFlow_SV2_Phu_GitHub_VSCode.pdf, hướng dẫn 19 bước cho SV2.
+- AI (Claude) đã làm — Tạo nhánh feature/sv2-teacher từ dev, đi qua T01–T05 bằng Chrome tự động trên dữ liệu tách biệt. Tái hiện và sửa ba lỗi ở commit fab99c3: T04/T05 không tìm được khi gõ không dấu; nút Xem bài nộp báo trống khi sinh viên chỉ có bài đã chấm; danh sách trống hướng dẫn sai và thiếu nút xóa bộ lọc.
+- Kết quả — Kịch bản tests/browser/shared-coursework.cjs thất bại trên mã cũ, đạt trên mã mới. Không thấy tràn ngang ở 360, 390, 768, 1440 px. npm test trên Windows, Node 26: 292 kiểm thử, 291 đạt, 1 lỗi demo-export đã có sẵn trên dev, bản sửa nằm ở PR 6.
+- Nhóm kiểm chứng — Phú tự lặp lại các bước trên trình duyệt, giải thích showEmpty() và searchable(), quay OBS. SV1 review PR.
+
+<a id="prompt-156"></a>
+## Prompt 156 · 28/12/2026 20:59:03 +0700 (thời điểm ghi) · PR 6, PR 17
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — cứ mỗi 8 tiếng lại cập nhật lại commit với ra soát  xem có lỗi với các vấn đề thì xem lại giúp tôi và nếu có sáng kiến mới thì nhớ bảo tôi để tôi xem duyệt thì mới làm
+- Người dùng · Nguyên văn — chỗ nào xung đột xử lí lỗi luôn với commit càng nhiều càng tốt
+- AI (Claude) đã làm — Đặt lịch rà soát 06:00, 14:00, 22:00 trên máy của Phú. Tìm nguyên nhân lỗi tràn ngang lúc có lúc không ở màn báo lỗi 390 px: địa chỉ tệp dài trong .error-note không xuống dòng. Sửa ở commit 13c6796, kiểm thử tách commit riêng. Gộp thử dev vào nhánh PR 6 trên máy, chưa đẩy được vì GitHub yêu cầu quyền workflow.
+- Kết quả — Kịch bản shared-coursework thất bại trên CSS cũ, đạt 6 lần liên tiếp trên CSS mới.
+- Nhóm kiểm chứng — Chặn tải js/modules/teacher.js trong DevTools ở 390 px rồi xem thông báo lỗi; giải thích overflow-wrap.
