@@ -39,3 +39,22 @@ test("nộp muộn tính theo hạn lúc nộp, không theo hạn giảng viên 
   delete db.submissions[0].brief;
   assert.equal(classOverview(db, 5).rows[0].late, 1);
 });
+
+test("sửa được bài giao khi học liệu đính kèm đã lưu trữ", () =>
+  withStore(async (store, account) => {
+    const t = await account("Teacher", "teacher"), a = await account("Learner", "student"), c = store.courses;
+    c.write(t, [{ entity: "vocabSets", values: { title: "Old deck" } }, { entity: "vocabSets", values: { title: "Other deck" } }]);
+    const set = c.snapshot(t).vocabSets.find((s) => s.title === "Old deck");
+    const other = c.snapshot(t).vocabSets.find((s) => s.title === "Other deck");
+    c.write(t, [{ entity: "assignments", values: {
+      title: "Learn deck", type: "vocabulary", studentIds: [a.id], dueAt: later(1), resourceId: set.id, resourceType: "vocabSets" } }]);
+    const row = c.snapshot(t).assignments[0];
+    for (const s of [set, other]) c.write(t, [{ entity: "vocabSets", values: { id: s.id, status: "archived" } }]);
+
+    c.write(t, [{ entity: "assignments", values: { ...row, dueAt: later(3) } }]);
+    const saved = c.snapshot(t).assignments[0];
+    assert.equal(saved.resourceId, set.id);
+    assert.notEqual(saved.dueAt, row.dueAt);
+    // Vẫn không được gắn mới một học liệu đã lưu trữ.
+    assert.throws(() => c.write(t, [{ entity: "assignments", values: { ...saved, resourceId: other.id } }]), { status: 403 });
+  }));
