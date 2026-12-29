@@ -160,7 +160,8 @@ export async function renderTeacher(page, ctx) {
           select(
             "setId",
             "Bộ từ",
-            mine("vocabSets").filter((s) => s.status === "active"),
+            // Giữ bộ hiện tại dù đã lưu trữ, nếu không thẻ sẽ tự chuyển sang bộ đầu danh sách.
+            mine("vocabSets").filter((s) => s.status === "active" || s.id === row.setId),
             row.setId,
             "required",
           ) +
