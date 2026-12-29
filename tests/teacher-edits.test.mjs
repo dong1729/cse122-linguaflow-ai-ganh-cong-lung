@@ -58,3 +58,20 @@ test("sửa được bài giao khi học liệu đính kèm đã lưu trữ", ()
     // Vẫn không được gắn mới một học liệu đã lưu trữ.
     assert.throws(() => c.write(t, [{ entity: "assignments", values: { ...saved, resourceId: other.id } }]), { status: 403 });
   }));
+
+test("sửa được bài giao khi một sinh viên đã nộp rồi bị khóa tài khoản", () =>
+  withStore(async (store, account) => {
+    const admin = await account("Admin", "admin"), t = await account("Teacher", "teacher");
+    const a = await account("Learnera", "student"), b = await account("Learnerb", "student"), out = await account("Outsider", "student");
+    const c = store.courses;
+    c.write(t, [{ entity: "assignments", values: { title: "Essay", type: "writing", studentIds: [a.id, b.id], dueAt: later(1) } }]);
+    const row = c.snapshot(t).assignments[0];
+    c.write(a, [{ entity: "submissions", values: { assignmentId: row.id, text: "I write about my campus life and study habits every week." } }]);
+    for (const x of [a, out]) await store.saveAccount(admin, { id: x.id, status: "disabled" });
+
+    c.write(t, [{ entity: "assignments", values: { ...row, dueAt: later(3) } }]);
+    assert.deepEqual(c.snapshot(t).assignments[0].studentIds, [a.id, b.id]);
+    // Tài khoản khóa chưa từng được giao thì vẫn bị từ chối.
+    const latest = c.snapshot(t).assignments[0];
+    assert.throws(() => c.write(t, [{ entity: "assignments", values: { ...latest, studentIds: [a.id, b.id, out.id] } }]), { status: 403 });
+  }));

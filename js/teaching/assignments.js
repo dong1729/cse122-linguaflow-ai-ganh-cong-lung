@@ -15,7 +15,7 @@ import {
   showModal,
 } from "../ui.js";
 import { sharedBackend } from "../services/shared-backend.js";
-import { SKILLS } from "../domain/analytics.js";
+import { SKILLS, studentName } from "../domain/analytics.js";
 import { keywordsFrom, isLate } from "../domain/assessment.js";
 // The editor labels the fields in Vietnam time, including for teachers abroad.
 const vietnamTime = {timeZone:"Asia/Ho_Chi_Minh"};
@@ -38,6 +38,9 @@ export function teacherAssignments({ api, user }) {
     const db = api.snapshot(),
       students = db.users.filter(
         (u) => u.role === "student" && u.status === "active",
+      ),
+      lockedIds = (row.studentIds || []).filter(
+        (id) => !students.some((s) => s.id === id),
       );
     showModal(
       row.id ? "Sửa bài giao" : "Giao bài theo kỹ năng",
@@ -68,7 +71,7 @@ export function teacherAssignments({ api, user }) {
           "datetime-local",
           "required",
         ) +
-        `<div class="grid two">${field("targetWords", "Số từ mục tiêu", row.targetWords || 80, "number", 'required min="10" max="1500"')}${field("keywords", "Từ khóa bắt buộc (phân cách dấu phẩy)", (row.keywords || []).join(", "), "text", 'maxlength="300"')}</div><label class="inline-check"><input name="allowLate" type="checkbox" ${row.allowLate ? "checked" : ""}>Cho phép nộp muộn (vẫn gắn nhãn cảnh báo)</label><div id="assignment-resource"></div><fieldset><legend>Giao cho sinh viên</legend>${students.map((s) => `<label class="option"><input name="student-${s.id}" type="checkbox" ${(row.studentIds || []).includes(s.id) ? "checked" : ""}>${esc(s.name)} · ${esc(s.level)}${s.classId?" · "+esc(s.classId):""}</label>`).join("")}</fieldset>` +
+        `<div class="grid two">${field("targetWords", "Số từ mục tiêu", row.targetWords || 80, "number", 'required min="10" max="1500"')}${field("keywords", "Từ khóa bắt buộc (phân cách dấu phẩy)", (row.keywords || []).join(", "), "text", 'maxlength="300"')}</div><label class="inline-check"><input name="allowLate" type="checkbox" ${row.allowLate ? "checked" : ""}>Cho phép nộp muộn (vẫn gắn nhãn cảnh báo)</label><div id="assignment-resource"></div><fieldset><legend>Giao cho sinh viên</legend>${students.map((s) => `<label class="option"><input name="student-${s.id}" type="checkbox" ${(row.studentIds || []).includes(s.id) ? "checked" : ""}>${esc(s.name)} · ${esc(s.level)}${s.classId?" · "+esc(s.classId):""}</label>`).join("")}${lockedIds.map((id) => `<label class="option"><input name="student-${id}" type="checkbox" checked>${esc(studentName(db, id))} · không còn hoạt động</label>`).join("")}</fieldset>` +
         select(
           "status",
           "Trạng thái",
@@ -185,7 +188,7 @@ export function teacherAssignments({ api, user }) {
             return `<section class="card"><div class="card-head"><div><span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span> ${badge(a.status)}<h2 class="mt">${esc(a.title)}</h2></div><button class="btn" data-edit="${a.id}" ${a.restrictedRoster?"disabled":""}>${a.restrictedRoster?"Danh sách đã đổi lớp · chỉ xem":"Sửa bài giao"}</button></div><p>${esc(a.description)}</p><div class="row between small"><span>Hạn ${new Date(a.dueAt).toLocaleString("vi-VN",vietnamTime)}</span><strong>${subs.length}/${a.studentIds.length} đã nộp</strong></div><p class="small muted">Từ khóa: ${esc((a.keywords||[]).join(", ") || "Không bắt buộc")} · ${a.targetWords} từ · ${a.allowLate ? "Cho phép nộp muộn" : "Đóng khi hết hạn"}</p><details><summary>Trạng thái từng sinh viên</summary><div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Trạng thái</th><th>Điểm</th><th>Xem bài</th></tr></thead><tbody>${a.studentIds
               .map((id) => {
                 const sub = subs.find((s) => s.studentId === id);
-                return `<tr><td>${esc(db.users.find((u) => u.id === id)?.name)}</td><td>${sub ? badge(sub.status) : badge("notSubmitted")} ${isLate(sub, sub?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</td><td>${sub?.score ?? "—"}</td><td>${sub ? `<a class="btn sm" href="${href("teacher-grading")}?submission=${sub.id}">Chấm / xem</a>` : "—"}</td></tr>`;
+                return `<tr><td>${esc(studentName(db, id))}</td><td>${sub ? badge(sub.status) : badge("notSubmitted")} ${isLate(sub, sub?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</td><td>${sub?.score ?? "—"}</td><td>${sub ? `<a class="btn sm" href="${href("teacher-grading")}?submission=${sub.id}">Chấm / xem</a>` : "—"}</td></tr>`;
               })
               .join("")}</tbody></table></div></details></section>`;
           })
