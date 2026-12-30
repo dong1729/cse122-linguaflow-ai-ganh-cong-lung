@@ -186,7 +186,9 @@ export function dashboard({ api, user }) {
         );
     if (p)
       $("#complete-plan").onclick = async (e) => {
-        e.currentTarget.disabled = true;
+        // Giữ nút lại vì currentTarget thành null sau await.
+        const button = e.currentTarget;
+        button.disabled = true;
         try {
           const text = $("[name=reflection]").value.trim();
           if (text.length < 10)
@@ -218,7 +220,7 @@ export function dashboard({ api, user }) {
           renderSaved();
         } catch (err) {
           toast(err.message);
-          e.currentTarget.disabled = false;
+          button.disabled = false;
         }
       };
   }
