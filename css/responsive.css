@@ -72,3 +72,12 @@
   }
   .top-actions .btn-ghost { position: relative; }
 }
+
+/* Màn Người dùng: ở điện thoại mỗi tài khoản thành một khối, để nút thao tác không nằm ngoài màn hình. */
+@media (max-width: 640px) {
+  #app #users-table :is(table, tbody, td) { display: block; }
+  #app #users-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #app #users-table tr { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px 14px; padding: 16px 0; border-bottom: 1px solid var(--line, #dce5f5); }
+  #app #users-table td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  #app #users-table td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+}
