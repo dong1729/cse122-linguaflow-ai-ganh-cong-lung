@@ -727,7 +727,7 @@ LF.data = (function () {
         id: "u5", kicker: "Unit 5", title: "Thử thách cấp độ", sub: `Kiểm tra tổng hợp ${level}`,
         icon: "trophy", tone: "warm",
         lessons: [
-          { id: "l13", type: "checkpoint", title: "Bài kiểm tra cấp độ", meta: "15 phút · mở khoá huy hiệu", xp: 50 }
+          { id: "l13", type: "checkpoint", title: "Bài kiểm tra cấp độ", meta: "3 câu hỏi · khoảng 3 phút", xp: 50 }
         ]
       }
     ];
