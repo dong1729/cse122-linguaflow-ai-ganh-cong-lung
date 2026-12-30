@@ -1316,6 +1316,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (e.target.closest("[data-lumi]")) { openLumi(); return; }
 
-    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) panel.hidden = true;
+    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) {
+      panel.hidden = true;
+      document.querySelector("[data-notif-toggle]")?.setAttribute("aria-expanded", "false");
+    }
   });
 });
