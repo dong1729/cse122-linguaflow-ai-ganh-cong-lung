@@ -1354,8 +1354,9 @@ dialog::backdrop {
   .toolbar > :not(.sr-only) {
     width: 100% !important;
   }
-  .toolbar > input {
+  #app .toolbar > input {
     order: -1;
+    flex: 1 1 100%;
   }
   .toolbar > select {
     flex: 1 1 calc(50% - 8px);
