@@ -90,3 +90,5 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [Prompt 156](prompts-log.md#prompt-156) · 28/12/2026 20:59:03 +0700 · Claude sửa thông báo lỗi tràn ngang ở 390 px (commit 13c6796), thêm kiểm thử và đặt lịch rà soát 8 tiếng. Phú cần tự lặp lại và giải thích.
 
 - [Prompt 157](prompts-log.md#prompt-157) · 29/12/2026 23:11:03 +0700 · Claude sửa 4 lỗi ở màn giảng viên (nộp muộn, thẻ và bài giao dùng bộ từ đã lưu trữ, sinh viên bị khóa), thêm kiểm thử. Phú cần tự lặp lại và giải thích.
+
+- [Prompt 158](prompts-log.md#prompt-158) · 30/12/2026 09:11:53 +0700 · Claude bỏ dòng đồng tác giả Claude ở 6 commit chưa gộp theo yêu cầu của Phú; mã không đổi. Việc dùng AI vẫn được khai báo trong báo cáo này.
