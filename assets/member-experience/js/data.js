@@ -300,7 +300,7 @@ LF.data = (function () {
       keywords: ["check-in", "transfer", "arrive", "confirm", "late"],
       connectors: ["so", "however", "also", "because"],
       rubric: defaultWritingRubric,
-      sample: "Dear Sunrise Hotel,\n\nI have a reservation for two nights from 12 December. My flight arrives at 11 p.m., so I would like to check in late. Could you confirm that late check-in is available? I would also like to ask about an airport transfer and its price.\n\nThank you for your help.\n\nKind regards,\nMinh Anh"
+      sample: "Dear Sunrise Hotel,\n\nI have a reservation for two nights from 12 December. My flight arrives at 11 p.m., so I would like to check in late. Could you confirm that late check-in is available? I would also like to ask about an airport transfer and its price. I will be travelling alone with one suitcase.\n\nThank you for your help.\n\nKind regards,\nMinh Anh"
     },
     career: {
       id: "career", title: "Tin nhắn đổi lịch họp", level: "B1 – B2", genre: "email", targetMin: 60, targetMax: 90, xp: 25,
@@ -309,7 +309,7 @@ LF.data = (function () {
       keywords: ["meeting", "Monday", "prepare", "update", "blockers"],
       connectors: ["therefore", "because", "in addition", "if"],
       rubric: defaultWritingRubric,
-      sample: "Hi team,\n\nA quick update: Friday's planning meeting has moved to Monday at 10 a.m. in the same room. Please prepare one short update on your current work — what you finished, what is next, and any blockers. If Monday does not work for you, let me know by Thursday. I will share the agenda on Friday.\n\nThanks,\nMinh"
+      sample: "Hi team,\n\nA quick update: Friday's planning meeting has moved to Monday at 10 a.m. in the same room. Please prepare one short update on your current work — what you finished, what is next, and any blockers. The new time should suit everyone because the client call ends at nine. If Monday does not work for you, let me know by Thursday. I will share the agenda on Friday.\n\nThanks,\nMinh"
     },
     daily: {
       id: "daily", title: "Đánh giá quán cà phê", level: "B1", genre: "paragraph", targetMin: 60, targetMax: 90, xp: 25,
@@ -327,7 +327,7 @@ LF.data = (function () {
       keywords: ["feedback", "independent", "verify", "limitation", "improve"],
       connectors: ["however", "for example", "therefore", "although"],
       rubric: defaultWritingRubric,
-      sample: "Used carefully, digital feedback tools can help university students improve their writing speed and notice common mistakes. For example, instant draft checks highlight missing keywords and repetitive phrasing before submission. However, automated suggestions have clear limitations because they cannot judge deep reasoning or real-world context. Therefore, learners should always verify every correction against reliable dictionaries and class rubrics. Ultimately, independent review remains essential for lasting language progress."
+      sample: "Used carefully, digital feedback tools can help university students improve their writing speed and notice common mistakes. For example, instant draft checks highlight missing keywords and repetitive phrasing before submission. However, automated suggestions have clear limitations because they cannot judge deep reasoning or real-world context. Therefore, learners should always verify every correction against reliable dictionaries and class rubrics. Although these tools save a great deal of time, they should support careful thinking rather than replace it. Ultimately, independent review remains essential for lasting language progress."
     },
     exam: {
       id: "exam", title: "Đề xuất cải thiện không gian tự học tại trường", level: "B2 – C1", genre: "paragraph", targetMin: 90, targetMax: 140, xp: 35,
@@ -336,7 +336,7 @@ LF.data = (function () {
       keywords: ["evidence", "collaborate", "quiet", "schedule", "resource"],
       connectors: ["firstly", "moreover", "for instance", "as a result"],
       rubric: defaultWritingRubric,
-      sample: "Recent student feedback suggests that our library study area could better support independent English practice. Firstly, dividing the space into quiet reading zones and small discussion booths would allow learners to collaborate without disturbing others. Moreover, providing a weekly speaking schedule and curated listening resources would give students clearer direction. For instance, short peer-review sessions twice a week could build confidence before class presentations. As a result, more students would use the library consistently throughout the semester."
+      sample: "Recent student feedback suggests that our library study area could better support independent English practice. Firstly, dividing the space into quiet reading zones and small discussion booths would allow learners to collaborate without disturbing others. Moreover, providing a weekly speaking schedule and curated listening resources would give students clearer direction. For instance, short peer-review sessions twice a week could build confidence before class presentations. Evidence from a short monthly survey would then show which activities deserve more time. As a result, more students would use the library consistently throughout the semester."
     }
   };
 
