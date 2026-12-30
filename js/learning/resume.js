@@ -1,4 +1,4 @@
-import { href } from "../ui.js";
+import { href, dateTime } from "../ui.js";
 
 // W01 and W05 must point to the same accessible activity.
 export function resumeActivity(db,user) {
@@ -31,7 +31,7 @@ export function resumeActivity(db,user) {
   }else if(priorityDue){
     nextRoute=href("student-submission")+"?assignment="+upcoming.id;
     tag="BÀI ĐƯỢC GIAO";title=upcoming.title;
-    meta="Hạn "+new Date(upcoming.dueAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+    meta="Hạn "+dateTime(upcoming.dueAt);
     detail="Kiểm tra yêu cầu và bản nháp trước khi nộp.";action="Mở bài";
   }
   return { listening, listeningRoute, regular, step, finished, title, upcoming, nextRoute, meta, detail, action, tag };

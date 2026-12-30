@@ -9,6 +9,7 @@ import {
   textarea,
   celebrate,
   icon,
+  dateTime,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
 import { flashcardFace } from "../components/learning-views.js";
@@ -352,7 +353,7 @@ export function flashcards(ctx) {
       </div>
       ${modeTabs}
       ${stage}
-      <p class="center small muted">${studyMode === "flip" && !back ? "Lật thẻ, rồi chọn mức ghi nhớ để lên lịch ôn." : "Bạn nhớ từ này đến mức nào?"}${review?.nextReviewAt ? ` Lịch hiện tại: ${new Date(review.nextReviewAt).toLocaleString("vi-VN")}.` : ""}</p>
+      <p class="center small muted">${studyMode === "flip" && !back ? "Lật thẻ, rồi chọn mức ghi nhớ để lên lịch ôn." : "Bạn nhớ từ này đến mức nào?"}${review?.nextReviewAt ? ` Lịch hiện tại: ${dateTime(review.nextReviewAt)}.` : ""}</p>
       <div class="rating-grid">${RATINGS.map((r, i) => {
         const next = schedule(review || {}, r);
         return `<button class="btn rating ${r}" data-rating="${r}" ${studyMode==="flip"&&!back?"disabled":""}><strong>${i + 1} · ${["Quên","Khó","Nhớ","Dễ"][i]}</strong><small>${r === "again" ? "10 phút" : `${next.intervalDays} ngày`}</small></button>`;
@@ -375,7 +376,7 @@ export function flashcards(ctx) {
       currentId=null;
       const upcoming=[...db.cardReviews.map(r=>({...db.flashcards.find(c=>c.id===r.cardId),...r})),...db.personalWords]
         .filter(r=>round.has(sense(r))&&r.nextReviewAt).map(r=>Date.parse(r.nextReviewAt)).filter(Number.isFinite);
-      const date=upcoming.length?new Date(Math.min(...upcoming)).toLocaleString("vi-VN"):"Đang cập nhật";
+      const date=upcoming.length?dateTime(Math.min(...upcoming)):"Đang cập nhật";
       const learned=[...round.values()].filter(x=>x==="good"||x==="easy").length;
       $("#fc-study").innerHTML=`<section class="card" tabindex="-1" id="round-recap"><p class="eyebrow">Tổng kết lượt ôn</p><h2>Đã ôn ${round.size} thẻ</h2><p>${learned} thẻ đã nhớ · ${round.size-learned} thẻ cần luyện thêm</p><p>Ôn tiếp sớm nhất · ${esc(date)}</p><button class="btn primary" id="round-next">Tiếp tục ôn</button> <a class="btn" href="student-dashboard.html">Hôm nay</a></section>`;
       $("#fc-player").replaceChildren();
@@ -597,7 +598,7 @@ export function flashcards(ctx) {
       ? rows
           .map(
             (w) =>
-              `<div class="task"><div class="task-main"><div class="row between"><strong>${esc(w.word)}</strong><button type="button" class="btn sm" data-focus-personal="${w.id}">Ôn thẻ</button></div><p>${esc(w.meaning)}</p><small>${w.nextReviewAt ? `Ôn tiếp: ${new Date(w.nextReviewAt).toLocaleString("vi-VN")}` : "Cần ôn"}</small></div></div>`,
+              `<div class="task"><div class="task-main"><div class="row between"><strong>${esc(w.word)}</strong><button type="button" class="btn sm" data-focus-personal="${w.id}">Ôn thẻ</button></div><p>${esc(w.meaning)}</p><small>${w.nextReviewAt ? `Ôn tiếp: ${dateTime(w.nextReviewAt)}` : "Cần ôn"}</small></div></div>`,
           )
           .join("")
       : empty(

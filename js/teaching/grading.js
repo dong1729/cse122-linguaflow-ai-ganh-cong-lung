@@ -14,6 +14,7 @@ import {
   busy,
   isWide,
   showDetail,
+  dateTime,
 } from "../ui.js";
 import { SKILLS } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
@@ -83,7 +84,7 @@ export function teacherGrading({ api, user, cleanup }) {
       return;
     }
     const a={keywords:[],targetWords:80,...current,...sub.brief};
-    const when=value=>new Date(value).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+    const when=value=>dateTime(value);
     $("#grade-detail").innerHTML =
       `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(a.title)}</h2><p>${esc(db.users.find((u) => u.id === sub.studentId)?.name)}</p><details><summary>Đề bài lúc nộp · phiên bản ${Number(a.revision)||1}</summary><p>${esc(a.description||a.title)}</p>
       <p>Hạn ${when(a.dueAt)} · ${isLate(sub,a)?"Nộp muộn":"Đúng hạn"}</p>

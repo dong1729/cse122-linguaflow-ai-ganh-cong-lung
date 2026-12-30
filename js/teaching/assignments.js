@@ -13,6 +13,7 @@ import {
   badge,
   toast,
   showModal,
+  dateTime,
 } from "../ui.js";
 import { sharedBackend } from "../services/shared-backend.js";
 import { SKILLS } from "../domain/analytics.js";
@@ -175,7 +176,7 @@ export function teacherAssignments({ api, user }) {
       $("#assignments").innerHTML = rows
           .map((a) => {
             const subs = db.submissions.filter((s) => s.assignmentId === a.id);
-            return `<section class="card"><div class="card-head"><div><span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span> ${badge(a.status)}<h2 class="mt">${esc(a.title)}</h2></div><button class="btn" data-edit="${a.id}" ${a.restrictedRoster?"disabled":""}>${a.restrictedRoster?"Danh sách đã đổi lớp · chỉ xem":"Sửa bài giao"}</button></div><p>${esc(a.description)}</p><div class="row between small"><span>Hạn ${new Date(a.dueAt).toLocaleString("vi-VN",vietnamTime)}</span><strong>${subs.length}/${a.studentIds.length} đã nộp</strong></div><p class="small muted">Từ khóa: ${esc((a.keywords||[]).join(", ") || "Không bắt buộc")} · ${a.targetWords} từ · ${a.allowLate ? "Cho phép nộp muộn" : "Đóng khi hết hạn"}</p><details><summary>Trạng thái từng sinh viên</summary><div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Trạng thái</th><th>Điểm</th><th>Xem bài</th></tr></thead><tbody>${a.studentIds
+            return `<section class="card"><div class="card-head"><div><span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span> ${badge(a.status)}<h2 class="mt">${esc(a.title)}</h2></div><button class="btn" data-edit="${a.id}" ${a.restrictedRoster?"disabled":""}>${a.restrictedRoster?"Danh sách đã đổi lớp · chỉ xem":"Sửa bài giao"}</button></div><p>${esc(a.description)}</p><div class="row between small"><span>Hạn ${dateTime(a.dueAt)}</span><strong>${subs.length}/${a.studentIds.length} đã nộp</strong></div><p class="small muted">Từ khóa: ${esc((a.keywords||[]).join(", ") || "Không bắt buộc")} · ${a.targetWords} từ · ${a.allowLate ? "Cho phép nộp muộn" : "Đóng khi hết hạn"}</p><details><summary>Trạng thái từng sinh viên</summary><div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Trạng thái</th><th>Điểm</th><th>Xem bài</th></tr></thead><tbody>${a.studentIds
               .map((id) => {
                 const sub = subs.find((s) => s.studentId === id);
                 return `<tr><td>${esc(db.users.find((u) => u.id === id)?.name)}</td><td>${sub ? badge(sub.status) : badge("notSubmitted")} ${isLate(sub, sub?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</td><td>${sub?.score ?? "—"}</td><td>${sub ? `<a class="btn sm" href="${href("teacher-grading")}?submission=${sub.id}">Chấm / xem</a>` : "—"}</td></tr>`;

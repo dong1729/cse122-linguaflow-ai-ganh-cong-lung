@@ -16,6 +16,7 @@ import {
   textarea,
   icon,
   celebrate,
+  dateTime,
 } from "../ui.js";
 import { studentOverview, makePlan, startingChecklist } from "../domain/analytics.js";
 import { isLate } from "../domain/assessment.js";
@@ -90,7 +91,7 @@ export function dashboard({ api, user }) {
     </section>
     <aside class="card lf-coming"><a class="lf-goal-link" href="student-personal-learning.html#/profile">${minutes} phút · ${2*minutes} XP/ngày</a>
       <h2>${upcoming?esc(upcoming.title):"Ôn từ mỗi ngày"}</h2>
-      <a href="${upcoming?href("student-submission")+"?assignment="+upcoming.id:href("student-flashcard")}">${upcoming?"Hạn "+new Date(upcoming.dueAt).toLocaleString("vi-VN"):task?"Đã ôn "+task.value+"/"+task.goal+" thẻ":dueCount+" thẻ mới hoặc đến hạn"} →</a>
+      <a href="${upcoming?href("student-submission")+"?assignment="+upcoming.id:href("student-flashcard")}">${upcoming?"Hạn "+dateTime(upcoming.dueAt):task?"Đã ôn "+task.value+"/"+task.goal+" thẻ":dueCount+" thẻ mới hoặc đến hạn"} →</a>
       ${target?`<div><small>MỤC TIÊU · ${wallet.balance} XU</small><b>${target.title}</b>
        <progress max="${target.price}" value="${wallet.balance}" aria-label="Tiến độ đổi quà"></progress>
        <a href="student-personal-learning.html#/rewards?tab=shop&item=${target.id}">${wallet.balance>=target.price?"Đủ xu":"Thiếu "+(target.price-wallet.balance)+" xu"} · <span style="white-space:nowrap">Thử đồ →</span></a></div>`:""}
@@ -119,7 +120,7 @@ export function dashboard({ api, user }) {
         .slice(0, 4)
         .map(
           (a) =>
-            `<a class="task" href="${href("student-submission")}?assignment=${a.id}"><span class="task-icon">${icon("clipboard")}</span><div><h3>${esc(a.title)}</h3><p>Hạn ${new Date(a.dueAt).toLocaleString("vi-VN")}</p></div></a>`,
+            `<a class="task" href="${href("student-submission")}?assignment=${a.id}"><span class="task-icon">${icon("clipboard")}</span><div><h3>${esc(a.title)}</h3><p>Hạn ${dateTime(a.dueAt)}</p></div></a>`,
         )
         .join("") || empty("Không có bài chưa nộp")
     }</section><section class="card"><div class="card-head"><h2>Bài đã nộp & phản hồi</h2><a class="btn sm" href="${href("student-submission")}">Mở trang bài tập</a></div>${

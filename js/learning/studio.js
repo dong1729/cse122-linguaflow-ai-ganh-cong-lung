@@ -2,7 +2,7 @@ import {postcard} from "./postcard.js";
 import {figure,decorate} from "../components/wardrobe.js";
 import {wallet,readyCoins,transact,readWallet} from "../services/wallet.js";
 import {request} from "../services/shared-backend.js";
-import {esc} from "../ui.js";
+import {esc,dateTime} from "../ui.js";
 const tabs={earn:"Kiếm xu",shop:"Cửa hàng",closet:"Tủ đồ",history:"Lịch sử"};
 const slots={neck:"Khăn",body:"Áo",pin:"Ghim",scene:"Bối cảnh",frame:"Khung"};
 const button=(act,text,main=false,key="")=>`<button type="button" class="lf-btn${main?" lf-main":""}" data-do="${act}" data-key="${esc(key)}">${text}</button>`;
@@ -41,7 +41,7 @@ function earn(w){
 }
 function history(list,next){
   return `<section class="lf-panel"><h2>Biến động xu</h2>${list.map(e=>`<div class="lf-mission"><div><strong>${esc(e.label)}</strong>
-    <small>${new Date(e.stamp).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}</small></div>
+    <small>${dateTime(e.stamp)}</small></div>
     <div><strong>${e.amount>0?"+":""}${e.amount} xu</strong><small>Số dư ${e.balanceAfter}</small></div></div>`).join("")||"<p>Chưa có giao dịch. Bắt đầu với một bài nghe ngắn.</p>"}
     ${next?button("more","Xem thêm"):""}</section>`;
 }
