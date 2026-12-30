@@ -10,6 +10,7 @@ import {
   href,
   celebrate,
   nudge,
+  searchable,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
 import { gradeQuiz } from "../domain/assessment.js";
@@ -126,9 +127,7 @@ export function quizzes({ api, user, cleanup }) {
         (q) =>
           q.status === "active" &&
           (!school || (school === "grammar" ? q.category === school : q.school === school)) &&
-          q.title
-            .toLowerCase()
-            .includes($("#quiz-search").value.toLowerCase()) &&
+          searchable(q.title).includes(searchable($("#quiz-search").value)) &&
           (!$("#quiz-level").value || q.level === $("#quiz-level").value),
       );
     $("#quiz-list").innerHTML = rows.length
