@@ -106,3 +106,5 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [169](prompts-log.md#prompt-169) · 30/12/2026 14:23 +0700 · Codex tích hợp ba nhà cung cấp và nhận dạng tiếng Anh có xác nhận. Kiểm thử mô phỏng, nhóm cần tự xác nhận khóa và micro thật.
 
 - [170](prompts-log.md#prompt-170) · 30/12/2026 21:13 +0700 · Claude rà soát và sửa lỗi ở màn sinh viên, giảng viên, quản trị và máy chủ, mỗi lỗi một commit kèm kiểm thử. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [173](prompts-log.md#prompt-173) · 31/12/2026 00:50 +0700 · Claude tái hiện và sửa lỗi ở màn Người dùng và Cấu hình, mỗi lỗi một commit kèm kiểm thử. SV3 cần tự thử lại và giải thích trước khi gộp.

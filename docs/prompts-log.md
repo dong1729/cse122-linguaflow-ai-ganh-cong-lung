@@ -296,3 +296,11 @@
 - AI (Claude) — Đọc lại màn sinh viên, giảng viên, quản trị và máy chủ trên dev 8eada09, sửa lỗi trên nhánh `feature/sv2-ra-soat-3012`, mỗi lỗi một commit. Nhóm lỗi chính: bài đã khóa được mở sẵn và nhắc làm, máy chủ không cập nhật câu nghe chép khi giảng viên sửa transcript, gói ôn có bước rỗng hoặc ẩn thẻ, bản nháp trắc nghiệm bị ghi đè, bốn bài đọc sai tên, ngày học ghi theo múi giờ của máy, ô tìm kiếm phải gõ đúng dấu. Thêm `tests/student-flow.test.mjs`, `tests/study-days.test.mjs`, `tests/teacher-material-sync.test.mjs` và `tests/browser/student-flow.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 315/315. `student-flow.cjs` đạt ở 390 và 1440 px, bảy tình huống sửa lỗi đều hỏng khi chạy trên dev cũ. `teacher-edits.cjs` và `shared-coursework.cjs` đạt.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Trang hồ sơ đầu vào chưa được thử bằng trình duyệt; các ô tìm khác mới thử nhanh một từ khóa ở cỡ máy tính.
+
+<a id="prompt-173"></a>
+## Prompt 173 · 31/12/2026 00:50 +0700 (ghi nhận) · Mốc 4 · Quản trị: bộ lọc, xác nhận và bảng trên điện thoại
+
+- Nguyên văn — "làm theo" kèm hướng dẫn GitHub và VS Code cho SV3, sau đó "commit được càng nhiều càng tốt".
+- AI (Claude) — Chạy bản máy chủ, thử A01, A02, A03, tái hiện từng lỗi rồi sửa, mỗi lỗi một commit: lưu xong mất bộ lọc ở Người dùng và Cấu hình; chuyển trang mất tiêu điểm bàn phím; nút xác nhận chỉ ghi "Lưu thay đổi"; lỗi danh mục không nêu ô sai; lưu danh mục xóa thông báo đang soạn; lịch sử tài khoản không ghi tên và nằm ngoài tầm nhìn; nút thao tác nằm ngoài màn hình ở 390 px. Thêm `tests/taxonomy-messages.test.mjs` và `tests/browser/admin-screens.cjs`.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Thử giữ thông báo đang soạn bằng tay trên bản máy chủ, chưa có kiểm thử tự động.
+- Nhóm kiểm chứng — SV3 tự lặp lại, đọc và giải thích được từng commit. SV1 review trước khi gộp. Số 171 và 172 đã dùng ở nhánh của SV2.
