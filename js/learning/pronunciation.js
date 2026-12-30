@@ -211,7 +211,7 @@ export function pronunciation({ api, user, cleanup }) {
   }
 
   function sentenceToggle(card) {
-    return `<div class="studio-sentence"><p lang="en">${esc(card.example_en)}</p><p>${esc(card.example_vi)}</p></div>`;
+    return `<div class="studio-sentence"><p lang="en">${esc(card.example || card.example_en)}</p><p>${esc(card.example_vi)}</p></div>`;
   }
 
   function renderStudio() {
@@ -230,7 +230,7 @@ export function pronunciation({ api, user, cleanup }) {
         <div class="row between studio-topline"><span class="studio-kicker">Từ đang luyện</span><span class="badge">${esc(card.level)} · ${esc(TYPES[card.type] || card.type)}</span></div>
         <h2 class="studio-word" lang="en">${esc(card.word)}</h2>
         <p class="studio-ipa">${esc(card.phonetic)} <span>· ${esc(card.phonetic_variant || "en-GB")}</span></p>
-        <p class="studio-meaning">${esc(card.meaning_vi)}</p>
+        <p class="studio-meaning">${esc(card.meaning || card.meaning_vi)}</p>
         <div class="row studio-speak">
           <button type="button" class="btn sm" data-say-word>${icon("volume")} Nghe từ</button>
           <button type="button" class="btn sm" data-say-sentence>${icon("headphones")} Nghe câu</button>
@@ -298,7 +298,7 @@ export function pronunciation({ api, user, cleanup }) {
     recorder = instance;
     draw(instance.getState());
     $("[data-say-word]", host).onclick = () => speak(card.word);
-    $("[data-say-sentence]", host).onclick = () => speak(card.example_en);
+    $("[data-say-sentence]", host).onclick = () => speak(card.example || card.example_en);
     $("[data-record]", host).onclick = () => {
       if (["requesting", "recording", "stopping"].includes(instance.getState().state))
         return;
