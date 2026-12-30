@@ -9,6 +9,7 @@ import {
   speak,
   icon,
   celebrate,
+  searchable,
 } from "../ui.js";
 import { gapInputs } from "../components/learning-views.js";
 import { words, normalize, maskFirstLetters } from "../domain/assessment.js";
@@ -198,9 +199,8 @@ export function listening({ api, user, cleanup }) {
         (l) =>
           l.status === "active" &&
           (!$("#listen-length").value || l.source === "campus-v1") &&
-          l.title
-            .toLowerCase()
-            .includes($("#listen-search").value.toLowerCase()) &&
+          searchable(`${l.title} ${db.topics.find((t) => t.id === l.topicId)?.name || ""}`)
+            .includes(searchable($("#listen-search").value)) &&
           (!$("#listen-level").value || l.level === $("#listen-level").value) &&
           (!topicFilter || l.topicId === Number(topicFilter)),
       );
