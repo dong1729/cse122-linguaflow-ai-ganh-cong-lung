@@ -96,6 +96,17 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
       await p.goBack();
       await p.waitForFunction(()=>!document.querySelector('.overlay'));
     });
+    await check('vạch chuỗi ngày và số thẻ đến hạn khớp dữ liệu chính thức',async open=>{
+      const p=await open('dashboard');
+      await p.waitForFunction(()=>LF.official&&LF.reviews&&document.querySelectorAll('.streak-dots .on').length);
+      const out=await p.evaluate(()=>{
+        const today=LF.week.dayKey(Date.now()),days=Array.from({length:7},(_,i)=>LF.week.shift(today,i-6));
+        return {on:document.querySelectorAll('.streak-dots .on').length,want:days.filter(d=>LF.official.days.includes(d)).length,
+          due:LF.reviews.due.length,tile:document.querySelector('.quick-tile').textContent};
+      });
+      assert.equal(out.on,out.want);
+      assert.match(out.tile,out.due?new RegExp(`Ôn ${out.due} thẻ`):/Chưa có thẻ đến hạn/);
+    });
     await check('nút thông báo báo đúng trạng thái đóng',async open=>{
       const p=await open('dashboard'),bell=p.locator('[data-notif-toggle]');
       await bell.click();assert.equal(await bell.getAttribute('aria-expanded'),'true');
