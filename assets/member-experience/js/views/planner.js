@@ -6,6 +6,8 @@ LF.views.planner = (function () {
   let offset=0,selected,root,undo,notice="";
   const days=()=>LF.data.studySchedule(LF.store.getProfile(),LF.store.getProgress(),offset);
   const date=iso=>iso.slice(8,10)+"/"+iso.slice(5,7);
+  // Tuần cuối tháng 12 vắt sang năm mới: ghi năm ở cả hai đầu để khỏi hiểu nhầm.
+  const weekRange = (a,b) => a.slice(0,4)===b.slice(0,4) ? `${date(a)} – ${date(b)} · ${b.slice(0,4)}` : `${date(a)}/${a.slice(0,4)} – ${date(b)}/${b.slice(0,4)}`;
   const moves=()=>LF.drafts.read("weekMoves")||{};
   const reminder=()=>LF.drafts.read("weekReminder")||{enabled:false,time:"20:00",from:"22:00",to:"07:00"};
   function slotCard(slot,day,list){
@@ -25,7 +27,7 @@ LF.views.planner = (function () {
     return `<div class="planner-root dash">
     <section class="card card-pad">
       <div class="section-head">
-        <div><p class="section-sub">KẾ HOẠCH CÁ NHÂN · GIỜ VIỆT NAM</p><h3 class="section-title">${date(list[0].iso)} – ${date(list[6].iso)} · ${list[6].iso.slice(0,4)}</h3></div>
+        <div><p class="section-sub">KẾ HOẠCH CÁ NHÂN · GIỜ VIỆT NAM</p><h3 class="section-title">${weekRange(list[0].iso,list[6].iso)}</h3></div>
         <a class="btn btn-soft btn-sm" href="#/profile">${day.budget} phút/ngày · Sửa</a>
       </div>
       <div class="flex gap-8 wrap"><button class="btn btn-ghost btn-sm" data-week="-1">‹ Tuần trước</button><button class="btn btn-soft btn-sm" data-week="0">Hôm nay</button><button class="btn btn-ghost btn-sm" data-week="1">Tuần sau ›</button></div>
