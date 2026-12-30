@@ -127,6 +127,7 @@ export async function renderAdmin(page, ctx) {
       ) +
       toolbar(
         `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
+        levels,
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
       <section class="card table-wrap" id="users-table"></section><div id="user-audit" aria-live="polite"></div>`;

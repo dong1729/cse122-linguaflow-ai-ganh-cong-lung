@@ -293,8 +293,12 @@ export async function busy(button, task) {
     button.disabled = false;
   }
 }
-export function toolbar(extra = "") {
-  return `<div class="toolbar"><label class="sr-only" for="search">Tìm kiếm</label><input id="search" type="search" placeholder="Tìm kiếm…"><label class="sr-only" for="level-filter">Lọc cấp độ</label><select id="level-filter"><option value="">Tất cả cấp độ</option>${options(["A2", "B1", "B2", "C1"])}</select>${extra}</div>`;
+// Truyền levels = [] cho danh sách không có cấp độ để không hiện ô lọc thừa.
+export function toolbar(extra = "", levels = ["A2", "B1", "B2", "C1"]) {
+  const filter = levels.length
+    ? `<label class="sr-only" for="level-filter">Lọc cấp độ</label><select id="level-filter"><option value="">Tất cả cấp độ</option>${options(levels)}</select>`
+    : "";
+  return `<div class="toolbar"><label class="sr-only" for="search">Tìm kiếm</label><input id="search" type="search" placeholder="Tìm kiếm…">${filter}${extra}</div>`;
 }
 export function bindFilters(render) {
   ["#search", "#level-filter", "#status-filter"].forEach((s) => {
