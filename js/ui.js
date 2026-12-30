@@ -129,6 +129,12 @@ export function showEmpty(box, filters, { noMatch, title, text }, render) {
     $(filters[0]).focus();
   };
 }
+// Danh sách và chi tiết nằm cạnh nhau ở màn rộng, xếp chồng ở màn hẹp.
+export const isWide = () => matchMedia("(min-width: 1025px)").matches;
+// Màn hẹp: chọn một mục thì đưa phần chi tiết lên trước mắt, khỏi phải tự cuộn qua danh sách.
+export const showDetail = (el) => {
+  if (!isWide()) el.scrollIntoView({ block: "start" });
+};
 export const link = (slug, text, primary = false) =>
   `<a class="btn ${primary ? "primary" : ""}" href="${href(slug)}">${text}</a>`;
 export const heading = (title, subtitle, action = "", eyebrow = "") =>

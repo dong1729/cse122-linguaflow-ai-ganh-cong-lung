@@ -12,6 +12,8 @@ import {
   badge,
   toast,
   busy,
+  isWide,
+  showDetail,
 } from "../ui.js";
 import { SKILLS } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
@@ -64,7 +66,10 @@ export function teacherGrading({ api, user, cleanup }) {
         list,
       );
     $$("[data-submission]").forEach(
-      (b) => (b.onclick = () => open(Number(b.dataset.submission))),
+      (b) => (b.onclick = () => {
+        open(Number(b.dataset.submission));
+        showDetail($("#grade-detail"));
+      }),
     );
   }
   function open(id) {
@@ -219,4 +224,8 @@ export function teacherGrading({ api, user, cleanup }) {
   list();
   const id = Number(new URLSearchParams(location.search).get("submission"));
   if (id) open(id);
+  else if (isWide()) {
+    const first = $("[data-submission]");
+    if (first) open(Number(first.dataset.submission));
+  }
 }

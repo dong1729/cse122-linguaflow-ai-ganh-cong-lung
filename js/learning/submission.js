@@ -13,6 +13,8 @@ import {
   busy,
   celebrate,
   showFormError,
+  isWide,
+  showDetail,
 } from "../ui.js";
 import { analyzeDraft, isLate, words } from "../domain/assessment.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
@@ -71,7 +73,11 @@ export function submissions(ctx) {
             .toLowerCase()
             .includes($("#sub-search").value.toLowerCase()) &&
           (!$("#sub-skill").value || a.type === $("#sub-skill").value),
-      );
+      )
+      // Bài còn phải làm đứng trước, bài gần hạn nhất ở trên cùng.
+      .map((a) => ({ a, todo: ["new", "draft"].includes(state(a.id)) }))
+      .sort((x, y) => y.todo - x.todo || (Date.parse(x.a.dueAt) - Date.parse(y.a.dueAt)) * (x.todo ? 1 : -1))
+      .map(({ a }) => a);
     $("#assignment-list").innerHTML = rows.length
       ? rows
           .map((a) => {
@@ -84,7 +90,10 @@ export function submissions(ctx) {
       : db.assignments.some(visible)?empty("Chưa có bài phù hợp")
         : empty("Hồ sơ này chưa được giao bài")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
     $$("[data-assignment]").forEach(
-      (b) => (b.onclick = () => open(Number(b.dataset.assignment))),
+      (b) => (b.onclick = () => {
+        open(Number(b.dataset.assignment));
+        showDetail($("#submission-detail"));
+      }),
     );
   }
   function stopRecording() {
@@ -377,4 +386,9 @@ export function submissions(ctx) {
       )
   )
     open(id);
+  // Màn rộng có sẵn cột chi tiết: mở luôn bài cần làm gần hạn nhất.
+  else if (isWide()) {
+    const first = $("[data-assignment]");
+    if (first) open(Number(first.dataset.assignment));
+  }
 }
