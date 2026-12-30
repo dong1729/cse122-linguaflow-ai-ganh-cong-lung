@@ -1,6 +1,9 @@
 import {$,$$,badge,bindFilters,confirmAction,empty,esc,field,heading,matches,select,showModal,textarea,toast,toolbar} from "../ui.js";
 import {byOrder,coreCode,references,validateCategory} from "../domain/taxonomy.js";
+import {applyFilters,readFilters} from "../ui.js";
 
+// Bộ lọc đang dùng, chỉ giữ qua một lần lưu.
+let keptFilters = [];
 export function mountTaxonomy(root,{db,api,refresh}) {
   const topics=new URLSearchParams(location.search).get("tab")==="topics";
   const tab=topics?"topics":"config", rows=[...db[tab]].sort(byOrder);
@@ -17,6 +20,8 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     validateCategory(tab,rows,row.id?row:null,body);
     await api.save(tab,body);
     toast("Đã lưu danh mục.");
+    // Mục mới có thể không khớp bộ lọc, nên chỉ giữ bộ lọc khi sửa mục đã có.
+    if(row.id) keptFilters=readFilters(["#search","#level-filter","#status-filter"]);
     await refresh();
   }
   function edit(row={}) {
@@ -60,5 +65,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
   }
   $("#create").onclick=()=>edit();
   bindFilters(list);
+  applyFilters(keptFilters);
+  keptFilters=[];
   list();
 }
