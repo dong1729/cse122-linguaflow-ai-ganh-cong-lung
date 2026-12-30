@@ -76,6 +76,12 @@ test("filtered service, invitation, restart, private media, backup and restore",
   assert.match(await missing.text(),/data-page="not-found"/);
   await call("/api/auth/register","",{...alice,invite:"bad"},403);
   const a=await account("register",alice),b=await account("register",bob),ops=await account("login",admin);
+  await call("/api/admin/ai","",undefined,401);
+  await call("/api/admin/ai",a,{action:"enable",vendor:"gemini"},403);
+  await call("/api/admin/ai",ops,{action:"enable",vendor:"other"},422);
+  const settings=await (await call("/api/admin/ai",ops,{action:"disable"})).json();
+  assert.equal(settings.enabled,false);
+  assert.equal(Object.hasOwn(settings,"key"),false);
   await call("/api/admin/system",a,undefined,403);
   const status=await (await call("/api/admin/system",ops)).json();
   assert.ok(status.storage&&status.secure&&status.gated&&status.freeMiB>0);

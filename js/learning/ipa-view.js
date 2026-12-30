@@ -63,7 +63,7 @@ export function dashboard(data,active,hasDraft){
           <div class="ipa-week">${week.map(d=>`<div title="${d.date}"><small>${d.value??"–"}</small><i style="height:${Math.max(2,(d.value||0)*.72)}px"></i><small>${["CN","T2","T3","T4","T5","T6","T7"][new Date(d.date).getUTCDay()]}</small></div>`).join("")}</div>
         </article>
         <article class="ipa-card ipa-lumi"><h3>${icon("sparkles")} Lumi gợi ý · /${issue.sound}/</h3><p>${issue.tip}</p>
-          ${sharedBackend?`<details><summary>Nhờ AI gợi ý thêm</summary>
+          ${sharedBackend&&providerName?`<details><summary>Nhờ AI gợi ý thêm</summary>
             <small>Gửi âm /${issue.sound}/ và ba từ mẫu tới ${esc(providerName)}. Không gửi bản thu hoặc thông tin cá nhân.</small>
             <button data-ai="${issue.id}">Đồng ý gửi</button><p data-suggestion role="status"></p></details>`:""}</article>
       </aside>

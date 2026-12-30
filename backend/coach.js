@@ -2,6 +2,9 @@ import {ai,complete} from "./ai-provider.js";
 const {credential}=ai;
 
 const instructions = {
+  vocab:'Return JSON {example: one English sentence using the supplied word at the given level, reason: a brief Vietnamese usage note}.',
+  draft:'Review the English text or script against its instructions. Give a strength and one actionable improvement in Vietnamese. No score, no pronunciation assessment. Return JSON {feedback:string,reason:string}.',
+  review:'Help the teacher draft constructive Vietnamese feedback citing the supplied text. Explain the reason. No grades, no audio judgments. Return JSON {feedback:string,reason:string}.',
   pronunciation:'For this English IPA symbol and the supplied example words, give one brief Vietnamese articulation tip and one short English practice sentence. Return {tip:string, practice:string}. You have no recording. Never score, diagnose the learner, or claim to have heard them.',
   writing:'Find ONE clear grammar issue. Preserve intended meaning and tense. For stative verbs expressing opinions, prefer the simple present, for example "I agree". Return {original:exact unique substring, replacement:English, reason:Vietnamese explanation}. Do not rewrite the whole draft.',
   chat:'Return {reply:one short natural English response in character, hint:one Vietnamese suggestion for the next turn}. Do not award points.',
@@ -13,6 +16,8 @@ function fail(message,status=422){throw Object.assign(Error(message),{status})}
 const clean=(s,max=450)=>typeof s==="string" && s.trim().length>0 && s.length<=max && !/[<>\u0000-\u0008]/.test(s);
 export function checkResponse(task,data,result){
   const requireText=(k)=>{if(!clean(result?.[k]))fail("Gợi ý còn thiếu dữ liệu.");return result[k].trim()};
+  if(task==="vocab")return {example:requireText("example"),reason:requireText("reason")};
+  if(task==="review"||task==="draft")return {feedback:requireText("feedback"),reason:requireText("reason")};
   if(task==="pronunciation")return {tip:requireText("tip"),practice:requireText("practice")};
   if(task==="writing"){
     const original=requireText("original"),replacement=requireText("replacement"),start=data.text.indexOf(original);
@@ -36,7 +41,7 @@ setInterval(()=>{for(const [id,times] of calls)if(times.at(-1)<=Date.now()-60000
 export async function coach(user,body,signal){
   const {task,text,accepted,ids}=body||{};
   if(!Object.hasOwn(instructions,task)||typeof task!=="string"||accepted!==true||!clean(text,2400))fail("Hãy kiểm tra nội dung và xác nhận gửi.");
-  if((task==="author"?"teacher":"student")!==user.role)fail("Sai vai trò.",403);
+  if((["author","review"].includes(task)?"teacher":"student")!==user.role)fail("Sai vai trò.",403);
   const data={text};
   if(task==="next"){
     if(!Array.isArray(ids)||!ids.length||ids.length>8||!ids.every(s=>["reading","listening","dictionary","flashcard","grammar","pronunciation","video","quiz"].includes(s)))fail("Danh mục không hợp lệ.");

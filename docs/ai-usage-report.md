@@ -101,3 +101,6 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 
 - [166](prompts-log.md#prompt-166) · 30/12/2026 14:08 +0700 · Codex triển khai df4b762, thử giao, lưu nháp, nộp, chấm và xem lại điểm trên Render bằng tài khoản mẫu. SV1 chạy lại kiểm thử PR #28.
 - [167](prompts-log.md#prompt-167) · 30/12/2026 14:08 +0700 · Codex kiểm tra cấu hình AI và quyền nghe bài nói bằng WAV cục bộ. Nhóm cần xác nhận micro và loa thật. Chưa có AI chấm trực tiếp giọng nói.
+
+- [168](prompts-log.md#prompt-168) · 30/12/2026 14:23 +0700 · Codex nối cấu hình Admin và chế độ thủ công khi AI ngừng hoạt động. Nhóm kiểm tra quyền và quy trình bật tắt.
+- [169](prompts-log.md#prompt-169) · 30/12/2026 14:23 +0700 · Codex tích hợp ba nhà cung cấp và nhận dạng tiếng Anh có xác nhận. Kiểm thử mô phỏng, nhóm cần tự xác nhận khóa và micro thật.

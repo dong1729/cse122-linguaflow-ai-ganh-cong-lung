@@ -512,6 +512,7 @@ export function flashcards(ctx) {
     if ($("#fc-speak")) $("#fc-speak").onclick = () => player.play();
 
     mountAI($("#fc-ai"), {
+      remote:input=>({name:"vocab",text:JSON.stringify(input),apply:r=>({example:r.example})}),
       title: "AI-1 · Từ vựng theo ngữ cảnh",
       getInput: () => ({
         word: card.word,

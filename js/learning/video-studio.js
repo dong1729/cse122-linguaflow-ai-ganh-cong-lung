@@ -11,7 +11,7 @@ async function service(path="", data, method=data?"POST":"GET") {
   let res;
   const timeout=path.startsWith("/upload")?360000:path==="/captions"?65000:90000;
   try {res=await fetch("/api/studio"+path,{method,cache:"no-store",signal:AbortSignal.timeout(timeout),
-    headers:data?{"Content-Type":file?(data.name.toLowerCase().endsWith(".webm")?"video/webm":"video/mp4"):"application/json"}:{},
+    headers:data?{...(path==="/suggest"?{"X-LF-Provider":providerName}:{}),"Content-Type":file?(data.name.toLowerCase().endsWith(".webm")?"video/webm":"video/mp4"):"application/json"}:{},
     body:file?data:JSON.stringify(data)});
   }catch(e){if(e.name==="TimeoutError")throw Error("Máy chủ phản hồi chậm. Hãy giữ trang mở và thử lại.");throw Error("Không kết nối được máy chủ. Giữ trang mở, kiểm tra mạng rồi thử lại.");}
   const result=await res.json().catch(()=>{throw Error("Phản hồi máy chủ bị gián đoạn. Hãy thử lại.");});
@@ -191,7 +191,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
           <button type="button" class="btn" id="vs-undo-vi" hidden>Hoàn tác ghép</button>
           <p id="vs-aligned" role="status"></p></details>
         ${local?`<video id="vs-preview" src="/api/studio/media/${clip.media}" controls preload="metadata" playsinline></video>`:""}
-        <details class="vs-ai"><summary>✦ Dịch và tạo câu hỏi đọc hiểu với AI</summary>
+        <details class="vs-ai" ${providerName?"":"hidden"}><summary>✦ Dịch và tạo câu hỏi đọc hiểu với AI</summary>
           <p>Chỉ gửi văn bản tiếng Anh của tối đa 10 câu được chọn qua ${esc(providerName)} đến mô hình AI bên ngoài. Video và âm thanh ở lại máy chủ. Không dùng cho nội dung riêng tư.</p>
           <label>Chọn nhóm câu<select id="vs-batch"></select></label>
           <label class="vs-consent"><input type="checkbox" id="vs-consent"> Tôi đồng ý gửi văn bản đã chọn để nhận gợi ý.</label>

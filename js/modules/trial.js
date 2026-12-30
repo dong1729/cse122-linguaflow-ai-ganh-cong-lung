@@ -245,7 +245,7 @@ function practice(unit){
     if(!text)throw Error("Hãy nhập câu cần góp ý.");
     el.disabled=draft.readOnly=true;$("#aiWait").textContent="Đang đọc câu của bạn…";
     try{
-      state=await api("trial/coach",{group:active,unit,text,accepted:true});
+      state=await api("trial/coach",{provider:state.provider,group:active,unit,text,accepted:true});
       const r=state.result;
       localStorage.setItem("lf.trial.last",active);
       body(`<p>Gợi ý AI · ${esc(r.source)}</p><p lang="en">${esc(text)}</p>
@@ -257,9 +257,11 @@ function practice(unit){
       on("#accept",()=>{$("#revise").value=text.slice(0,r.start)+r.replacement+text.slice(r.end)});
       on("#undo",()=>{$("#revise").value=text});
       on("#nextTurn",()=>practice(unit+1));
+    }catch{
+      if($("#aiWait")){$("#aiWait").textContent="AI chưa sẵn sàng. Câu trả lời vẫn còn, bạn có thể tiếp tục theo kịch bản.";el.hidden=true}
     }finally{
       el.disabled=draft.readOnly=false;
-      if($("#aiWait"))$("#aiWait").textContent="";
+      if(!el.hidden&&$("#aiWait"))$("#aiWait").textContent="";
     }
   });
   on("#done",async()=>{
