@@ -1,4 +1,5 @@
 import {mountTaxonomy} from "./taxonomy.js";
+import {tempPassword} from "../domain/temp-password.js";
 import {pageOf,sortUsers} from "../domain/user-list.js";
 import {activity,contentCounts,describe,happenedAt} from "../domain/admin-metrics.js";
 import {checkAccess,cleanUser} from "../domain/user-rules.js";
@@ -170,7 +171,7 @@ export async function renderAdmin(page, ctx) {
           // Chế độ máy chủ: tài khoản mới cần mật khẩu tạm (băm ở server). Chế độ demo không dùng mật khẩu.
           (sharedBackend && !row.id
             ? field("password", "Mật khẩu tạm thời (10–200 ký tự)", "", "password", 'required minlength="10" maxlength="200" autocomplete="new-password"') +
-              `<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="show-password" style="margin:0"> Hiện mật khẩu</label><p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
+              `<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="show-password" style="margin:0"> Hiện mật khẩu</label><button type="button" class="btn sm" id="make-password">Tạo mật khẩu ngẫu nhiên</button><p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
             : "") +
           select(
             "status",
@@ -197,6 +198,13 @@ export async function renderAdmin(page, ctx) {
       );
       $("#show-password")?.addEventListener("change", (event) => {
         $("#modal [name=password]").type = event.target.checked ? "text" : "password";
+      });
+      $("#make-password")?.addEventListener("click", () => {
+        const input = $("#modal [name=password]");
+        input.value = tempPassword();
+        input.type = "text";
+        $("#show-password").checked = true;
+        input.select();
       });
     }
     let currentPage=1;
