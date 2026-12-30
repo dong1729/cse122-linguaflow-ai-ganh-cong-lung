@@ -174,9 +174,10 @@
   const studyGroups=[
     {label:"Học tập",items:[
       ["student-dashboard","Tổng quan","home","","home"],
-      ["student-video","Học qua video","play","","play"],
+      ["student-submission","Bài được giao","clipboard","","check"],
       [personal,"Lộ trình","map","path","map"],
-      [personal,"Lịch học","calendar","planner","calendar"]
+      [personal,"Lịch học","calendar","planner","calendar"],
+      ["student-video","Học qua video","play","","play"]
     ]},
     {label:"Kỹ năng",items:[
       ["student-listening","Luyện nghe","headphones","","headphones","","listen"],
@@ -185,27 +186,26 @@
       ["student-reading","Luyện đọc","book","","book","","read"],
       [personal,"Luyện viết","pen","write","pen"]
     ]},
-    {label:"Công cụ",items:[
+    {label:"Ôn tập",items:[
       ["student-flashcard","Thẻ từ vựng","layers","","layers","","flashcards"],
+      ["student-quiz","Trắc nghiệm","checks","","target"],
       [personal,"Luyện đề","graduation","exams","graduation"],
       ["student-grammar","Ngữ pháp","check","","check","","grammar"],
-      ["student-dictionary","Từ điển","search","","search","","dictionary"],
-      [personal,"Phòng tự học","clock","focus","clock","Mới"]
+      ["student-dictionary","Từ điển","search","","search","","dictionary"]
     ]},
     {label:"Khám phá",items:[
       [personal,"Hội thoại AI","message","chat","message","AI"],
+      [personal,"Phòng tự học","clock","focus","clock","Mới"],
       [personal,"Phần thưởng","gift","rewards","gift"],
-      [personal,"Hồ sơ học tập","user","profile","user"],
-      ["student-submission","Bài được giao","clipboard","","check"],
-      ["student-quiz","Trắc nghiệm","checks","","target"]
+      [personal,"Hồ sơ học tập","user","profile","user"]
     ]}
   ];
   const main=studyGroups.flatMap(g=>g.items);
   const url=([slug,,,route])=>slug+".html"+(route?"#/"+route:"");
   const dock=[["dashboard","Tổng quan","home","student-dashboard.html"],
     ["practice","Luyện tập","book","student-dashboard.html#/practice"],
-    ["video","Video","video","student-video.html"],
-    ["rewards","Quà","star",personal+".html#/rewards"],["profile","Tôi","users",personal+".html#/profile"]];
+    ["submission","Bài tập","clipboard","student-submission.html"],
+    ["video","Video","video","student-video.html"],["profile","Tôi","users",personal+".html#/profile"]];
   const todayXp=uid=>{
     const p=read("linguaflow.member.v1:"+uid)?.progress;
     const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
