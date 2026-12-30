@@ -360,7 +360,7 @@ LF.views.dashboard = (function () {
       <div class="quick-grid">
         <a class="quick-tile" href="#/flashcards">
           <span class="icon-tile violet">${LF.icon("layers")}</span>
-          <span><b>Ôn ${due} thẻ</b><small>Hộp Leitner</small></span>
+          <span><b>${due ? `Ôn ${due} thẻ` : "Thẻ từ vựng"}</b><small>${due ? "Đến hạn hôm nay" : "Chưa có thẻ đến hạn"}</small></span>
         </a>
         <a class="quick-tile" href="#/pron">
           <span class="icon-tile warm">${LF.icon("volume")}</span>

@@ -1044,7 +1044,9 @@ LF.data = (function () {
     return (progress && progress.cards && progress.cards[id]) || null;
   }
 
+  // Lịch ôn chung (LF.reviews) là nguồn chính, giống màn Thẻ từ. Chỉ đếm bộ luyện thêm khi lịch chung chưa nạp.
   function dueCount(progress) {
+    if (LF.reviews) return LF.reviews.due.length;
     const today = LF.util.todayKey();
     return allCards().filter(c => {
       const st = cardState(progress, c.id);
