@@ -95,7 +95,12 @@ function render(state,notice="",at=0){
     host.inert=true;
     try{render(await call(page,{rev,action,...extra}),notice,index)}finally{host.inert=false}
   }
-  on("#tour-edit",()=>write("save","Đã lưu nháp. Học viên vẫn xem bản đang dùng.",{content:work}));
+  on("#tour-edit",()=>{
+    // Trình duyệt chỉ kiểm tra bước đang mở, các bước khác phải tự kiểm tra.
+    const gap=work.steps.findIndex(s=>!s.title.trim()||!s.body.trim());
+    if(gap>=0){pick(gap);throw Error(`Bước ${gap+1} còn thiếu tiêu đề hoặc nội dung.`)}
+    return write("save","Đã lưu nháp. Học viên vẫn xem bản đang dùng.",{content:work});
+  });
   on("#publish",()=>write("publish","Đã xuất bản.",{},"Áp dụng bản nháp này cho học viên?"));
   on("#discard",()=>write("discard","Đã bỏ nháp.",{},"Bỏ bản nháp và trở về nội dung đang dùng?"));
   for(const v of history.slice(1))on('[data-revert="'+v.version+'"]',()=>write("restore","Đã khôi phục.",{version:v.version},
