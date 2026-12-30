@@ -280,6 +280,7 @@ export async function renderAdmin(page, ctx) {
       );
     }
     $("#create").onclick = () => edit();
+    $("#search").placeholder = "Tìm theo tên hoặc email…";
     bindFilters(list);
     $("#user-sort").onchange=list;
     $("#role-filter").onchange = list;
