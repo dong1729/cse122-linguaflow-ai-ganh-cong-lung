@@ -103,7 +103,7 @@ export function teacherGrading({ api, user, cleanup }) {
     const form = $("#grading-form");
     const keyFor=revision=>`lf.grade.2.${LFSession.scope}.${user.id}.${id}.${revision}`;
     const key=keyFor(sub.revision||0);
-    let draft,moved=false;
+    let draft;
     try{
       draft=JSON.parse(sessionStorage.getItem(key));
       // Sinh viên nộp bản mới khi đang chấm: giữ lại nhận xét đã viết, còn điểm thì phải chấm lại.
@@ -112,7 +112,7 @@ export function teacherGrading({ api, user, cleanup }) {
         if(!saved)continue;
         sessionStorage.removeItem(keyFor(old));
         if(sub.status==="graded"||!saved.feedback)continue;
-        draft={...saved,score:""};moved=true;
+        draft={...saved,score:"",moved:true};
         sessionStorage.setItem(key,JSON.stringify(draft));
       }
     }catch{}
@@ -121,7 +121,7 @@ export function teacherGrading({ api, user, cleanup }) {
     notes.innerHTML=`<details><summary>Tiêu chí và lịch sử công bố (${sub.gradeHistory?.length||0})</summary>
       <p>Đáp ứng đề 3 · tổ chức 2 · ngữ pháp 3 · từ vựng 2. Ghi rõ minh chứng và một việc có thể sửa.</p>
       ${(sub.gradeHistory||[]).map(g=>`<p>${esc(g.score)}/10 · ${when(g.gradedAt)} · ${esc(g.feedback)} ${g.reason?" · "+esc(g.reason):""}</p>`).join("")}</details>
-      <small role="status">${moved?"Sinh viên đã nộp bản mới. Nhận xét cũ được giữ lại, hãy đọc bài và chấm lại điểm.":draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
+      <small role="status">${draft?.moved?"Sinh viên đã nộp bản mới. Nhận xét cũ được giữ lại, hãy đọc bài và chấm lại điểm.":draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
     form.prepend(notes);
     form.oninput=()=>{
       try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(new FormData(form))));
