@@ -121,7 +121,7 @@ function lexicon(){
     await update("dictionary",i);
     const [word,meaning]=words[i];
     $("#term").innerHTML=`<div class="slab"><h2>${word}</h2><p>${meaning}</p><button id="play">Nghe</button> <button id="save" ${state.data.words?.includes(i)?"disabled":""}>${state.data.words?.includes(i)?"Đã lưu":"Lưu từ · Còn "+state.features.words.remaining+" lượt"}</button></div>`;
-    listen([word]);on("#save",async()=>{await update("words",i);book();$("#save").textContent="Đã lưu";$("#save").disabled=true});
+    listen([word]);on("#save",async()=>{await update("words",i);book();$(".pill").textContent=state.features[active].remaining+" lượt còn lại";$("#save").textContent="Đã lưu";$("#save").disabled=true});
     $(".pill").textContent=state.features[active].remaining+" lượt còn lại";
   }));
 }
