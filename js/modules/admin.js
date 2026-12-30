@@ -134,7 +134,7 @@ export async function renderAdmin(page, ctx) {
         `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
-      <section class="card table-wrap" id="users-table"></section><div id="user-audit" aria-live="polite"></div>`;
+      <section class="card table-wrap" id="users-table"></section><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
     function validateAdmin(row, data) {
       if (
         row.id === user.id &&
@@ -283,6 +283,14 @@ export async function renderAdmin(page, ctx) {
     bindFilters(list);
     $("#user-sort").onchange=list;
     $("#role-filter").onchange = list;
+    // Lịch sử nằm dưới bảng: ghi rõ của ai và đưa vào tầm nhìn.
+    $("#users-table").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-user-log]"), title = $("#user-audit-name");
+      if (!button) return;
+      title.textContent = "Lịch sử · " + button.textContent;
+      title.hidden = false;
+      title.scrollIntoView({ block: "center" });
+    });
     // Chuyển trang vẽ lại hai nút, nên đặt lại tiêu điểm cho người dùng bàn phím.
     $("#users-pager").addEventListener("click", (event) => {
       if (!event.target.id) return;
