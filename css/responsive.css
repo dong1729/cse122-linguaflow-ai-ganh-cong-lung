@@ -111,3 +111,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Bảng quản lý đã cuộn ngang trên điện thoại, nên cột tên và cột nhãn giữ đủ rộng để đọc được.
+   Trước đây mỗi từ xuống một dòng và một hàng cao tới 300px. */
+@media (max-width: 760px) {
+  :is(#class-table, #content-table) td:first-child {
+    min-width: 180px;
+  }
+  :is(#config-table, #vocab-table) td:nth-child(2) {
+    min-width: 200px;
+  }
+  .table-wrap td .row {
+    flex-wrap: nowrap;
+  }
+}
