@@ -6,6 +6,13 @@ import { normalizeAnswer } from "../js/domain/video.js";
 import { schedule } from "../js/domain/srs.js";
 import { agenda, makeWeek } from "../js/domain/week.js";
 import { evaluateWritingPractice } from "../js/domain/ai-mock.js";
+import { parseSubtitles } from "../js/domain/subtitles.js";
+
+test("Lỗi phụ đề chỉ đúng số dòng khi có nhiều dòng trống", () => {
+  const good = "WEBVTT\n\n\n\n00:01.000 --> 00:02.000\nHello";
+  assert.equal(parseSubtitles(good, 60).length, 1);
+  assert.throws(() => parseSubtitles(good + "\n\n\nsai mốc\nBye", 60), /Dòng 9:/);
+});
 
 test("Dấu nháy cong của điện thoại được coi như dấu nháy thẳng", () => {
   const result = compareDictation("I don't think it's late.", "I don’t think it’s late");
