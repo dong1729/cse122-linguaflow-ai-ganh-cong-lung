@@ -98,7 +98,7 @@ const accountCard = (user, db, g) => {
   return `<div class="sidebar-foot sidebar-account"><div class="account-card"><div class="account-top"><span class="avatar" aria-hidden="true">${esc(initials)}</span><span class="account-meta"><strong>${esc(user.name)}</strong><span>${roleNames[user.role]}</span></span></div>${
     g
       ? accountXp(g)
-      : `<p class="account-note">Không gian ${roleNames[user.role].toLowerCase()} · Quản lý lớp học và học liệu.</p>`
+      : `<p class="account-note">Không gian ${roleNames[user.role].toLowerCase()} · ${user.role === "admin" ? "Quản lý tài khoản và danh mục" : "Quản lý lớp học và học liệu"}.</p>`
   }<label class="account-demo">Đổi vai trò demo<select id="demo-user-sidebar" class="demo-select"><option value="">Chọn tài khoản</option>${demoOptions(db)}</select></label></div></div>`;
 };
 export const brand = `<a class="brand" href="${href("index")}"><span class="brand-icon" aria-hidden="true"><img src="${new URL("../assets/images/brand/logo-mark.svg", import.meta.url).href}" width="32" height="32" alt=""></span>LinguaFlow<span class="brand-dot">.</span></a>`;
@@ -146,7 +146,7 @@ function shell(user, db) {
       document.querySelectorAll('a[href$="/reviews.html"]').forEach(a=>a.append(" ("+count+")"));
     }).catch(()=>{});
   }
-  const firstName = user.name.split(" ").at(-1);
+  const firstName = user.name === roleNames[user.role] ? user.name.toLowerCase() : user.name.trim().split(/\s+/).at(-1);
   const initials = initialsOf(user.name);
   const avatar = `<span class="avatar" title="${esc(user.name)} · ${roleNames[user.role]}">${esc(initials)}</span>`;
   $("#app").innerHTML =
