@@ -312,3 +312,11 @@
 - AI (Claude) — Rà lại Tổng quan, Người dùng và Cấu hình: hộp thoại có tên và báo đang xử lý; lưu xong tiêu điểm về đúng dòng; tài khoản mới đứng đầu danh sách; xem được mật khẩu tạm; Tổng quan dẫn tới đúng nhóm vai trò; chi tiết số liệu ghi tên học viên và bài; hỏi lại khi rời trang có thông báo chưa lưu; đếm mục khi lọc.
 - Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Mật khẩu tạm, phím Enter ở ô khóa API và câu hỏi khi rời trang được thử trên bản máy chủ, chưa có kiểm thử tự động.
 - Nhóm kiểm chứng — SV3 đọc, tự thử và giải thích được từng commit. SV1 review trước khi gộp.
+
+<a id="prompt-175"></a>
+## Prompt 175 · 31/12/2026 01:55 +0700 (ghi nhận) · Mốc 4 · Quản trị: tách quy tắc, sửa tiêu điểm và kiểm thử trên máy chủ
+
+- Nguyên văn — "thế thêm cho tôi pull requests và commit nốt đi".
+- AI (Claude) — Tách quy tắc tài khoản, chia trang và số liệu Tổng quan khỏi giao diện để kiểm thử được. Sửa lỗi tái hiện được: mất tiêu điểm sau khi lưu lỗi, lưu thông báo, dùng Trợ lý AI và kiểm tra máy chủ; đổi kỳ làm đóng mục đang xem; bản mẫu đếm 0 flashcard hoạt động; email thiếu tên miền chỉ báo lỗi chung. Thêm mật khẩu tạm ngẫu nhiên, bỏ thay đổi và đếm ký tự thông báo, số tài khoản đang khóa. Thêm `tests/browser/admin-server.cjs` cho bốn phần ở Prompt 174 còn thiếu kiểm thử tự động.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 328/328. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. `admin-server.cjs` đạt ở 1440 px.
+- Nhóm kiểm chứng — SV3 thử theo `docs/admin-manual-check.md`, đọc và giải thích được từng commit. SV1 review trước khi gộp.
