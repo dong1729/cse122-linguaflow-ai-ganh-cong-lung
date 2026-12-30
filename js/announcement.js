@@ -46,7 +46,7 @@ export async function noticeEditor(root) {
     <form hidden>
       <label class="notice-switch"><input type="checkbox" name="enabled"> Hiển thị cho người truy cập</label>
       <label>Tiêu đề<input type="text" name="title" maxlength="100"></label>
-      <label>Nội dung<textarea name="body" maxlength="1000" rows="4"></textarea></label>
+      <label>Nội dung<textarea name="body" maxlength="1000" rows="4"></textarea></label><small data-length></small>
       <small>Chỉ dùng văn bản. Khi bật, mọi người đều đọc được thông báo, kể cả khách chưa đăng nhập.</small>
       <div class="row"><button class="btn primary" type="submit">Lưu thông báo</button>
       <button type="button" class="btn" data-preview>Xem trước</button>
@@ -56,6 +56,7 @@ export async function noticeEditor(root) {
   const status=panel.querySelector("p"),form=panel.querySelector("form"), fields=form.elements;
   const badge=panel.querySelector("summary span");
   let revision, saved;
+  const count=()=>{panel.querySelector("[data-length]").textContent=`Tiêu đề ${fields.title.value.length}/100 · Nội dung ${fields.body.value.length}/1000 ký tự`};
   function display(data) {
     saved=data;
     revision=data.revision;
@@ -65,12 +66,14 @@ export async function noticeEditor(root) {
     badge.textContent=data.enabled?"Đang bật":"Đang tắt";
     badge.classList.toggle("is-on",data.enabled);
     form.hidden=false;
+    count();
   }
   try {display(await request("admin/announcement"));}
   catch(error){badge.textContent="Chưa tải được";status.textContent=error.message;panel.open=true;return;}
   const draft=()=>({enabled:fields.enabled.checked,title:fields.title.value.trim(),body:fields.body.value.trim(),revision});
   const changed=()=>["enabled","title","body"].some(k=>draft()[k]!==saved[k]);
   form.oninput=()=>{
+    count();
     unsaved=changed()?draft():null;
     status.textContent=unsaved?"Có thay đổi chưa lưu.":"";
   };
@@ -80,6 +83,7 @@ export async function noticeEditor(root) {
     fields.body.value=unsaved.body;
     revision=unsaved.revision;
     panel.open=true;
+    count();
     status.textContent="Có thay đổi chưa lưu.";
   }
   const valid=data=> {
