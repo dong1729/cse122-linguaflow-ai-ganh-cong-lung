@@ -33,7 +33,7 @@ async function render(d){
         <small>${status(r)}${r.starts?" · "+display(r.starts)+" → "+display(r.ends):""}${["*","guest"].includes(r.scope)?" · "+r.limit+" lượt":""}</small></button>`).join("")}
       <p id="empty" ${all.length?"hidden":""}>${all.length?"Không có chính sách khớp với từ khóa.":"Mọi tính năng đang mở theo mặc định."}</p>
       <p role="status" id="saved-rule">${!d?"":d.mode==="inherit"?"Đã gỡ chính sách.":"Đã lưu chính sách."}</p>
-    <h3>Trạng thái thư</h3><div class="row">${mail.map(m=>`<span class="pill">${esc(mailNames[m.state]||({opened:"Đã mở",replaced:"Đã thay thế"}[m.state])||m.state)} · ${m.n}</span>`).join("")||"Chưa có thư"}</div>
+    <h3>Trạng thái thư</h3><div class="row">${mail.map(m=>`<span class="pill">${esc(mailNames[m.state]||m.state)} · ${m.n}</span>`).join("")||"Chưa có thư"}</div>
     <a href="tour-editor.html">Hướng dẫn Lumi →</a><a href="reader.html">Biên tập bài đọc →</a><a href="trial.html">Xem như khách</a><a href="packages.html">Xưởng Lumi → Nhập từ AI</a></div></div></div>`);
   mountReport($("#report"));
   const f=$("#settings").elements;

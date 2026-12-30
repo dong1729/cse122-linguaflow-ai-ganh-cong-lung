@@ -1,7 +1,7 @@
 import {esc,icon,$} from "../ui.js";
 export {esc,icon,$};
 export const stateNames={pending_verification:"Chờ xác minh",pending:"Chờ duyệt",changes:"Cần bổ sung",approved:"Đã duyệt · Chờ kích hoạt",activated:"Đã kích hoạt",rejected:"Chưa được duyệt"};
-export const mailNames={test:"Hộp thư thử",unconfigured:"Chưa gửi được · Chưa cấu hình thư",waiting:"Chờ gửi",temporary:"Lỗi tạm thời",attention:"Cần xử lý",sending:"Đang gửi",bounced:"Thư bị trả lại",accepted:"Dịch vụ thư đã tiếp nhận",opened:"Đã mở thư thử"};
+export const mailNames={test:"Hộp thư thử",unconfigured:"Chưa gửi được · Chưa cấu hình thư",waiting:"Chờ gửi",temporary:"Lỗi tạm thời",attention:"Cần xử lý",sending:"Đang gửi",bounced:"Thư bị trả lại",replaced:"Đã thay bằng thư mới",accepted:"Dịch vụ thư đã tiếp nhận",opened:"Đã mở thư thử"};
 export const skillNames={language:"Ngôn ngữ",reading:"Đọc hiểu",listening:"Nghe hiểu"};
 export const labels={name:"Họ và tên",phone:"Điện thoại",email:"Email"};
 export const flow=$("#flow");
