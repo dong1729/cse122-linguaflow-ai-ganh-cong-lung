@@ -5,7 +5,7 @@ LF.views.dashboard = (function () {
   const { esc, fmt, clamp, levelFromXp, xpToNext, XP_PER_LEVEL, last7 } = LF.util;
 
   const dateLine = () => {
-    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
     return d.charAt(0).toUpperCase() + d.slice(1);
   };
 

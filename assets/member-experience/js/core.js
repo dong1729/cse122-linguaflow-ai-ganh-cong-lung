@@ -40,18 +40,23 @@ LF.util = (function () {
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
   };
   const weekdayLabels = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-  const dateKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  // Mọi mốc ngày giờ tính theo Việt Nam, không theo múi giờ của máy.
+  const dayAfter = (days) => {
+    const d = new Date(todayKey());
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  const hourNow = () => new Date(Date.now() + 7 * 36e5).getUTCHours();
   const last7 = () => {
     const out = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      out.push({ label: weekdayLabels[d.getDay()], date: d.getDate(), iso: dateKey(d), today: i === 0 });
+      const iso = dayAfter(-i), d = new Date(iso);
+      out.push({ label: weekdayLabels[d.getUTCDay()], date: d.getUTCDate(), iso, today: i === 0 });
     }
     return out;
   };
   const greeting = () => {
-    const h = new Date().getHours();
+    const h = hourNow();
     if (h < 11) return "Chào buổi sáng";
     if (h < 14) return "Chào buổi trưa";
     if (h < 18) return "Chào buổi chiều";
@@ -93,7 +98,7 @@ LF.util = (function () {
   const XP_PER_LEVEL = 250;
   const levelFromXp = (xp) => Math.max(1, Math.floor(xp / XP_PER_LEVEL) + 1);
   const xpToNext = (xp) => XP_PER_LEVEL - (xp % XP_PER_LEVEL);
-  return { $, $$, esc, fmt, clamp, todayKey, dateKey, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
+  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
 })();
 
 /* ================================= Store ================================= */
@@ -340,7 +345,7 @@ LF.store = (function () {
     p.stats[kind] = (p.stats[kind] || 0) + 1;
     const todayKey = "today" + kind.charAt(0).toUpperCase() + kind.slice(1);
     if (typeof p.stats[todayKey] === "number") p.stats[todayKey] += 1;
-    if (new Date().getHours() >= 22) p.stats.night += 1;
+    if (LF.util.hourNow() >= 22) p.stats.night += 1;
     const steps = LF.data.buildPath(state.profile).flatMap(unit=>unit.lessons);
     if (steps[p.stats.pathDone || 0]?.type === kind) p.stats.pathDone = (p.stats.pathDone || 0) + 1;
     const res = addXp(xp, { coins: coins || 0 });
@@ -426,9 +431,7 @@ LF.store = (function () {
     if (!p || !p.mistakes) return;
     const item = p.mistakes.find(m => m.id === id);
     if (!item) return;
-    const d = new Date();
-    d.setDate(d.getDate() + (days || 1));
-    item.due = LF.util.dateKey(d);
+    item.due = LF.util.dayAfter(days || 1);
     save();
   };
 

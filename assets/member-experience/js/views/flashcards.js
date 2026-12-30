@@ -103,9 +103,7 @@ LF.views.flashcards = (function () {
 
   function rate(cardId, box) {
     const days = LF.data.boxMeta[box - 1].days;
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    LF.store.updateCards({ [cardId]: { box, due: LF.util.dateKey(d) } });
+    LF.store.updateCards({ [cardId]: { box, due: LF.util.dayAfter(days) } });
   }
 
   function bumpBox(cardId) {

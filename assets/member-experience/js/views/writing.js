@@ -17,6 +17,7 @@ LF.views.writing = (function () {
     if (!iso) return "";
     try {
       return new Date(iso).toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
         hour: "2-digit",
         minute: "2-digit",
         day: "2-digit",
