@@ -683,12 +683,18 @@ export function listening({ api, user, cleanup }) {
         await api.transaction((current, put) => {
           const card = current.flashcards.find((item) =>
             item.status === "active" && item.word.toLowerCase() === word.toLowerCase());
-          if (card && meaning === entry.meaning && !saved) {
-            put("cardReviews", { studentId: user.id, cardId: card.id, status: "review", nextReviewAt: new Date().toISOString() });
+          // Đọc lại từ kho: từ có thể vừa được lưu hoặc ôn sau khi mở hộp này.
+          const old = current.personalWords.find((item) =>
+            item.studentId === user.id && item.word.toLowerCase() === word.toLowerCase());
+          if (card && meaning === entry.meaning && !old) {
+            const reviewed = current.cardReviews.some((item) =>
+              item.studentId === user.id && item.cardId === card.id);
+            if (!reviewed) put("cardReviews", { studentId: user.id, cardId: card.id, status: "review", nextReviewAt: new Date().toISOString() });
           } else {
-            put("personalWords", { studentId: user.id, word: word.toLowerCase(), meaning,
-              phonetic: saved?.phonetic || entry.phonetic || "", status: "review",
-              sourceLessonId: lessonId, nextReviewAt: new Date().toISOString() });
+            // Từ đã có thì chỉ đổi nghĩa, giữ lịch ôn và ví dụ.
+            put("personalWords", { ...old, studentId: user.id, word: word.toLowerCase(), meaning,
+              phonetic: old?.phonetic || entry.phonetic || "", status: old?.status || "review",
+              sourceLessonId: lessonId, nextReviewAt: old?.nextReviewAt || new Date().toISOString() });
           }
         });
         status.textContent = "Đã lưu vào sổ từ.";
