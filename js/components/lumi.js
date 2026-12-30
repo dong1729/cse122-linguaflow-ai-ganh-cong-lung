@@ -219,8 +219,8 @@ const observer = new MutationObserver((records) => {
   if (records.some((record) => [...record.addedNodes].some((n) => n.nodeType === 1))) decorate();
 });
 observer.observe(app, { childList: true, subtree: true });
-new MutationObserver(setMotion).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
-reduce.addEventListener("change", setMotion);
+new MutationObserver(() => setMotion()).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
+reduce.addEventListener("change", () => setMotion());
 window.addEventListener("storage", (e) => {
   if (e.key === "lf-welcome-motion") setMotion();
 });
