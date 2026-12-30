@@ -206,6 +206,14 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
     await check('thông báo không nêu số liệu mẫu','dashboard',async p=>{
       assert.doesNotMatch(await p.locator('#notifPanel').textContent(),/12 ngày|9 thẻ|3 bạn|21:00/);
     });
+    await check('hộp thoại và thông báo không dựng HTML từ tên bộ thẻ','flashcards',async p=>{
+      await p.evaluate(()=>{LF.ui.modal({title:'<i id="bad">Bộ</i>',subtitle:'<i id="bad">x</i>'});LF.ui.toast('<i id="bad">x</i>')});
+      assert.equal(await p.locator('#bad').count(),0);
+      assert.equal(await p.locator('.overlay h3').innerText(),'<i id="bad">Bộ</i>');
+    });
+    await check('ngày hiển thị chung theo giờ Việt Nam','dashboard',async p=>{
+      assert.equal(await p.evaluate(async()=>(await import('../js/ui.js')).date('2026-12-30T01:00:00+07:00')),'30/12/2026');
+    });
     const seedWriting=()=>{
       const [a,b]=Object.values(LF.data.writingPrompts);
       LF.store.saveWritingAttempt(a,{text:'Old saved text.',wordCount:3});
