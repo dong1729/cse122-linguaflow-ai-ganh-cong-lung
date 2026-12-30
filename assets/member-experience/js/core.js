@@ -284,7 +284,8 @@ LF.store = (function () {
   };
 
   const getProfile = () => state.profile;
-  const getProgress = () => state.progress;
+  // Trang mở qua nửa đêm: sang ngày mới trước khi đọc hoặc cộng số liệu của hôm nay.
+  const getProgress = () => { ensureToday(); return state.progress; };
 
   const createProfile = (data) => {
     const isNew = !state.profile;
@@ -320,7 +321,7 @@ LF.store = (function () {
   };
 
   const addXp = (amount, opts) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     const beforeLevel = LF.util.levelFromXp(p.xp);
     const beforeDaily = p.dailyXp;
@@ -344,7 +345,7 @@ LF.store = (function () {
   };
 
   const finishActivity = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
@@ -400,7 +401,7 @@ LF.store = (function () {
 
   // shared completion for the tool modules (pron / flash / exam / grammar / focus)
   const logTool = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
