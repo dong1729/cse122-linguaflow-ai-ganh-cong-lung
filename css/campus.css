@@ -287,7 +287,7 @@ html .brand-dot {display:none}
 #listen-list.compact .lesson-card>:first-child,#listen-list.compact .lesson-card>p {display:none}
 #listen-list.compact .lesson-card h3 {margin:0;font-size:16px}
 body[data-page=student-listening] .listening-banner {background:linear-gradient(125deg,#e1f3ff,#b8f2e4);border-radius:24px;border:1px solid #bbe7ef;grid-template-columns:1fr 25%;padding:24px 4%;display:grid;align-items:center;box-shadow:0 5px #96cce53d}
-body[data-page=student-listening] .listening-banner :is(h1,p) {color:var(--navy)}
+body[data-page=student-listening]:not(.dark) .listening-banner :is(h1,p) {color:var(--navy)}
 .listen-clay {display:grid;place-items:center;perspective:640px}
 .listen-clay .clay-icon {width:85%;max-width:180px;filter:drop-shadow(0 15px 8px #347d7344)}
 .reward-hub {display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -384,10 +384,8 @@ html[data-scene]:not([data-scene=""]) :is(body,main) {background-image:radial-gr
 }
 body[data-role="student"] #content .skill-banner,
 body[data-page="student-listening"] #content .listening-banner {border:1px solid #b6ceea!important;box-shadow:0 5px #a1bee133!important;background:linear-gradient(120deg,#ebf6ff,#cde7ff)!important;isolation:isolate;overflow:hidden;position:relative;border-radius:24px!important}
-body[data-page="student-listening"] #content .listening-banner {background:linear-gradient(120deg,#e9fcf6,#c2eee9)!important}
-body[data-page="student-quiz"] #content .skill-banner {background:linear-gradient(120deg,#f1edff,#e1dbff)!important}
-body[data-page="student-reading"] #content .skill-banner {background:linear-gradient(120deg,#fff6d9,#ffe8cb)!important}
-body[data-role="student"] #content .skill-banner :is(h1,p) {color:var(--navy)!important}
+body[data-role="student"]:not(.dark) #content .skill-banner :is(h1,p) {color:var(--navy)!important}
+body.dark[data-role="student"] #content :is(.skill-banner,.listening-banner) {background:#24396a!important;border-color:#33496f!important;box-shadow:none!important}
 .skill-banner:after,.listening-banner:after {content:"";position:absolute;z-index:-1;width:26%;aspect-ratio:1;right:-1%;top:-20%;border-radius:50%;border:28px solid #ffffff40;box-shadow:0 0 0 42px #ffffff2a,0 0 0 80px #ffffff26}
 .skill-sculpt {display:grid;place-items:center;width:100%;min-width:0}
 .skill-sculpt .clay-icon {width:100%;max-width:165px;transform:scale(1.04);margin:0;filter:drop-shadow(0 8px 8px #365d9840)}
