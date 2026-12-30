@@ -264,6 +264,10 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
   };
   dialog.showModal();
 }
+// Vẽ lại trang làm mất nút vừa bấm. Đóng hộp thoại xong thì đưa tiêu điểm về nút tương ứng.
+export function focusAfterClose(selector, fallback = "#search") {
+  $("#modal").addEventListener("close", () => ($(selector) || $(fallback))?.focus(), { once: true });
+}
 export function confirmAction(title, description, action, submitLabel) {
   showModal(title, `<p>${esc(description)}</p>`, async () => {
     await action();

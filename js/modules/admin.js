@@ -20,6 +20,7 @@ import {
   bindFilters,
   readFilters,
   applyFilters,
+  focusAfterClose,
   matches,
   showModal,
   confirmAction,
@@ -165,9 +166,10 @@ export async function renderAdmin(page, ctx) {
           "Tài khoản có lịch sử học tập hoặc sở hữu học liệu. Hãy tạo tài khoản mới cho vai trò khác.",
         );
     }
-    async function refreshUsers() {
+    async function refreshUsers(id) {
       keptUsers = {filters:readFilters(userFilters), page:currentPage};
       await refresh();
+      focusAfterClose(`[data-edit="${id}"]`);
     }
     function edit(row = {}) {
       showModal(
@@ -220,7 +222,7 @@ export async function renderAdmin(page, ctx) {
           toast("Đã lưu người dùng.");
           // Tài khoản mới có thể không khớp bộ lọc, nên bỏ lọc và xếp mới nhất lên đầu.
           if (!row.id) keptUsers = {filters:[["#user-sort","id"]], page:1};
-          await (row.id ? refreshUsers() : refresh());
+          await (row.id ? refreshUsers(row.id) : refresh());
         },
       );
       $("#show-password")?.addEventListener("change", (event) => {
@@ -277,7 +279,7 @@ export async function renderAdmin(page, ctx) {
                 validateAdmin(row, { ...row, status });
                 await api.save("users", { id, status, expectedRevision:row.accountRevision });
                 toast("Đã cập nhật tài khoản.");
-                await refreshUsers();
+                await refreshUsers(id);
               },
               { active: "Kích hoạt", disabled: "Vô hiệu hóa", archived: "Lưu trữ" }[status],
             );
