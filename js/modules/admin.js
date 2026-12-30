@@ -273,8 +273,9 @@ export async function renderAdmin(page, ctx) {
       (button.disabled ? $("#users-pager button:not(:disabled)") : button)?.focus();
     });
     // Tổng quan mở màn này kèm ?role=teacher để xem đúng nhóm đã đếm.
-    const role = new URLSearchParams(location.search).get("role");
+    const query = new URLSearchParams(location.search), role = query.get("role"), status = query.get("status");
     if (roles.some((r) => r.id === role)) $("#role-filter").value = role;
+    if (["active", "disabled", "archived"].includes(status)) $("#status-filter").value = status;
     applyFilters(keptUsers?.filters);
     currentPage = keptUsers?.page ?? 1;
     keptUsers = null;
