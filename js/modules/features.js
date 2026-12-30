@@ -79,6 +79,7 @@ async function render(d){
     $("#empty").hidden=count>0;
   };
   on("#settings",async el=>{
+    f.scope.value=f.scope.value.trim();
     const d=Object.fromEntries(new FormData(el));d.limit=Number(d.limit);d.timed=scheduled();d.rev=rev;
     if(d.timed&&d.mode!=="inherit"){
       d.starts=+new Date(d.starts);d.ends=+new Date(d.ends);
