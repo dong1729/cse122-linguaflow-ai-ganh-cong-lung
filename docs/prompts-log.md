@@ -296,3 +296,11 @@
 - AI (Claude) — Đọc lại màn sinh viên, giảng viên, quản trị và máy chủ trên dev 8eada09, sửa lỗi trên nhánh `feature/sv2-ra-soat-3012`, mỗi lỗi một commit. Nhóm lỗi chính: bài đã khóa được mở sẵn và nhắc làm, máy chủ không cập nhật câu nghe chép khi giảng viên sửa transcript, gói ôn có bước rỗng hoặc ẩn thẻ, bản nháp trắc nghiệm bị ghi đè, bốn bài đọc sai tên, ngày học ghi theo múi giờ của máy, ô tìm kiếm phải gõ đúng dấu. Thêm `tests/student-flow.test.mjs`, `tests/study-days.test.mjs`, `tests/teacher-material-sync.test.mjs` và `tests/browser/student-flow.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 315/315. `student-flow.cjs` đạt ở 390 và 1440 px, bảy tình huống sửa lỗi đều hỏng khi chạy trên dev cũ. `teacher-edits.cjs` và `shared-coursework.cjs` đạt.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Trang hồ sơ đầu vào chưa được thử bằng trình duyệt; các ô tìm khác mới thử nhanh một từ khóa ở cỡ máy tính.
+
+<a id="prompt-171"></a>
+## Prompt 171 · 30/12/2026 22:26 +0700 (ghi nhận) · Mốc 4 · Rà soát duyệt hồ sơ và quản trị
+
+- Nguyên văn — "commit tiếp di".
+- AI (Claude) — Đọc trang duyệt hồ sơ, quản trị, Điều hành, Xưởng Lumi, biên tập bài đọc, học thử và trình soạn quiz trên dev 0c3c6ad, sửa lỗi trên nhánh `feature/sv2-quan-tri-3012`, mỗi lỗi một commit. Nhóm lỗi chính: lời giải quiz tự sinh giữ chữ "Đúng" sau khi đổi đáp án, hủy xác nhận làm mất biểu mẫu, bộ lọc thiếu cấp độ và trạng thái, nhật ký hiện mã thao tác, xem trước quyết định không báo phần thiếu, nội dung đang soạn bị xóa, lỗi máy chủ hiện bằng tiếng Anh. Thêm `tests/quiz-editor.test.mjs` và `tests/browser/admin-entry.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `admin-entry.cjs` đạt 39/39 bước ở 390 và 1440 px; chạy trên dev cũ thì hỏng 38 bước, chỉ bước lưu quyết định đạt. `teacher-edits.cjs`, `shared-coursework.cjs` và `student-flow.cjs` đạt.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Nút "Đã lưu" ở học thử chưa được thử bằng trình duyệt.
