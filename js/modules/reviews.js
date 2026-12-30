@@ -4,6 +4,7 @@ const options=(rows,selected)=>rows.map(([k,v])=>`<option value="${esc(k)}" ${St
 const levels=["A1","A2","B1","B2","C1","C2"].map(l=>[l,l]);
 let data,filter={find:new URLSearchParams(location.search).get("application")||""},current,session;
 const teachers=()=>data.teachers.map(t=>[t.id,t.name]);
+const plain=s=>String(s).trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d");
 const date=v=>new Date(v).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
 const local=v=>new Date(Date.parse(v)+7*3600000).toISOString().slice(0,10);
 const mail=a=>esc(mailNames[a.mail?.state]||"Chưa có thư");
@@ -49,7 +50,7 @@ async function load(id){
 }
 function list(){
   filter=Object.fromEntries(new FormData($("#filters")));
-  const rows=data.rows.filter(r=>(r.name+" "+r.id+" "+r.classId).toLowerCase().includes(filter.find.trim().toLowerCase())&&
+  const rows=data.rows.filter(r=>plain(r.name+" "+r.id+" "+(r.classId||"")+" "+r.email).includes(plain(filter.find))&&
     (!filter.state||filter.state===r.state)&&(!filter.level||filter.level===r.level)&&(!filter.after||local(r.created)>=filter.after)&&
     (!filter.hours||Date.now()-Date.parse(r.created)>=Number(filter.hours)*3600000)&&(!filter.teacher||Number(filter.teacher)===(r.reviewer||0)));
   $("#rows").innerHTML=rows.map(r=>`<button data-file="${r.id}" aria-current="${current===r.id}"><b>${esc(r.name)} · ${r.level}</b>
