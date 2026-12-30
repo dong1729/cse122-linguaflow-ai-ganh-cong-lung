@@ -102,6 +102,27 @@ const {once}=require('node:events');
     await p.waitForFunction(()=>document.activeElement.dataset.action==='refresh');
     console.log('PASS Enter ở ô khóa AI gửi kiểm tra và tiêu điểm không mất');
 
+    await p.goto(base+'/pages/admin-user-management.html');
+    await p.locator('#create').click();
+    const secret=p.locator('#modal [name=password]');
+    await secret.fill('tam');
+    assert.equal(await secret.getAttribute('type'),'password');
+    await p.locator('#show-password').check();
+    assert.equal(await secret.getAttribute('type'),'text');
+    await p.locator('#make-password').click();
+    const made=await secret.inputValue();
+    assert.equal(made.length,16);
+    await p.fill('#modal [name=name]','Giảng viên mới');
+    await p.fill('#modal [name=email]','moi@example.test');
+    await p.selectOption('#modal [name=role]','teacher');
+    await p.locator('#modal [type=submit]').click();
+    await p.locator('#toast').filter({hasText:'Đã lưu người dùng.'}).waitFor();
+    const guest=await browser.newContext(),t=await guest.newPage();
+    await login(t,'moi@example.test',made);
+    await t.waitForURL('**/teacher-dashboard.html');
+    await guest.close();
+    console.log('PASS mật khẩu tạm ngẫu nhiên đăng nhập được');
+
     // Thêm tình huống mới phía trên dòng này.
     assert.deepEqual(errors,[]);
   } finally {
