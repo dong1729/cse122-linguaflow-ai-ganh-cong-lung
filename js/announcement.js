@@ -94,6 +94,9 @@ export async function noticeEditor(root) {
       unsaved=null;
       status.textContent=data.enabled?"Đã lưu. Thông báo sẽ hiện ở lượt truy cập mới.":"Đã tắt thông báo. Nội dung được giữ làm bản nháp.";
     } catch(error){status.textContent=error.message}
-    finally{form.inert=false}
+    finally{
+      form.inert=false;
+      if(document.activeElement===document.body) form.querySelector("[type=submit]").focus();
+    }
   };
 }
