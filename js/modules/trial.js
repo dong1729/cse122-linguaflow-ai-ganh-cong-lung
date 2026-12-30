@@ -1,5 +1,5 @@
 import {videos} from "../domain/trial-videos.js";
-import {api,esc,icon,$,show,on,problem} from "./entry-ui.js";
+import {api,esc,icon,$,show,on,onListen,problem} from "./entry-ui.js";
 import {groups,words,capabilities,record,modules,updateNotebook} from "../domain/trial.js";
 import {server} from "../runtime.js";
 import {dialogue} from "../domain/plans.js";
@@ -74,6 +74,7 @@ function home(){
   };
 }
 function body(html){
+  stop();
   show(`<div class="narrow panel stack"><div class="between"><a href="trial.html">← Học thử</a><span class="pill">${state.features[active].remaining} lượt còn lại</span></div>
     <h1>${groups[active][0]}</h1>${html}</div>`);
 }
@@ -83,7 +84,7 @@ function end(text=""){
     <p>Sau duyệt · ${groups[active][2]}</p>${choose}${more}<a href="../index.html?login=1">Đã có tài khoản</a>`);
 }
 function listen(lines){
-  on("#play",async()=>{
+  onListen("#play",async()=>{
     const ok=await speakLines(lines);
     if(ok===false)throw Error("Máy chưa có giọng đọc phù hợp. Mở lời thoại bên dưới.");
   });

@@ -37,6 +37,15 @@ export function on(selector,fn){
     try{await fn(el,e)}catch(err){problem(err)}finally{flow.removeAttribute("aria-busy")}
   };
 }
+/** Nút nghe không khóa trang như on(): câu dài phát vài chục giây, người học vẫn phải trả lời hoặc sang câu được. */
+export function onListen(selector,fn){
+  const el=$(selector);
+  if(!el)return;
+  el.onclick=async()=>{
+    $("#problem").textContent="";
+    try{await fn()}catch(err){problem(err)}
+  };
+}
 export async function api(path,data,method=data?"POST":"GET"){
   let res,value;
   // Bản tĩnh hoặc máy chủ tắt trả về trang HTML, không phải JSON.
