@@ -19,7 +19,8 @@ export function agenda(db,studentId,now=Date.now()) {
   for(const row of db.assignments||[]) {
     if(row.status!=="active" || !row.studentIds?.includes(studentId) || !Number.isFinite(Date.parse(row.dueAt)))continue;
     const submitted=db.submissions?.some(s=>s.studentId===studentId&&s.assignmentId===row.id&&s.status!=="draft");
-    assignments.push({id:row.id,title:row.title,date:dayKey(row.dueAt),time:clock(row.dueAt),submitted,open:!row.opensAt||Date.parse(row.opensAt)<=now});
+    assignments.push({id:row.id,title:row.title,date:dayKey(row.dueAt),time:clock(row.dueAt),submitted,
+      open:!row.opensAt||Date.parse(row.opensAt)<=now,closed:!submitted&&!row.allowLate&&Date.parse(row.dueAt)<now});
   }
   assignments.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const seen=new Set();
@@ -60,7 +61,7 @@ export function makeWeek({today,budget=20,week=0,moves={},facts={},evening,resum
   });
   for(const [i,day] of days.entries()){
     let spare=allowance;
-    const priority=day.deadlines.find(a=>a.open&&!a.submitted);
+    const priority=day.deadlines.find(a=>a.open&&!a.closed&&!a.submitted);
     const picks=[...tasks];
     if(i%2 && !day.reviews)[picks[1],picks[3]]=[picks[3],picks[1]];
     if(day.reviews)picks[0]={...tasks[0],title:"Ôn "+day.reviews+" thẻ đến hạn",href:"student-flashcard.html"};
