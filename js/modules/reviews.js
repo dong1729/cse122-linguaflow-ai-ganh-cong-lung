@@ -126,8 +126,8 @@ async function detail(id){
     return decide(read().action,{...read(),fields:new FormData(form).getAll("fields")});
   });
 }
-load().catch(problem);
-
+// Liên kết "Xem hồ sơ" ở trang Điều hành mang theo mã, mở luôn hồ sơ đó.
+load(filter.find||undefined).catch(problem);
 
 function renderMap(panel,{groups,minimum}){
   const labels={low:"Dưới 25%",medium:"25 đến dưới 50%",high:"Từ 50%",null:"Chưa đủ mẫu"};
