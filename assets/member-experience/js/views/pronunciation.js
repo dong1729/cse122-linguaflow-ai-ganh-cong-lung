@@ -18,7 +18,7 @@ LF.views.pronunciation = (function () {
           <div class="section-head">
             <div>
               <a class="btn btn-primary" href="student-pronunciation.html">Luyện 44 âm IPA →</a>
-              <h3 class="section-title">Bảng âm cần luyện</h3>
+              <h3 class="section-title mt-16">Bảng âm cần luyện</h3>
               <p class="section-sub">Chọn một âm, nghe mẫu ở 3 tốc độ rồi ghi âm để so sánh.</p>
             </div>
             <span class="pill pill-primary pill-sm">${LF.icon("volume")} IPA</span>
@@ -27,7 +27,7 @@ LF.views.pronunciation = (function () {
             <input class="input" data-find-sound type="search" placeholder="ship, sheep, /ɪ/…" />
           </label>
           <p role="status" data-empty-sound hidden>Chưa có âm phù hợp. <button class="btn btn-ghost" data-clear-sound>Xóa lọc</button></p>
-          <div class="ipa-grid">
+          <div class="ipa-grid mt-16">
             ${LF.data.pronunciationGroups.map(g => `
               <button class="ipa-card" data-sound="${g.id}" data-vocab="${esc(g.words.map(w=>w.word).join(" "))}">
                 <span class="tiny">${esc(g.group)}</span>
