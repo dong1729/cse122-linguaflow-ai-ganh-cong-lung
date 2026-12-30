@@ -172,7 +172,7 @@ LF.views.speaking = (function () {
           <h4>Điểm của bạn</h4>
           ${state.results.length
             ? state.results.map((r, i) => `
-              <div class="seen-word"><b>Câu ${i + 1}</b><span>${r}%</span></div>`).join("")
+              <div class="seen-word"><b>Câu ${i + 1}</b><span>${r == null ? "Tự đọc" : r + "%"}</span></div>`).join("")
             : `<p class="seen-empty">Chưa có câu nào được chấm.</p>`}
         </div>
         <div class="aside-card">
