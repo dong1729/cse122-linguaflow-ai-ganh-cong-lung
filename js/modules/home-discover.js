@@ -135,6 +135,8 @@ export function showcaseTabs(host){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   });
   return id=>{
+    // Trang chủ dựng lại sau nút Thử lại: bộ nghe của lần dựng trước không được mở hộp thoại đã gỡ.
+    if(!dialog.isConnected)return true;
     if(id==="features")id="home-video";
     if(!panes.some(p=>p.id===id)){
       if(dialog.open)dialog.close();
