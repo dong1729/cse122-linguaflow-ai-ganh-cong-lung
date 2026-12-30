@@ -329,7 +329,6 @@ export async function renderTeacher(page, ctx) {
             tab === "listeningLessons"
               ? {
                   transcript: data.transcript.trim(),
-
                   audioMode: "speech-synthesis",
                 }
               : {};
