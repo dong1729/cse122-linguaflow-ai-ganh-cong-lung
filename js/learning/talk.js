@@ -279,8 +279,10 @@ export function talk({ api, user, cleanup }) {
         if (card) speak(card.example_en);
       };
     });
-    $("#talk-mark").onclick = (event) =>
-      busy(event.currentTarget, async () => {
+    $("#talk-mark").onclick = async (event) => {
+      const mark = event.currentTarget;
+      let saved = false;
+      await busy(mark, async () => {
         await api.save("progressLogs", {
           studentId: user.id,
           kind: "speaking",
@@ -292,8 +294,13 @@ export function talk({ api, user, cleanup }) {
         toast(
           "Đã lưu lượt tự luyện nói (ước tính 5 phút). Đây không phải điểm nói.",
         );
-        showSession(plan);
+        // Chỉ đổi nút và số lượt, vẽ lại cả trang sẽ xóa câu trả lời và bản thu đang có.
+        saved = true;
+        mark.textContent = "Đã luyện hôm nay";
+        $(".talk-meta").textContent = $(".talk-meta").textContent.replace(/\d+ lượt đã lưu/, `${scenarioLogs(plan).length} lượt đã lưu`);
       });
+      mark.disabled = saved;
+    };
   }
 
   cleanup(() => speechSynthesis.cancel());
