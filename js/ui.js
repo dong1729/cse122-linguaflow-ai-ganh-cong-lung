@@ -302,6 +302,13 @@ export function bindFilters(render) {
     if (el) el.addEventListener(s === "#search" ? "input" : "change", render);
   });
 }
+// Lưu rồi vẽ lại trang sẽ tạo ô lọc mới. Đọc giá trị trước khi vẽ lại để đặt lại sau đó.
+export const readFilters = (selectors) => selectors.map((s) => [s, $(s)?.value ?? ""]);
+export function applyFilters(saved = []) {
+  saved.forEach(([s, value]) => {
+    if ($(s)) $(s).value = value;
+  });
+}
 export function searchable(text) {
   return String(text).trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").replace(/\s+/g," ");
 }

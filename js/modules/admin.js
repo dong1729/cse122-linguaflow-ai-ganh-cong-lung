@@ -18,6 +18,8 @@ import {
   toast,
   toolbar,
   bindFilters,
+  readFilters,
+  applyFilters,
   matches,
   showModal,
   confirmAction,
@@ -31,6 +33,9 @@ const roles = [
     { id: "admin", name: "Quản trị viên" },
   ],
   levels = ["A1","A2", "B1", "B2", "C1","C2"];
+// Bộ lọc và trang đang xem ở màn Người dùng, chỉ giữ qua một lần lưu.
+const userFilters = ["#search", "#level-filter", "#role-filter", "#status-filter", "#user-sort"];
+let keptUsers = null;
 export async function renderAdmin(page, ctx) {
   const { api, user, db, refresh } = ctx,
     root = $("#content");
@@ -160,6 +165,10 @@ export async function renderAdmin(page, ctx) {
           "Tài khoản có lịch sử học tập hoặc sở hữu học liệu. Hãy tạo tài khoản mới cho vai trò khác.",
         );
     }
+    async function refreshUsers() {
+      keptUsers = {filters:readFilters(userFilters), page:currentPage};
+      await refresh();
+    }
     function edit(row = {}) {
       showModal(
         row.id ? "Chỉnh sửa người dùng" : "Tạo người dùng",
@@ -209,7 +218,8 @@ export async function renderAdmin(page, ctx) {
               !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?")) return;
           await api.save("users", { id: row.id, ...data, expectedRevision:row.accountRevision });
           toast("Đã lưu người dùng.");
-          await refresh();
+          // Tài khoản mới có thể không khớp bộ lọc, nên hiện lại toàn bộ danh sách.
+          await (row.id ? refreshUsers() : refresh());
         },
       );
     }
@@ -262,7 +272,7 @@ export async function renderAdmin(page, ctx) {
                 validateAdmin(row, { ...row, status });
                 await api.save("users", { id, status, expectedRevision:row.accountRevision });
                 toast("Đã cập nhật tài khoản.");
-                await refresh();
+                await refreshUsers();
               },
             );
           }),
@@ -272,6 +282,9 @@ export async function renderAdmin(page, ctx) {
     bindFilters(list);
     $("#user-sort").onchange=list;
     $("#role-filter").onchange = list;
+    applyFilters(keptUsers?.filters);
+    currentPage = keptUsers?.page ?? 1;
+    keptUsers = null;
     list();
   } else {
     mountTaxonomy(root, ctx);
