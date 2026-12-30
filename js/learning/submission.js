@@ -396,8 +396,9 @@ export function submissions(ctx) {
   )
     open(id);
   // Màn rộng có sẵn cột chi tiết: mở luôn bài cần làm gần hạn nhất.
-  else if (isWide()) {
-    const first = $("[data-assignment]");
+  else {
+    if (id) toast("Không mở được bài trong đường dẫn: bài đã gỡ hoặc không giao cho bạn.");
+    const first = isWide() && $("[data-assignment]");
     if (first) open(Number(first.dataset.assignment));
   }
 }
