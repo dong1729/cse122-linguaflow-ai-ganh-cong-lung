@@ -22,3 +22,10 @@ test("Chi tiết ghi tên học viên và bài, kể cả khi đã bị xóa", (
   assert.equal(describe(db,db.submissions[0]),"An · Bài viết 1");
   assert.equal(describe(db,db.submissions[1]),"Không rõ học viên · Bài không còn trong danh sách");
 });
+
+test("Hoạt động mới nhất đứng đầu và không đổi thứ tự dữ liệu gốc", () => {
+  const [quiz,submitted]=activity(db,0,now);
+  assert.deepEqual(quiz.rows.map(r=>r.id),[2,1]);
+  assert.deepEqual(submitted.rows.map(r=>r.id),[4,3]);
+  assert.deepEqual(db.quizResults.map(r=>r.id),[1,2]);
+});
