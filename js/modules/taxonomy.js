@@ -10,7 +10,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
   const label=r=>topics?r.name:r.description;
   root.innerHTML=heading("Danh mục học tập","Giữ nguyên mã khi đổi tên để bài học và lịch sử vẫn liên kết.",`<button class="btn primary" id="create">+ Thêm ${name}</button>`)+
     `<div class="tabs"><a href="?tab=config" class="${!topics?"active":""}">Cấp độ & loại bài</a><a href="?tab=topics" class="${topics?"active":""}">Chủ đề</a></div>`+
-    toolbar(`<select id="status-filter" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="archived">Lưu trữ</option></select>`)+
+    toolbar(`<select id="status-filter" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="archived">Lưu trữ</option></select>`,topics?undefined:[])+
     `<section class="card table-wrap" id="config-table"></section><p class="note">Cấp độ trong lớp độc lập với trình độ tự đánh giá. Các mã chuẩn A2–C1 và bốn loại bài gốc luôn hoạt động. Mã bổ sung dùng cho phân loại nội dung.</p>`;
   async function save(row,data) {
     const body={id:row.id,...data,expectedRevision:row.revision||0};
