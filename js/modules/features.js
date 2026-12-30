@@ -63,7 +63,10 @@ async function render(d){
   }
   // Đang soạn chính sách mới thì gõ mã lớp không được xóa chế độ và thông báo đã nhập.
   f.scope.oninput=()=>find()||loaded?set():effect();
-  f.module.onchange=f.timed.onchange=set;set();
+  f.module.onchange=f.timed.onchange=set;
+  // Lưu xong vẫn ở đúng phạm vi và tính năng vừa sửa.
+  if(d){f.scope.value=d.scope;f.module.value=d.module;f.timed.checked=d.timed}
+  set();
   all.forEach((r,i)=>on('[data-row="'+i+'"]',()=>{f.scope.value=r.scope;f.module.value=r.module;f.timed.checked=!!r.starts;set();f.mode.focus()}));
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
   $("#search-rule").oninput=e=>{
