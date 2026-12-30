@@ -393,8 +393,8 @@ LF.data = (function () {
           ]
         },
         n5: {
-          ai: "Thanks, Minh! Your order will be ready in about three minutes.",
-          vi: "Cảm ơn Minh! Đơn của bạn sẽ sẵn sàng trong khoảng ba phút.",
+          ai: "Thanks! Your order will be ready in about three minutes.",
+          vi: "Cảm ơn! Đơn của bạn sẽ sẵn sàng trong khoảng ba phút.",
           choices: [
             { text: "Great, thank you! Do you have Wi-Fi here?", vi: "Tuyệt, cảm ơn! Ở đây có Wi-Fi không?", next: "n6", quality: "good" },
             { text: "Thanks! Have a nice day.", vi: "Cảm ơn! Chúc bạn một ngày tốt lành.", next: "end", quality: "good" }
