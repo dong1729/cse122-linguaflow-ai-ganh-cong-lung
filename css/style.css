@@ -1132,6 +1132,7 @@ dialog::backdrop {
   top: -100px;
   z-index: 200;
   background: var(--surface);
+  color: var(--ink);
   padding: 12px;
 }
 .skip:focus {
