@@ -244,6 +244,33 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
       await fails('Danh mục đã tồn tại.','name');
     });
 
+    await check('Tổng quan giữ mục đang xem khi đổi kỳ và đếm đúng flashcard',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.goto(base+'admin-dashboard.html');
+      await p.locator('[data-count="0"]').click();
+      await p.selectOption('#metric-period','30');
+      assert.equal(await p.locator('[data-count="0"]').getAttribute('aria-pressed'),'true');
+      assert.equal(await p.locator('#metric-details h3').textContent(),'Lượt quiz');
+      const cells=await p.locator('.dashboard-grid tbody tr').filter({hasText:'Flashcard'}).locator('td').allTextContents();
+      assert.ok(Number(cells[1])>0);
+      assert.equal(cells[2],cells[1]);
+    });
+
+    await check('chi tiết số liệu dừng ở 20 mục mới nhất',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.evaluate(()=>{
+        const db=JSON.parse(localStorage.getItem('linguaflow.db.v1')),row=db.quizResults[0];
+        db.quizResults=Array.from({length:25},(_,i)=>({...row,id:8000+i,completedAt:new Date(Date.now()-(25-i)*60000).toISOString()}));
+        localStorage.setItem('linguaflow.db.v1',JSON.stringify(db));
+      });
+      await p.goto(base+'admin-dashboard.html');
+      await p.locator('[data-count="0"]').click();
+      const lines=await p.locator('#metric-details p').allTextContents();
+      assert.equal(lines.length,21);
+      assert.match(lines[0],/^#8024 /);
+      assert.equal(lines[20],'Hiện 20 mục mới nhất trong 25 mục.');
+    });
+
     await check('không có lỗi JavaScript',async()=>assert.deepEqual(errors,[]));
   }
   await browser.close();
