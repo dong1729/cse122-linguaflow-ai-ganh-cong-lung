@@ -5,6 +5,7 @@ import {
   esc,
   options,
   empty,
+  date,
   toast,
   speak,
   icon,
@@ -180,7 +181,7 @@ export function listening({ api, user, cleanup }) {
           <div>
             <p class="eyebrow">Bài luyện gần nhất</p>
             <h2>${esc(target.title)}</h2>
-            <p class="small muted">${esc(target.level)} · lần luyện ${esc(latest.date)}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}</p>
+            <p class="small muted">${esc(target.level)} · lần luyện ${esc(date(latest.date))}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}</p>
           </div>
         </div>
         <button class="btn primary" type="button" data-resume="${target.id}">Mở lại bài</button>`;
