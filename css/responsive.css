@@ -94,3 +94,8 @@
   #app #config-table td:nth-child(4) { grid-area: refs; }
   #app #config-table td:nth-child(5) { grid-area: actions; }
 }
+
+/* Tổng quan: bảng học liệu bốn cột vừa màn hình điện thoại, không phải cuộn ngang. */
+@media (max-width: 480px) {
+  #app .dashboard-grid .table-wrap :is(th, td) { padding-inline: 5px; font-size: 12px; }
+}
