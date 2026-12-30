@@ -20,6 +20,11 @@ const assert = require("node:assert/strict");
         `404 tràn ngang ở ${width}px`,
       );
       assert.match(await page.locator(".not-found h1").textContent(), /không tồn tại/i);
+      assert.equal(
+        await page.locator(".skip").evaluate((link) => link.href),
+        `${base}/404.html#main`,
+        "liên kết bỏ qua điều hướng phải ở lại trang 404",
+      );
       await page.locator("#not-found-login").click();
       assert.equal(
         await page.locator("#modal").evaluate((dialog) => dialog.open),
