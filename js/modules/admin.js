@@ -108,6 +108,10 @@ export async function renderAdmin(page, ctx) {
       <div class="row mt" id="metric-list"></div><div id="metric-details" aria-live="polite"></div>
       <details class="mt"><summary>Tình trạng hệ thống</summary><p>Độ trễ dịch vụ và hàng đợi nhập chưa được thu thập.</p></details>`;
     root.querySelector(".grid").after(scope);
+    const about=r=>{
+      const item=r.quizId?db.quizzes.find(q=>q.id===r.quizId):db.assignments.find(a=>a.id===r.assignmentId);
+      return (db.users.find(u=>u.id===r.studentId)?.name||"Không rõ học viên")+" · "+(item?.title||"Bài không còn trong danh sách");
+    };
     function report() {
       const days=Number($("#metric-period").value);
       const recent=r=>!days || Date.parse(r.completedAt||r.submittedAt||r.createdAt)>=Date.now()-days*86400000;
@@ -117,7 +121,7 @@ export async function renderAdmin(page, ctx) {
       $("#metric-list").innerHTML=groups.map(([k,rows],i)=>`<button class="btn sm" data-count="${i}">${k} · ${rows.length}</button>`).join("");
       $$("[data-count]",scope).forEach(b=>b.onclick=()=>{
         const [name,rows]=groups[b.dataset.count];
-        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ"));
+        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc(about(r))} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ"));
       });
     }
     $("#metric-period").onchange=report;
