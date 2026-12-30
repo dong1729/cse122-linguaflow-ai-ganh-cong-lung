@@ -46,11 +46,21 @@ async function list(){
     ${r.scheduled?`<button id="cancel${i}">Hủy lịch</button>`:""}${r.active?`<button id="undo${i}">Hoàn tác</button>`:""}</div></article>`).join("")||"Chưa xuất bản gói nào.";
   history.forEach((r,i)=>{
     on("#cancel"+i,async()=>{await call("cancel",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hủy lịch."});
-    on("#clone"+i,()=>fill({...r.pack,version:1+Math.max(...history.filter(x=>x.code===r.code).map(x=>x.version))}));
+    on("#clone"+i,()=>replace({...r.pack,version:1+Math.max(...history.filter(x=>x.code===r.code).map(x=>x.version))}));
     on("#undo"+i,async()=>{await call("rollback",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hoàn tác. Món đã mua vẫn còn trong tủ đồ."});
   });
 }
 function fill(pack){$("#json").value=json(pack);lines();return check()}
+// Nội dung soạn tay chỉ nằm trong ô JSON, nên hỏi trước khi thay bằng gói khác.
+let kept="";
+const dirty=()=>$("#json")&&$("#json").value!==kept;
+window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue=true}});
+function replace(pack){
+  if(dirty()&&!confirm("Gói đang soạn chưa xuất bản. Thay bằng nội dung khác?"))return;
+  const checking=fill(pack);
+  kept=$("#json").value;
+  return checking;
+}
 function lines(){
   $("#numbers").textContent=$("#json").value.split("\n").map((_,i)=>i+1).join("\n");
 }
@@ -73,7 +83,7 @@ async function boot(){
       <details><summary>Hẹn giờ mở bán</summary><label>Ngày giờ trên thiết bị<input id="due" type="datetime-local"></label><button id="schedule">Hẹn mở bán</button></details>
       <b id="outcome" role="status"></b></section></div>
     <h2>Lịch sử phiên bản</h2><div id="versions" class="stack"></div></div>`);
-  on("#example",()=>fill(example));
+  on("#example",()=>replace(example));
   on("#format",()=>fill(parse($("#json").value)));
   on("#copy",async el=>{
     await navigator.clipboard.writeText(`Hãy tạo một gói LinguaFlow theo ý tưởng ${$("#idea").value} cho linh vật Lumi. Chỉ trả về một JSON hợp lệ, không kèm Markdown. Tuân thủ schema được đính kèm. Chỉ dùng assetId, điểm neo, màu, lớp và hiệu ứng đã hỗ trợ. Giữ mặt, mắt, tai nghe và cánh rõ ràng. Đảm bảo chữ tiếng Việt đọc được ở sáng và tối. Ưu tiên mode lắp ghép để dán là xem được. Không bịa tài nguyên. Nếu cần thêm hình, trả danh sách tài nguyên còn thiếu theo mẫu yêu cầu tệp trước khi tạo gói cuối.\n${json({schema,assets})}`);
@@ -94,14 +104,14 @@ async function boot(){
     if(!preview)throw Error("Kiểm tra gói trước khi hẹn lịch.");
     const due=new Date($("#due").value).getTime();
     if(!Number.isFinite(due))throw Error("Chọn ngày và giờ mở bán.");
-    await call("schedule",{...preview,due});await list();$("#publish").disabled=true;
+    await call("schedule",{...preview,due});await list();$("#publish").disabled=true;kept=$("#json").value;
     $("#outcome").textContent="Đã hẹn mở bán lúc "+new Date(due).toLocaleString("vi-VN");
   });
   on("#publish",async()=>{
     if(!preview)return;
-    await call("publish",preview);$("#publish").disabled=true;
+    await call("publish",preview);$("#publish").disabled=true;kept=$("#json").value;
     $("#outcome").textContent="Đã xuất bản vào cửa hàng.";await list();
   });
-  await list();await fill(example);
+  await list();kept=$("#json").value;await replace(example);
 }
 boot().catch(problem);
