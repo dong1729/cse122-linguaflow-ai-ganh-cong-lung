@@ -3,6 +3,7 @@ import {access, statfs, stat} from "node:fs/promises";
 import {execFile} from "node:child_process";
 import {randomUUID,createHash,timingSafeEqual} from "node:crypto";
 import {promisify} from "node:util";
+import {isIP} from "node:net";
 import {join} from "node:path";
 import {ai} from "./ai-provider.js";
 import {available,engine} from "./device-voice.js";
@@ -26,6 +27,33 @@ export function headers(res){
   res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy","camera=(), geolocation=(), microphone=(self)");
   if(hosted)res.setHeader("X-Robots-Tag","noindex, nofollow");
+}
+// Behind HTTPS every request reaches Node from the proxy, so one shared address would put the
+// whole class under one login limit. Count hops from the right: visitors can forge the left part.
+const hops=Number(process.env.LF_PROXY_HOPS??(hosted?1:0));
+if(!Number.isInteger(hops)||hops<0||hops>5)throw Error("LF_PROXY_HOPS cần là số nguyên từ 0 đến 5.");
+export function clientAddress(req,trusted=hops){
+  const direct=req.socket.remoteAddress||"";
+  if(!trusted)return direct;
+  const chain=String(req.headers["x-forwarded-for"]||"").split(",").map(v=>v.trim());
+  const found=chain[chain.length-trusted];
+  return found&&isIP(found)?found:direct;
+}
+// Fixed windows in memory. take() counts an attempt, refund() returns it after a success.
+export function limiter(now=Date.now){
+  const rows=new Map();
+  return {
+    take(key,max,window){
+      let row=rows.get(key);
+      if(!row||row.until<=now()){row={count:0,until:now()+window};rows.set(key,row);}
+      if(row.count>=max)return false;
+      row.count++;
+      return true;
+    },
+    refund(key){const row=rows.get(key);if(row?.count)row.count--;},
+    prune(){for(const [key,row] of rows)if(row.until<=now())rows.delete(key);},
+    get size(){return rows.size;}
+  };
 }
 const groups=new Set(["admin","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
 export function measure(req,res,pathname){

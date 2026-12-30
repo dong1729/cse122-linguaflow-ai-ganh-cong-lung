@@ -4,7 +4,7 @@ import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
 import {ai} from "./backend/ai-provider.js";
-import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted} from "./backend/operations.js";
+import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter} from "./backend/operations.js";
 import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
 import { promisify } from "node:util";
@@ -136,12 +136,10 @@ const studio = createStudio(dataDir,{body,json,
   })
 });
 const cookieName = "lf_session";
-// Limit failed password attempts per connection address over a short window.
-const attempts = new Map();
+// A class often shares one school address: limit guesses per account, with a wider cap per address.
+const attempts = limiter();
 const attemptWindow = 10 * 60 * 1000;
-setInterval(() => {
-  for (const [key, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(key);
-}, attemptWindow).unref();
+setInterval(attempts.prune, attemptWindow).unref();
 const cookie = (token, seconds) => `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}${secure ? "; Secure" : ""}`;
 async function discover(channel) {
   if (typeof channel !== "string" || !channel.trim() || channel.length > 300) fail(400,"Thông tin kênh không hợp lệ.");
@@ -207,6 +205,8 @@ const server = http.createServer(async (req, res) => {
       const trialProvider=()=>process.env.LF_TRIAL_AI==="1"&&ai.credential()?ai.label:null;
       if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
         if(!trialProvider())fail(503,"AI học thử đang tắt. Bạn vẫn có thể luyện với bài mẫu.");
+        // Clearing cookies makes a new guest, so the paid AI quota is also limited per address.
+        if(!attempts.take("trial:"+clientAddress(req),30,3600000))fail(429,"Đã dùng hết lượt thử AI trong giờ này. Hãy thử lại sau.");
         const guest=guestKey(req,res),d=await body(req);
         const {coach}=await import("./backend/coach.js");
         const control=new AbortController();
@@ -281,15 +281,13 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && ["/api/auth/login","/api/auth/register"].includes(url.pathname)) {
         const data = await body(req);
         if (!data || typeof data !== "object") fail(400,"Thông tin tài khoản không hợp lệ.");
-        const key = req.socket.remoteAddress + url.pathname;
-        let limit = attempts.get(key);
-        if (!limit || limit.until <= Date.now()) {
-          limit = {count:0,until:Date.now()+attemptWindow};
-          attempts.set(key,limit);
-        }
-        if (limit.count >= 25) fail(429,"Đã thử quá nhiều lần. Vui lòng thử lại sau.");
-        limit.count++;
         const signingIn = url.pathname.endsWith("/login");
+        const address = clientAddress(req);
+        const limits = signingIn ?
+          [["login:"+address,150],["login:"+address+":"+String(data.email).trim().toLowerCase().slice(0,120),10]] :
+          [["register:"+address,25]];
+        for (const [key,max] of limits)
+          if (!attempts.take(key,max,attemptWindow)) fail(429,"Đã thử quá nhiều lần. Vui lòng thử lại sau 10 phút.");
         if(!signingIn && approval)fail(403,"Hoàn tất kiểm tra trình độ và gửi hồ sơ trước.");
         if(!signingIn && !allowed(data.invite))fail(403,"Mã mời không chính xác. Hãy hỏi người tổ chức.");
         const demo = signingIn && localTeam(req) && data.email === "admin" && data.password === "admin";
@@ -299,7 +297,8 @@ const server = http.createServer(async (req, res) => {
           throw error;
         });
         if (demo && account.role !== "admin") fail(403,"Tài khoản demo đã thay đổi vai trò.");
-        if (signingIn) limit.count--;
+        // Classmates who join together with a valid invitation do not use up each other's attempts.
+        if (signingIn || gated) for (const [key] of limits) attempts.refund(key);
         shared.end(token);
         res.setHeader("Set-Cookie",cookie(shared.start(account.id),28800));
         return json(res,200,{user:account});
