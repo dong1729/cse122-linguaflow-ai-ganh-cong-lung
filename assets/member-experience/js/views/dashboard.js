@@ -15,6 +15,13 @@ LF.views.dashboard = (function () {
     return out;
   }
 
+  // Bảy ngày gần nhất, ô cuối là hôm nay; cùng nguồn với số ngày chuỗi nên hai chỗ luôn khớp.
+  function studiedDays() {
+    const week = LF.week, days = LF.official?.days || [];
+    const today = week?.dayKey(Date.now());
+    return Array.from({ length: 7 }, (_, i) => !!week && days.includes(week.shift(today, i - 6)));
+  }
+
   function statCards(p) {
     const level = levelFromXp(p.xp);
     const levelPct = Math.round(((p.xp % XP_PER_LEVEL) / XP_PER_LEVEL) * 100);
@@ -39,7 +46,7 @@ LF.views.dashboard = (function () {
         </div>
         <b class="stat-big"><span data-count="${p.streak}">0</span><small> ngày</small></b>
         <span class="stat-label">Chuỗi học hiện tại</span>
-        <div class="streak-dots mt-12">${Array.from({ length: 7 }, (_, i) => `<i class="${(p.week || [])[i] > 0 ? "on" : ""}"></i>`).join("")}</div>
+        <div class="streak-dots mt-12">${studiedDays().map(on => `<i class="${on ? "on" : ""}"></i>`).join("")}</div>
         <span class="stat-foot">Kỷ lục cá nhân: ${p.bestStreak} ngày</span>
       </div>
       <div class="card card-pad stat-card">
