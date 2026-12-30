@@ -1,3 +1,6 @@
+// Phụ đề WebVTT viết "&" thành "&amp;", nên phải đổi lại trước khi cho sinh viên đọc và chép.
+const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&apos;": "'", "&nbsp;": " " };
+
 // Tập con SRT/WebVTT cho câu học tập. Kiểm tra toàn bộ trước khi thay editor.
 export function parseSubtitles(text, duration, {overlap=false,limit=200}={}) {
   if (!Number.isFinite(duration) || duration <= 0) throw Error("Nhập thời lượng hợp lệ trước khi nhập phụ đề.");
@@ -21,7 +24,7 @@ export function parseSubtitles(text, duration, {overlap=false,limit=200}={}) {
       if (stamp.split(":").slice(1).some(part => Number(part.replace(",", ".")) >= 60))
         throw Error(`Dòng ${number + index}: phút/giây phải nhỏ hơn 60.`);
     const start = seconds(match[1]), end = seconds(match[2]);
-    const content = rows.slice(index + 1).join(" ").replace(/<[^>]*>/g, "").trim();
+    const content = rows.slice(index + 1).join(" ").replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot|#39|apos|nbsp);/g, (s) => ENTITIES[s]).trim();
     if (!content || start >= end || end > duration || !overlap && start < (cues.at(-1)?.end || 0))
       throw Error(`Dòng ${number + index}: câu rỗng, mốc chồng lấn hoặc vượt thời lượng.`);
     cues.push({ id: crypto.randomUUID(), start, end, text: content, translation: "" });
