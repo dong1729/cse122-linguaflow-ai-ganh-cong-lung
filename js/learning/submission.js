@@ -87,8 +87,8 @@ export function submissions(ctx) {
             return `<button class="card lesson-choice" data-assignment="${a.id}"><div class="row between"><span class="badge">${esc(a.level)} · ${SKILLS[a.type]}</span>${state(a.id)==="draft"?`<span class="badge amber">Nháp${s?" cập nhật":""}</span>`:s ? badge(s.status) : badge("notSubmitted")}</div><h3 class="mt">${esc(a.title)}</h3><span class="small muted">${esc(a.teacherName||db.users.find(t=>t.id===a.teacherId)?.name||"Giảng viên")}<br>Hạn ${when(a.dueAt)} · ${a.allowLate?"Cho nộp muộn":"Khóa khi hết hạn"} ${s?.score != null ? `· Điểm ${s.score}/10` : ""}</span>${isLate(s, s?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("")
-      : db.assignments.some(visible)?empty("Chưa có bài phù hợp")
-        : empty("Hồ sơ này chưa được giao bài")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
+      : db.assignments.some(visible)?empty("Chưa có bài phù hợp", "Thử từ khóa khác hoặc chọn lại Tất cả.")
+        : empty("Hồ sơ này chưa được giao bài", "Bài mới sẽ hiện ở đây khi giảng viên giao. Trong lúc chờ, bạn có thể viết tự do.")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
     $$("[data-assignment]").forEach(
       (b) => (b.onclick = async () => {
         await open(Number(b.dataset.assignment));

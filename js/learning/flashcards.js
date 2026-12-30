@@ -398,7 +398,7 @@ export function flashcards(ctx) {
           : "Chọn “Tất cả thẻ” để tiếp tục, hoặc chọn bộ từ khác ở phía trên.",
       );
       $("#fc-player").innerHTML = "";
-      $("#fc-ai").innerHTML = empty("Chọn một thẻ để xem ngữ cảnh");
+      $("#fc-ai").innerHTML = empty("Chọn một thẻ để xem ngữ cảnh", "Câu ví dụ của thẻ đang học sẽ hiện ở đây.");
       renderPersonal();
       return;
     }

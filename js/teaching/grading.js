@@ -82,7 +82,7 @@ export function teacherGrading({ api, user, cleanup }) {
       sub = db.submissions.find((s) => s.id === id),
       current = db.assignments.find((a) => a.id === sub?.assignmentId);
     if (!sub || current?.teacherId !== user.id) {
-      $("#grade-detail").innerHTML=empty("Không tìm thấy bài trong hàng chờ của bạn.")+'<a class="btn" href="?">Trở về hàng chờ</a>';
+      $("#grade-detail").innerHTML=empty("Không tìm thấy bài trong hàng chờ của bạn", "Bài có thể đã được thu hồi hoặc thuộc lớp của giảng viên khác.")+'<a class="btn" href="?">Trở về hàng chờ</a>';
       return;
     }
     const a={keywords:[],targetWords:80,...current,...sub.brief};

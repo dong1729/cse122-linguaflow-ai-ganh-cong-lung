@@ -149,7 +149,7 @@ export function dashboard({ api, user }) {
     <div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
       ${s.quizWeeks.some(w => w.count)
         ? barChart(s.quizWeeks, "Điểm trung bình trên 10 theo tuần", 10)
-        : empty("Chưa làm quiz trong 28 ngày gần đây")}
+        : empty("Chưa làm quiz trong 28 ngày gần đây", "Làm một quiz ngắn để thấy điểm theo từng tuần.")}
       <p class="small muted">Mỗi tuần gồm 7 ngày. Tuần 4 kết thúc hôm nay. Dấu — là tuần chưa làm bài.</p>
       <h3>Điểm quiz qua các lượt</h3>${
       s.results.length
@@ -161,7 +161,7 @@ export function dashboard({ api, user }) {
             "Điểm quiz",
             10,
           )
-        : empty("Chưa có lượt quiz")
+        : empty("Chưa có lượt quiz", "Kết quả từng lượt sẽ hiện ở đây sau khi bạn nộp quiz đầu tiên.")
     }</section></div><aside class="stack"><section class="card"><h2>Hồ sơ kỹ năng</h2>${skillBars(s.skills)}<hr class="divider"><h3>Phân bổ lượt thực hành</h3>${barChart(s.activity, "Số lượt thực hành theo kỹ năng")}<p class="small muted">Nghe: bài luyện có điểm. Từ vựng: quiz/bài từ vựng. Nói, viết: điểm giảng viên. Chưa có lượt được ghi rõ thay vì gán điểm 0.</p></section><section class="card"><h2>Nhịp học trong tuần</h2>${chart(s.logs)}</section></aside></div></details>`;
   root.insertAdjacentHTML("beforeend",referenceShelf());
   if(location.hash==="#cambridge")$("#cambridge").scrollIntoView();
