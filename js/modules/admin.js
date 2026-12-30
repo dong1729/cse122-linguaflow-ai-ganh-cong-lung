@@ -120,7 +120,12 @@ export async function renderAdmin(page, ctx) {
         $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.slice(0,20).map(r=>`<p>#${esc(r.id)} · ${esc(describe(db,r))} · ${esc(happenedAt(r)?dateTime(happenedAt(r)):"Chưa rõ thời gian")}</p>`).join("")+(rows.length>20?`<p class="small">Hiện 20 mục mới nhất trong ${rows.length} mục.</p>`:""):empty("Chưa có hoạt động trong kỳ"));
       });
     }
-    $("#metric-period").onchange=report;
+    // Đổi kỳ thì vẫn mở mục đang xem, chỉ cập nhật số liệu.
+    $("#metric-period").onchange=()=>{
+      const open=$("[data-count][aria-pressed=true]",scope)?.dataset.count;
+      report();
+      if(open)$(`[data-count="${open}"]`,scope).click();
+    };
     report();
     mountStatus(root);
     if(sharedBackend)mountAISettings(root);
