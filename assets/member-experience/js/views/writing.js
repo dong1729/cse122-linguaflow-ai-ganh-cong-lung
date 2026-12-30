@@ -756,16 +756,34 @@ LF.views.writing = (function () {
         if (!entry) return;
         const targetPrompt =
           (LF.data.writingPrompts && LF.data.writingPrompts[entry.promptId]) || state.prompt;
-        state.prompt = targetPrompt;
-        state.text = entry.text || "";
-        state.aiStatus = "idle";
-        state.analysis = null;
-        state.savedAttemptId = null;
-        const saved = LF.store.saveWritingDraft(targetPrompt, state.text);
-        state.savedAt = saved ? saved.updatedAt : null;
-        draw(root);
-        LF.ui.toast("Đã nạp bản viết cũ vào trình soạn thảo.", { icon: "check" });
-        root.querySelector("#writeArea")?.focus();
+        saveDraftNow(root, true);
+        clearTimeout(draftTimer);
+        const load = () => {
+          requestToken++;
+          clearTimeout(aiTimer);
+          state.prompt = targetPrompt;
+          state.text = state.baseline = entry.text || "";
+          state.aiStatus = "idle";
+          state.analysis = null;
+          state.savedAttemptId = null;
+          const saved = LF.store.saveWritingDraft(targetPrompt, state.text);
+          state.savedAt = saved ? saved.updatedAt : null;
+          draw(root);
+          LF.ui.toast("Đã nạp bản viết cũ vào trình soạn thảo.", { icon: "check" });
+          root.querySelector("#writeArea")?.focus();
+        };
+        // Nháp chưa có trong lịch sử sẽ mất hẳn khi bị ghi đè, nên hỏi trước.
+        const draft = (LF.store.getWritingDraft(targetPrompt.id)?.text || "").trim();
+        const kept = !draft || LF.store.getWritingHistory(targetPrompt.id).some((row) => (row.text || "").trim() === draft);
+        if (kept) { load(); return; }
+        LF.ui.modal({
+          title: "Thay bản nháp đang viết?",
+          subtitle: "Bản nháp của đề này chưa lưu vào lịch sử và sẽ mất khi nạp bản cũ.",
+          actions: [
+            { label: "Giữ bản nháp", class: "btn-ghost" },
+            { label: "Nạp bản cũ", class: "btn-primary", onClick: load },
+          ],
+        });
         return;
       }
 
