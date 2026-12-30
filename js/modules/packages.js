@@ -98,6 +98,7 @@ async function boot(){
     await copyText(`Hãy tạo một gói LinguaFlow theo ý tưởng ${$("#idea").value} cho linh vật Lumi. Chỉ trả về một JSON hợp lệ, không kèm Markdown. Tuân thủ schema được đính kèm. Chỉ dùng assetId, điểm neo, màu, lớp và hiệu ứng đã hỗ trợ. Giữ mặt, mắt, tai nghe và cánh rõ ràng. Đảm bảo chữ tiếng Việt đọc được ở sáng và tối. Ưu tiên mode lắp ghép để dán là xem được. Không bịa tài nguyên. Nếu cần thêm hình, trả danh sách tài nguyên còn thiếu theo mẫu yêu cầu tệp trước khi tạo gói cuối.\n${json({schema,assets})}`);
     el.textContent="Đã sao chép";
   });
+  $("#idea").oninput=()=>{$("#copy").textContent="Sao chép yêu cầu cho AI"};
   on("#export",()=>{
     const data=validate(parse($("#json").value));
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json(data)],{type:"application/json"}));
