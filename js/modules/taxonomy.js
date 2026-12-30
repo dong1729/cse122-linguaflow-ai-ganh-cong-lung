@@ -65,6 +65,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     });
   }
   $("#create").onclick=()=>edit();
+  $("#search").placeholder=topics?"Tìm theo tên, mô tả hoặc mã số…":"Tìm theo mã hoặc nhãn…";
   bindFilters(list);
   applyFilters(keptFilters);
   keptFilters=[];
