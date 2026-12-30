@@ -34,6 +34,8 @@ function onArrival() {
 if(document.readyState==="complete") onArrival();
 else window.addEventListener("load", onArrival, {once:true});
 
+// Bản thông báo đang soạn. Lưu danh mục sẽ vẽ lại trang, nên giữ lại phần chưa lưu.
+let unsaved = null;
 export async function noticeEditor(root) {
   const panel=document.createElement("details");
   panel.className="card";
@@ -63,7 +65,15 @@ export async function noticeEditor(root) {
   try {display(await request("admin/announcement"));}
   catch(error){badge.textContent="Chưa tải được";status.textContent=error.message;panel.open=true;return;}
   const draft=()=>({enabled:fields.enabled.checked,title:fields.title.value.trim(),body:fields.body.value.trim(),revision});
-  form.oninput=()=>{status.textContent="Có thay đổi chưa lưu."};
+  form.oninput=()=>{unsaved=draft();status.textContent="Có thay đổi chưa lưu."};
+  if(unsaved) {
+    fields.enabled.checked=unsaved.enabled;
+    fields.title.value=unsaved.title;
+    fields.body.value=unsaved.body;
+    revision=unsaved.revision;
+    panel.open=true;
+    status.textContent="Có thay đổi chưa lưu.";
+  }
   const valid=data=> {
     if(data.title && data.body) return true;
     status.textContent="Hãy nhập tiêu đề và nội dung.";
@@ -79,6 +89,7 @@ export async function noticeEditor(root) {
     status.textContent="Đang lưu…";
     try {
       display(await request("admin/announcement",data));
+      unsaved=null;
       status.textContent=data.enabled?"Đã lưu. Thông báo sẽ hiện ở lượt truy cập mới.":"Đã tắt thông báo. Nội dung được giữ làm bản nháp.";
     } catch(error){status.textContent=error.message}
     finally{form.inert=false}
