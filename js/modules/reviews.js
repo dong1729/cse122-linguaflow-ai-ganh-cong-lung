@@ -1,5 +1,6 @@
 import {api,esc,$,show,on,problem,stateNames,mailNames,score,labels} from "./entry-ui.js";
 import {course as lessons} from "../domain/grammar-course.js";
+import {auditLabel} from "../domain/audit-labels.js";
 const options=(rows,selected)=>rows.map(([k,v])=>`<option value="${esc(k)}" ${String(k)===String(selected)?"selected":""}>${esc(v)}</option>`).join("");
 const levels=["A1","A2","B1","B2","C1","C2"].map(l=>[l,l]);
 let data,filter={find:new URLSearchParams(location.search).get("application")||""},current,session;
@@ -79,7 +80,7 @@ async function detail(id){
     </form>`:""}
     ${a.enrollment?`<p>Lớp ${esc(a.enrollment.classId)} · ${a.enrollment.level} · ${date(a.enrollment.startAt)}</p>`:""}
     ${a.state==="rejected"&&data.admin?'<button id="reopen">Mở lại hồ sơ</button>':""}
-    <details><summary>Lịch sử · ${a.history.length} thay đổi</summary>${a.history.map(h=>`<p>${date(h.at)} · ${esc(h.action)} · ${h.actor||"Học viên"}<br>${esc(h.note)} ${esc(h.message)}</p>`).join("")}</details>`;
+    <details><summary>Lịch sử · ${a.history.length} thay đổi</summary>${a.history.map(h=>`<p>${date(h.at)} · ${esc(auditLabel("admission."+h.action))} · ${h.actor?esc(h.actorName||"Tài khoản #"+h.actor):"Học viên"}<br>${esc(h.note)} ${esc(h.message)}</p>`).join("")}</details>`;
   if(innerWidth<=760)host.focus();
   let key=crypto.randomUUID();
   async function decide(action,extra={}){

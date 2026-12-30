@@ -84,6 +84,8 @@ test("Xác minh, phân giáo viên, cạnh tranh duyệt, email trùng, kích ho
   assert.throws(()=>admit.reviews(teacher,b.id));
   const assigned=admit.decide(admin,b.id,decision(b,"assign",{teacher:teacher.id}));
   assert.equal(admit.reviews(teacher).rows.length,1);
+  assert.deepEqual(admit.reviews(teacher,b.id).history.map(h=>[h.action,h.actorName]),
+    [["apply",null],["verified",null],["assign",null]]);
   assert.throws(()=>admit.decide(teacher,b.id,decision(assigned,"approve",{level:"C1"})));
   const approval=decision(assigned,"approve",{note:"Ghi chú riêng"});
   admit.decide(teacher,b.id,approval);
