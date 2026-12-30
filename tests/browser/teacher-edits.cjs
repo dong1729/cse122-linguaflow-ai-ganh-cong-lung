@@ -39,6 +39,15 @@ const {once}=require('node:events');
     const essay=find('assignments','Bài có người bị khóa');
     write(an,'submissions',{assignmentId:essay.id,text:'I study English in the campus library every afternoon.'});
     write(teacher,'vocabSets',{id:old.id,status:'archived'});
+    // Bình nộp đúng hạn, sau đó giảng viên rút hạn về hôm qua.
+    write(teacher,'assignments',{...base,title:'Bài bị rút hạn',type:'writing',studentIds:[binh.id]});
+    const cut=find('assignments','Bài bị rút hạn');
+    write(binh,'submissions',{assignmentId:cut.id,text:'I read English books in the library.'});
+    write(teacher,'assignments',{...cut,dueAt:day(-1)});
+    write(admin,'topics',{name:'Chủ đề cũ',level:'B1'});
+    const topic=c.snapshot(admin).topics.find(r=>r.name==='Chủ đề cũ');
+    write(teacher,'vocabSets',{title:'Bộ thuộc chủ đề cũ',topicId:topic.id,level:'B1'});
+    write(admin,'topics',{id:topic.id,name:topic.name,level:topic.level,status:'archived',expectedRevision:topic.revision||0});
     await store.saveAccount(admin,{id:an.id,status:'disabled'});
     store.close();
 
@@ -96,6 +105,42 @@ const {once}=require('node:events');
     await check('danh sách chấm bài không để trống tên người bị khóa',async()=>{
       await t.goto(url+'/pages/teacher-grading.html');
       assert.equal(await t.locator('[data-submission] strong').first().innerText(),'Tài khoản đã khóa #'+an.id);
+    });
+    await check('sửa video không đổi chủ đề đã lưu trữ',async()=>{
+      await t.goto(url+'/pages/teacher-content-build.html?tab=videoLessons');
+      await t.locator('#create-video').waitFor();
+      const stored=()=>t.evaluate(()=>JSON.parse(localStorage.getItem('linguaflow.db.v1')).videoLessons.find(v=>v.title==='Video thử').topicId);
+      await t.evaluate(async({topicId,ownerId})=>{
+        const {api}=await import('/js/api.js');
+        const {id,...video}=api.snapshot().videoLessons[0];
+        await api.save('videoLessons',{...video,title:'Video thử',topicId,ownerId});
+      },{topicId:topic.id,ownerId:teacher.id});
+      assert.equal(await stored(),topic.id);
+      await t.reload();
+      await t.locator('tr').filter({hasText:'Video thử'}).locator('[data-edit-video]').click();
+      assert.equal(await t.locator('#editor [name=topicId]').inputValue(),String(topic.id));
+      await save();
+      assert.equal(await stored(),topic.id);
+    });
+    await check('sửa bộ từ không đổi chủ đề đã lưu trữ',async()=>{
+      await t.goto(url+'/pages/teacher-vocab-manage.html?tab=vocabSets');
+      await t.locator('tr').filter({hasText:'Bộ thuộc chủ đề cũ'}).locator('[data-edit]').click();
+      await t.locator('#editor [name=title]').fill('Bộ đã đổi tên');
+      await save();
+      const set=(await data()).vocabSets.find(r=>r.title==='Bộ đã đổi tên');
+      assert.equal(set.topicId,topic.id);
+    });
+    await check('sinh viên nộp đúng hạn không bị gắn nhãn nộp muộn khi hạn bị rút',async()=>{
+      const s=await (await browser.newContext()).newPage();
+      s.setDefaultTimeout(8000);
+      s.on('pageerror',e=>errors.push(e.message));
+      await s.goto(url+'/?login=1');
+      await s.locator('#editor [name=email]').fill('binh@example.test');
+      await s.locator('#editor [name=password]').fill(password);
+      await s.locator('#editor [type=submit]').click();
+      await s.waitForURL('**/student-dashboard.html');
+      const task=s.locator('a.task').filter({hasText:'Bài bị rút hạn'}).first();
+      assert.doesNotMatch(await task.innerText(),/Nộp muộn/);
     });
     await check('không tràn ngang ở 390 và 1440 px, không lỗi JavaScript',async()=>{
       for(const width of [390,1440]){
