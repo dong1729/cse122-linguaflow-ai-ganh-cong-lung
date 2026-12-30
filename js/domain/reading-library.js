@@ -135,7 +135,7 @@ function fromQuiz(quiz) {
     id: quiz.id,
     topicId: quiz.topicId,
     level: quiz.level,
-    title: quiz.source === "member-demo" ? quiz.title : "An AI-assisted campus survey",
+    title: quiz.id === 403 ? "An AI-assisted campus survey" : quiz.title,
     kind: "Bài đọc học thuật",
     source: quiz.source === "member-demo" ? "Học liệu mẫu của nhóm" : `Quiz đọc hiểu ${quiz.id}`,
     minutes: Math.max(1, Math.ceil(wordCount(quiz.reading_text) / 150)),

@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { migrate } from "../js/api.js";
+import { importMemberCatalog } from "../js/domain/member-catalog.js";
+import { buildReadingLibrary, relatedCards } from "../js/domain/reading-library.js";
 import { acceptsWork } from "../js/domain/assessment.js";
 import { makePlan } from "../js/domain/analytics.js";
 import { resumeActivity } from "../js/learning/resume.js";
@@ -44,4 +48,10 @@ test("gói ôn không có bước rỗng và luôn đủ 10 phút", () => {
   assert.deepEqual([kinds(), total()], [["cards", "quiz", "reflection"], 10]);
   db.cardReviews = [];
   assert.deepEqual([kinds(), total()], [["quiz", "reflection"], 10]);
+});
+
+test("mỗi bài đọc có tên riêng, không trùng nhau", async () => {
+  const seed = JSON.parse(await readFile(new URL("../assets/data/db.json", import.meta.url), "utf8"));
+  const titles = buildReadingLibrary(migrate(importMemberCatalog(seed))).map((p) => p.title);
+  assert.equal(new Set(titles).size, titles.length, titles.join(" | "));
 });
