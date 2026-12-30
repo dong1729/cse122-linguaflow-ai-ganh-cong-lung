@@ -111,7 +111,7 @@ export async function renderAdmin(page, ctx) {
       $("#metric-list").innerHTML=groups.map(([k,rows],i)=>`<button class="btn sm" data-count="${i}">${k} · ${rows.length}</button>`).join("");
       $$("[data-count]",scope).forEach(b=>b.onclick=()=>{
         const [name,rows]=groups[b.dataset.count];
-        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ"));
+        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ", "Chọn khoảng thời gian dài hơn để xem thêm."));
       });
     }
     $("#metric-period").onchange=report;
