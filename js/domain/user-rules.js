@@ -5,6 +5,8 @@ const fail = (message, field) => { throw Object.assign(Error(message), { field }
 export function cleanUser(users, id, data) {
   const name = data.name.trim(), email = data.email.trim().toLowerCase();
   if (name.length < 2) fail("Tên cần ít nhất 2 ký tự.", "name");
+  // Trình duyệt chấp nhận "a@b", còn máy chủ thì không. Dùng cùng một mẫu với máy chủ.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Email cần có tên miền, ví dụ ten@truong.edu.vn.", "email");
   if (users.some((u) => u.id !== id && u.email.toLowerCase() === email)) fail("Email này đã tồn tại.", "email");
   return { ...data, name, email };
 }
