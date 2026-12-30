@@ -142,7 +142,7 @@ body[data-role=student] :is(.video-tile,.stat,.shortcut-card) {box-shadow:0 4px 
 .sky-map .path-row.current .path-card {border-color:#699aff;box-shadow:0 5px #b7cefe}
 .sky-map .path-row .path-title {font-size:17px;font-weight:750}
 .sky-map .path-row .path-type {font-size:13px}
-.sky-map .path-start {color:#2257ca}
+.sky-map .path-start {color:var(--primary-ink)}
 .sky-map .path-week .on i {color:white;font-style:normal}
 .sky-map.flat .path-node,.sky-map.flat .path-card,.sky-map.flat .sky-scene img,.sky-map.flat .sky-tabs button {transform:none!important;box-shadow:none!important}
 html[data-member-access=allowed] :is(.nav-item.active,.btn-primary) {box-shadow:0 3px #487ec535}
