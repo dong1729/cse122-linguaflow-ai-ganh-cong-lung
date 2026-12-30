@@ -97,7 +97,8 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
     const el=id=>$("#vs-"+id,editor);
     const status=text=>el("status").textContent=text;
     const file=el("file"), link=el("url"), method=el("method"), form=el("form");
-    let local=!url;
+    let local=!url,edited=false;
+    const leaveEdits=()=>!edited||confirm("Phụ đề đã sửa chưa lưu. Bỏ các thay đổi này?");
     function source(){
       const key=youtubeVideoId(link.value);
       el("source").hidden=local||!key;
@@ -137,7 +138,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
       if(f.size>600000)return status("Tệp phụ đề quá lớn.");
       el("text").value=await f.text();
     };
-    el("discard").onclick=()=>{reset();editor.hidden=true;editor.innerHTML="";$("#vs-start").focus();};
+    el("discard").onclick=()=>{if(!leaveEdits())return;reset();editor.hidden=true;editor.innerHTML="";$("#vs-start").focus();};
     form.onsubmit=async event=>{
       event.preventDefault();
       if(busy)return;
@@ -304,7 +305,9 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
         try {downloadSrt(cues(),clip.duration,el("title").value);}
         catch(e){status(e.message);}
       };
-      el("change").onclick=()=>{translations.stop();form.hidden=false;area.innerHTML="";status("");};
+      edited=false;
+      area.oninput=event=>{if(event.target.closest(".vs-cue"))edited=true};
+      el("change").onclick=()=>{if(!leaveEdits())return;edited=false;translations.stop();form.hidden=false;area.innerHTML="";status("");};
       $$(".vs-cue",area).forEach(row=>{
         const en=$("[lang=en]",row),vi=$("[lang=vi]",row);
         en.oninput=()=>{
@@ -312,7 +315,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
           delete vi.dataset.machine;
         };
         vi.oninput=()=>{delete vi.dataset.machine;vi.removeAttribute("title");};
-        $("[data-del]",row).onclick=()=>{row.remove();batches();refresh();};
+        $("[data-del]",row).onclick=()=>{edited=true;row.remove();batches();refresh();};
         $("[data-hear]",row).onclick=()=>{
           const [start,end]=$$("input",row).map(x=>x.valueAsNumber);
           if(!Number.isFinite(start+end))return status("Kiểm tra lại mốc giây.");
