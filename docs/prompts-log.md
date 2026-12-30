@@ -288,3 +288,11 @@
 - Ý chính — Hỗ trợ nhiều loại API, gồm Claude và Gemini.
 - Codex — Thêm Google Gemini, Anthropic Claude và OpenAI. Một nhà cung cấp hoạt động mỗi lần. Khi được phép, Gemini và OpenAI nhận dạng tối đa 30 giây lời nói. Tách riêng khóa theo nhà cung cấp. 75 kiểm thử cục bộ đạt với phản hồi mô phỏng và dữ liệu mẫu. Xuất được gói máy chủ.
 - Nhóm kiểm chứng — Chưa thử khóa thật hoặc micro thật. Đối chiếu chữ không phải chấm phát âm. Khóa trên Render Free có thể mất khi triển khai lại. Không đưa khóa vào báo cáo, Git hoặc LMS.
+
+<a id="prompt-170"></a>
+## Prompt 170 · 30/12/2026 21:13 +0700 (ghi nhận) · Mốc 4 · Rà soát và sửa lỗi
+
+- Nguyên văn — "commit nữa đi nhiều lên", sau đó "càng nhieueff càng tốt nhé".
+- AI (Claude) — Đọc lại màn sinh viên, giảng viên, quản trị và máy chủ trên dev 8eada09, sửa lỗi trên nhánh `feature/sv2-ra-soat-3012`, mỗi lỗi một commit. Nhóm lỗi chính: bài đã khóa được mở sẵn và nhắc làm, máy chủ không cập nhật câu nghe chép khi giảng viên sửa transcript, gói ôn có bước rỗng hoặc ẩn thẻ, bản nháp trắc nghiệm bị ghi đè, bốn bài đọc sai tên, ngày học ghi theo múi giờ của máy, ô tìm kiếm phải gõ đúng dấu. Thêm `tests/student-flow.test.mjs`, `tests/study-days.test.mjs`, `tests/teacher-material-sync.test.mjs` và `tests/browser/student-flow.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 315/315. `student-flow.cjs` đạt ở 390 và 1440 px, bảy tình huống sửa lỗi đều hỏng khi chạy trên dev cũ. `teacher-edits.cjs` và `shared-coursework.cjs` đạt.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Trang hồ sơ đầu vào chưa được thử bằng trình duyệt; các ô tìm khác mới thử nhanh một từ khóa ở cỡ máy tính.

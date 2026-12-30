@@ -14,6 +14,7 @@ import {
   showModal,
   confirmAction,
   badge,
+  searchable,
 } from "../ui.js";
 import { mediaUrl, validateVideo, youtubeVideoId } from "../domain/video.js";
 import {
@@ -42,9 +43,7 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
       .videoLessons.filter(
         (l) =>
           l.ownerId === user.id &&
-          l.title
-            .toLowerCase()
-            .includes($("#teacher-video-search").value.trim().toLowerCase()) &&
+          searchable(l.title).includes(searchable($("#teacher-video-search").value)) &&
           (!$("#teacher-video-status").value ||
             l.status === $("#teacher-video-status").value),
       );

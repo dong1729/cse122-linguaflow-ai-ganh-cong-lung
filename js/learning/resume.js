@@ -1,7 +1,8 @@
 import { href, dateTime } from "../ui.js";
+import { acceptsWork } from "../domain/assessment.js";
 
 // W01 and W05 must point to the same accessible activity.
-export function resumeActivity(db,user) {
+export function resumeActivity(db,user,now=Date.now()) {
   const listeningById = new Map(db.listeningLessons.filter((lesson) => lesson.status === "active").map((lesson) => [lesson.id, lesson]));
   const listening = (db.listeningProgress || [])
     .filter((item) => item.studentId === user.id && listeningById.has(item.lessonId))
@@ -13,7 +14,7 @@ export function resumeActivity(db,user) {
   let nextRoute=regular?listeningRoute:finished?href("student-flashcard"):href("student-listening")+"?lesson=plans";
   const step=regular?listening.currentIndex:plans?.currentIndex;
   let title=regular?listeningById.get(listening.lessonId).title:finished?"Ôn từ trong ngữ cảnh":"A change of plans";
-  const upcoming=db.assignments.filter(a=>a.status==="active" && (!a.opensAt || Date.parse(a.opensAt)<=Date.now()) && a.studentIds.includes(user.id) &&
+  const upcoming=db.assignments.filter(a=>acceptsWork(a,now) && a.studentIds.includes(user.id) &&
     !db.submissions.some(s=>s.studentId===user.id&&s.assignmentId===a.id&&s.status!=="draft"))
     .sort((a,b)=>Date.parse(a.dueAt)-Date.parse(b.dueAt))[0];
   const lastVideo=(db.videoProgress||[]).filter(v=>v.studentId===user.id&&v.status==="in_progress"&&(v.practiceCue||v.position>0))

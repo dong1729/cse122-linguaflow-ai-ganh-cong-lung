@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {coachPanel} from "../services/coach.js";
 import {
   $,
@@ -10,6 +11,7 @@ import {
   href,
   celebrate,
   nudge,
+  searchable,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
 import { gradeQuiz } from "../domain/assessment.js";
@@ -96,9 +98,8 @@ export function quizzes({ api, user, cleanup }) {
     <section class="card mt" id="quiz-work" hidden></section>`;
 
   const draftKeyOf = (quiz) =>
-    `lf.quiz.2.${LFSession.scope}.${user.id}.${planId ? "plan" + planId : quiz.id}`;
+    `lf.quiz.2.${LFSession.scope}.${user.id}.${quiz.fromPlan ? "plan" + planId : quiz.id}`;
   function hasDraft(quiz) {
-    if (planId) return false;
     try {
       return Boolean(JSON.parse(localStorage.getItem(draftKeyOf(quiz)))?.answers?.some(Number.isInteger));
     } catch {
@@ -127,9 +128,7 @@ export function quizzes({ api, user, cleanup }) {
         (q) =>
           q.status === "active" &&
           (!school || (school === "grammar" ? q.category === school : q.school === school)) &&
-          q.title
-            .toLowerCase()
-            .includes($("#quiz-search").value.toLowerCase()) &&
+          searchable(q.title).includes(searchable($("#quiz-search").value)) &&
           (!$("#quiz-level").value || q.level === $("#quiz-level").value),
       );
     $("#quiz-list").innerHTML = rows.length
@@ -168,7 +167,8 @@ export function quizzes({ api, user, cleanup }) {
   let attemptId, submitting=false, draftKey;
   function track(id){
     const url=new URL(location.href);
-    if (id) url.searchParams.set("quiz",id);
+    // Đang mở đề thường thì bỏ gói ôn khỏi địa chỉ, để tải lại trang vẫn đúng bài.
+    if (id) { url.searchParams.set("quiz",id); url.searchParams.delete("plan"); }
     else url.searchParams.delete("quiz");
     history.replaceState(null,"",url);
   }
@@ -213,7 +213,7 @@ export function quizzes({ api, user, cleanup }) {
           kind: "quiz", attemptId,eventId:"quiz:"+attemptId,
           resourceId: current.id,
           minutes: Math.max(1, Math.round((Date.now() - started) / 60000)),
-          date: new Date().toLocaleDateString("en-CA"),
+          date: dayKey(Date.now()),
           status: "completed",
         });
       });
@@ -254,7 +254,7 @@ export function quizzes({ api, user, cleanup }) {
       toast("Nội dung đã đổi hoặc nháp quá 7 ngày. Bắt đầu lượt mới.");
       draft=null;
     }
-    if(!planId) track(quiz.id);
+    if(!quiz.fromPlan) track(quiz.id);
     attemptId=draft?.attemptId||crypto.randomUUID();
     const flags=new Set(draft?.flags||[]);
     stopTimer();
@@ -350,6 +350,7 @@ export function quizzes({ api, user, cleanup }) {
       .reviewPlans.find((p) => p.id === planId && p.studentId === user.id);
     if (plan?.questions?.length)
       open({
+        fromPlan: true,
         id: plan.sourceQuizId || null,
         title: "Sửa câu sai · Gói ôn hôm nay",
         questions: plan.questions,

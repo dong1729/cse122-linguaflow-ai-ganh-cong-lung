@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {sentence} from "./bridge.js";
 import {dialogue} from "../domain/plans.js";
 import {esc} from "../ui.js";
@@ -56,7 +57,7 @@ export function plans({api,user,cleanup}){
     await api.transaction((_,put)=>{
       put("listeningProgress",row);
       if(index===4&&row.segments.heard)put("progressLogs",{studentId:user.id,kind:"listening",resourceId:-7001,
-        attemptId,eventId:"plans:"+attemptId,assetRevision:1,status:"completed",date:new Date().toLocaleDateString("en-CA"),minutes:5});
+        attemptId,eventId:"plans:"+attemptId,assetRevision:1,status:"completed",date:dayKey(Date.now()),minutes:5});
     });
     if(sending&&pending===sending){
       pending="";

@@ -1,5 +1,6 @@
 import { addCampus } from "./domain/campus.js";
 import { validateCategory } from "./domain/taxonomy.js";
+import { withDerivedFields } from "./domain/material-fields.js";
 import { importMemberCatalog } from "./domain/member-catalog.js";
 import { migrateVideos } from "./domain/video.js";
 import { seedContentSources } from "./domain/content-sources.js";
@@ -136,12 +137,7 @@ export const api = {
       const next = latest(),
         now = new Date().toISOString();
       const put = (entity, data) => {
-        data = clone(data);
-        if (entity === "flashcards") {
-          if (data.meaning !== undefined) data.meaning_vi = data.meaning;
-          if (data.example !== undefined) data.example_en = data.example;
-          if (data.status !== undefined) data.publicationStatus = data.status;
-        }
+        data = withDerivedFields(entity, clone(data));
         if (entity === "cardReviews") {
           if (data.ease !== undefined) data.easeFactor = data.ease;
           if (data.nextReviewAt !== undefined)
@@ -153,35 +149,6 @@ export const api = {
             data.learningStatus =
               data.rating === "again" ? "learning" : "review";
         }
-        if (entity === "listeningLessons" && data.transcript !== undefined) {
-          data.script_text = data.transcript;
-          data.sentences ||=
-            data.transcript.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()) || [];
-          data.transcript_segments = data.sentences.map((text, i) => ({
-            id: i + 1,
-            text,
-            speaker: "Speaker",
-          }));
-          data.dictation_blanks = (data.questions || []).map((q) => ({
-            ...q,
-            hint: q.answer[0],
-            explanation_vi: q.explain || "",
-          }));
-        }
-        if (entity === "quizzes" && data.questions)
-          data.questions = data.questions.map((q) => ({
-            ...q,
-            explain_correct: q.explain || q.explain_correct || "",
-            explain_wrong: q.options.map((_, i) =>
-              i === q.answer
-                ? null
-                : q.optionExplanations?.[i] ||
-                  q.explain_wrong?.[i] ||
-                  q.explain ||
-                  "",
-            ),
-            skill_tag: q.skill_tag || "vocabulary",
-          }));
         next[entity] ||= [];
         const natural = {
           cardReviews: ["studentId", "cardId"],
@@ -236,20 +203,17 @@ export const api = {
           ["videoLessons", "topicId"],
           ["listeningLessons","topicId"], ["quizzes","topicId"], ["assignments","topicId"],
         ],
-        vocabSets: [
-          ["flashcards", "setId"],
-          ["assignments", "resourceId"],
-        ],
+        vocabSets: [["flashcards", "setId"]],
         flashcards: [["cardReviews", "cardId"]],
         quizzes: [["quizResults", "quizId"]],
         videoLessons: [["videoProgress", "lessonId"]],
         contentSources: [["contentSourceItems", "sourceId"]],
       };
       if (
-        (entity === "listeningLessons" &&
-          next.assignments.some(
-            (a) => a.resourceType === "listeningLessons" && a.resourceId === id,
-          )) ||
+        // Bộ từ và bài nghe có thể trùng số ID, nên phải so cả loại học liệu.
+        next.assignments.some(
+          (a) => a.resourceType === entity && a.resourceId === id,
+        ) ||
         (entity === "listeningLessons" &&
           next.progressLogs.some(
             (r) => r.kind === "listening" && r.resourceId === id,

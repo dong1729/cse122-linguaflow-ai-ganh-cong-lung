@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
 import {
   $,
@@ -230,7 +231,7 @@ export function reading({ api, user, cleanup }) {
             kind: "reading",
             resourceId: selected.id,
             minutes: selected.minutes,
-            date: new Date().toLocaleDateString("en-CA"),
+            date: dayKey(Date.now()),
             status: "completed",
             correct: result.correct,
             total: result.total,

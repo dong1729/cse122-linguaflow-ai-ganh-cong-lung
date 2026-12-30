@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {
   $,
   $$,
@@ -9,6 +10,7 @@ import {
   speak,
   icon,
   celebrate,
+  searchable,
 } from "../ui.js";
 import { gapInputs } from "../components/learning-views.js";
 import { words, normalize, maskFirstLetters } from "../domain/assessment.js";
@@ -198,9 +200,8 @@ export function listening({ api, user, cleanup }) {
         (l) =>
           l.status === "active" &&
           (!$("#listen-length").value || l.source === "campus-v1") &&
-          l.title
-            .toLowerCase()
-            .includes($("#listen-search").value.toLowerCase()) &&
+          searchable(`${l.title} ${db.topics.find((t) => t.id === l.topicId)?.name || ""}`)
+            .includes(searchable($("#listen-search").value)) &&
           (!$("#listen-level").value || l.level === $("#listen-level").value) &&
           (!topicFilter || l.topicId === Number(topicFilter)),
       );
@@ -410,7 +411,7 @@ export function listening({ api, user, cleanup }) {
             ? `<p lang="en"><b>${esc(lesson.check.choices[lesson.check.answer])}</b> · “${esc(lesson.check.evidence)}”</p>`
             : `<ol lang="en">${segs.map((seg,i)=>`<li>${picks[i]===i?"✓":"✗"} ${esc(seg.text)}</li>`).join("")}</ol>`;
           await api.save("progressLogs",{studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-            date:new Date().toLocaleDateString("en-CA"),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
+            date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
           if(!button.isConnected)return;
           completed=true;
           started=Date.now();
@@ -430,7 +431,7 @@ export function listening({ api, user, cleanup }) {
         }
         const accuracy=Math.round(gap?100*correct/total:result.accuracy);
         const log={studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-          date:new Date().toLocaleDateString("en-CA"),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"};
+          date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"};
         if(step) {
           const prev=segmentRecord(seg);
           await saveStepState(seg,{draft,lastResult:{correct,total,accuracy,operations:result.operations},
@@ -525,10 +526,16 @@ export function listening({ api, user, cleanup }) {
           renderModeBody();
         };
         $("#reveal-step").onclick = async () => {
-          await saveStepState(seg, { revealed: true, status: "assisted" });
+          // Câu đã chép đúng thì xem lại đáp án không làm mất dấu hoàn thành.
+          const done = segmentRecord(seg).status === "done";
+          try {
+            await saveStepState(seg, { revealed: true, ...(done ? {} : { status: "assisted" }) });
+          } catch (error) {
+            toast(error.message, "error");
+          }
           renderStepPills();
           $("#listen-feedback").innerHTML =
-            `<div class="note"><strong>Đáp án câu ${stepIndex + 1}:</strong> <span lang="en">${esc(seg.text)}</span><p class="small muted mt">Đã gắn nhãn “Xem đáp án”. Hãy thử gõ lại và nghe câu kế tiếp.</p></div>`;
+            `<div class="note"><strong>Đáp án câu ${stepIndex + 1}:</strong> <span lang="en">${esc(seg.text)}</span><p class="small muted mt">${done ? "Câu này bạn đã chép đúng trước đó." : "Đã gắn nhãn “Xem đáp án”. Hãy thử gõ lại và nghe câu kế tiếp."}</p></div>`;
         };
         if (rec.lastResult) {
           const r = rec.lastResult;
