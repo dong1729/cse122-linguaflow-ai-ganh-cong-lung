@@ -251,12 +251,14 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
       button = $("[type=submit]", form);
     if(button.disabled)return;
     button.disabled = true;
+    button.textContent = "Đang xử lý…";
     try {
       await onSubmit(Object.fromEntries(new FormData(form)), form);
       dialog.close();
     } catch (error) {
       showFormError(form, error.message);
     } finally {
+      button.textContent = submitLabel;
       button.disabled = false;
     }
   };
