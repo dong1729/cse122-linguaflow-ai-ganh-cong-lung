@@ -629,9 +629,9 @@ LF.ui = (function () {
     overlay.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(opts.title || "")}">
         <div class="modal-head">
-          <div>${opts.eyebrow ? `<div class="eyebrow" style="margin-bottom:6px">${opts.eyebrow}</div>` : ""}
-            <h3>${opts.title || ""}</h3>
-            ${opts.subtitle ? `<p>${opts.subtitle}</p>` : ""}
+          <div>${opts.eyebrow ? `<div class="eyebrow" style="margin-bottom:6px">${esc(opts.eyebrow)}</div>` : ""}
+            <h3>${esc(opts.title || "")}</h3>
+            ${opts.subtitle ? `<p>${esc(opts.subtitle)}</p>` : ""}
           </div>
           <button class="btn-icon modal-close" aria-label="Đóng">${LF.icon("x")}</button>
         </div>
