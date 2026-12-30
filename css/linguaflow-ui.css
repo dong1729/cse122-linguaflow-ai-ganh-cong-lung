@@ -1481,9 +1481,9 @@ body.dark .exam-hero {
 
 .talk-card-media {
   background:
-    radial-gradient(160px 110px at 90% 10%, rgba(70, 198, 164, 0.5), transparent 70%),
-    linear-gradient(135deg, #123c31, #1a5a49 72%);
-  color: #d9f5ec;
+    radial-gradient(160px 110px at 90% 10%, rgba(143, 180, 255, 0.5), transparent 70%),
+    linear-gradient(135deg, #122d73, #2458df 82%);
+  color: #e6eeff;
   border-radius: 13px;
 }
 
