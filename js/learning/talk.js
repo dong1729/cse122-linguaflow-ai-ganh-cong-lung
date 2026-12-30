@@ -296,6 +296,7 @@ export function talk({ api, user, cleanup }) {
         );
         // Chỉ đổi nút và số lượt, vẽ lại cả trang sẽ xóa câu trả lời và bản thu đang có.
         saved = true;
+        if (!mark.isConnected) return; // Đã đổi kịch bản trong lúc lưu.
         mark.textContent = "Đã luyện hôm nay";
         $(".talk-meta").textContent = $(".talk-meta").textContent.replace(/\d+ lượt đã lưu/, `${scenarioLogs(plan).length} lượt đã lưu`);
       });
