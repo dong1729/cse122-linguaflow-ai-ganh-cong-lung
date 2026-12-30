@@ -1222,6 +1222,20 @@ window.addEventListener("linguaflow:official-metrics", (event) => {
   if ((before !== sig(LF.store.getProgress()) || ["path","dashboard","rewards","profile"].includes(LF.router.parse())) && OFFICIAL_SAFE_ROUTES.includes(LF.router.parse()) && !typing) LF.router.render();
 });
 
+// Đổi sáng/tối chỉ cập nhật các nút, không vẽ lại màn hình để giữ bài đang làm.
+window.addEventListener("lf-surface", () => {
+  const dark = document.documentElement.dataset.surface === "dark";
+  document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+    btn.innerHTML = LF.icon(dark ? "sun" : "moon");
+    btn.setAttribute("aria-label", dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
+  });
+  document.querySelectorAll("[data-appearance]").forEach(btn => {
+    const on = btn.dataset.appearance === window.LFSession.preference();
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+  });
+});
+
 window.addEventListener("DOMContentLoaded", () => {
   if (document.documentElement.dataset.memberAccess !== "allowed") return;
   LF.store.load();
@@ -1240,7 +1254,6 @@ window.addEventListener("DOMContentLoaded", () => {
       LF.store.setTheme(next);
       LF.ui.sfx("tap");
       LF.ui.toast(next === "dark" ? "Đã bật giao diện tối." : "Đã bật giao diện sáng.", { icon: next === "dark" ? "moon" : "sun" });
-      LF.router.render();
       return;
     }
 
