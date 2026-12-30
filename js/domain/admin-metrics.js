@@ -5,9 +5,10 @@ export const happenedAt = (row) => row.completedAt || row.submittedAt || row.cre
 // days = 0 là toàn bộ thời gian.
 export function activity(db, days, now = Date.now()) {
   const recent = (row) => !days || Date.parse(happenedAt(row)) >= now - days * DAY;
-  const submitted = db.submissions.filter(recent);
+  const newest = (rows) => rows.filter(recent).sort((a, b) => Date.parse(happenedAt(b)) - Date.parse(happenedAt(a)) || b.id - a.id);
+  const submitted = newest(db.submissions);
   return [
-    { name: "Lượt quiz", rows: db.quizResults.filter(recent) },
+    { name: "Lượt quiz", rows: newest(db.quizResults) },
     { name: "Bài nộp", rows: submitted },
     { name: "Chờ chấm", rows: submitted.filter((s) => s.status === "pending") },
   ];
