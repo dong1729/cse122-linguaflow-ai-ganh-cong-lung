@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { sharedStore } from "../backend/shared.js";
+import { auditLabel } from "../js/domain/audit-labels.js";
 
 const pw = () => randomBytes(12).toString("hex");
 async function withStore(run) {
@@ -72,4 +73,17 @@ test("migration: CSDL cũ không có cột status vẫn mở được và giữ 
   assert.equal(created.id, 100002);
   store.close();
   assert.equal(open().accounts().length, 2, "mở lại lần hai không chạy migration lặp");
+}));
+
+test("lịch sử một tài khoản không bị nhật ký chung đẩy mất và có tên thao tác", () => withStore(async (_dir, open) => {
+  const store = open();
+  const admin = await store.create({ name: "Admin One", email: "admin@example.test", password: pw() }, "admin");
+  const first = await store.saveAccount(admin, { name: "Student One", email: "s1@example.test", password: pw() });
+  const other = await store.saveAccount(admin, { name: "Student Two", email: "s2@example.test", password: pw() });
+  for (let i = 0; i < 6; i++) await store.saveAccount(admin, { id: other.id, name: "Student Two " + i });
+  assert.equal(store.auditLog(5).some((e) => e.targetId === first.id), false);
+  assert.deepEqual(store.auditLog(5, first.id).map((e) => e.action), ["account.create"]);
+  assert.deepEqual(store.auditLog(5, admin.id), []);
+  assert.equal(auditLabel("account.create"), "Tạo tài khoản");
+  assert.equal(auditLabel("moi.chua-co"), "moi.chua-co");
 }));

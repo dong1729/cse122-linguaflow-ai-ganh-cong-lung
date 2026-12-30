@@ -209,9 +209,11 @@ export function sharedStore(dir) {
     saveAccount,
     accounts() { return db.prepare("SELECT id,name,email,role,level,status FROM accounts ORDER BY id").all().map(profile); },
     announcement,
-    auditLog(limit=100) {
-      return db.prepare("SELECT id,at,actor_id actorId,action,target_id targetId,detail FROM audit_log ORDER BY id DESC LIMIT ?")
-        .all(Math.min(500, Math.max(1, Number(limit) || 100))).map(r => ({...r, detail: JSON.parse(r.detail || "{}")}));
+    // Có account: chỉ lấy thao tác trên tài khoản đó, để nhật ký chung dài không đẩy mất mục cũ.
+    auditLog(limit=100, account=null) {
+      return db.prepare(`SELECT id,at,actor_id actorId,action,target_id targetId,detail FROM audit_log
+        WHERE ?1 IS NULL OR (target_id=?1 AND (action LIKE 'account.%' OR action LIKE 'admission.%')) ORDER BY id DESC LIMIT ?2`)
+        .all(account, Math.min(500, Math.max(1, Number(limit) || 100))).map(r => ({...r, detail: JSON.parse(r.detail || "{}")}));
     },
     // Đóng kết nối SQLite (cần trên Windows trước khi xóa thư mục dữ liệu test).
     ready() { return db.isOpen && !!db.prepare("SELECT 1 FROM accounts LIMIT 1").all(); },

@@ -251,10 +251,10 @@ export async function renderAdmin(page, ctx) {
         log.textContent=sharedBackend?"Đang đọc lịch sử…":"Bản mẫu không có nhật ký máy chủ.";
         if(!sharedBackend)return;
         try {
-          const response=await fetch("/api/admin/audit?limit=100");
+          const response=await fetch("/api/admin/audit?limit=100&account="+uid);
           if(!response.ok)throw Error();
-          const events=(await response.json()).entries.filter(e=>e.targetId===uid);
-          log.textContent=events.length?events.map(e=>`${dateTime(e.at)} · Quản trị viên #${e.actorId} · ${auditLabel(e.action)}`).join(" | "):"Chưa có thay đổi trong 100 mục gần nhất.";
+          const events=(await response.json()).entries;
+          log.textContent=events.length?events.map(e=>`${dateTime(e.at)} · Quản trị viên #${e.actorId} · ${auditLabel(e.action)}`).join(" | "):"Tài khoản chưa có thay đổi nào.";
         } catch {log.textContent="Không đọc được lịch sử. Kiểm tra phiên và thử lại."}
       });
       $$("[data-edit]").forEach(

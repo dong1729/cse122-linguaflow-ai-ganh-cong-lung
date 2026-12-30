@@ -362,7 +362,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === "GET" && url.pathname === "/api/admin/audit") {
         requireRole("admin");
-        return json(res, 200, {entries: shared.auditLog(url.searchParams.get("limit"))});
+        const account = url.searchParams.has("account") ? Number(url.searchParams.get("account")) : null;
+        if (account !== null && !Number.isSafeInteger(account)) fail(400,"Mã tài khoản không hợp lệ.");
+        return json(res, 200, {entries: shared.auditLog(url.searchParams.get("limit"), account)});
       }
       if(url.pathname==="/api/voice"&&req.method==="GET"){
         requireRole("student");
