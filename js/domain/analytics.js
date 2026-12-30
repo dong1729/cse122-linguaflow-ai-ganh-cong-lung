@@ -206,16 +206,18 @@ export function makePlan(db, id) {
       explanation:
         "Chưa có câu sai hoặc thẻ Cần ôn. Hãy làm một quiz hoặc đánh giá thẻ để cá nhân hóa.",
     };
+  // Chỉ có một loại nội dung thì dồn 8 phút cho loại đó, không tạo bước "0 thẻ" hay "0 câu".
+  const minutes = cards.length && unique.length ? 4 : 8;
   return {
     empty: false,
     cardIds: cards.map((c) => c.id),
     questions: unique,
     steps: [
-      { minutes: 4, title: `Ôn ${cards.length} thẻ cần nhớ`, kind: "cards" },
-      { minutes: 4, title: `Sửa ${unique.length} câu quiz sai`, kind: "quiz" },
-      { minutes: 2, title: "Viết 2 câu với từ vừa ôn", kind: "reflection" },
-    ],
-    explanation: `Tổng hợp ${reviews.length} thẻ Cần ôn và câu sai trong 3 lượt quiz gần nhất; quy tắc 4 + 4 + 2 phút, không phải dự đoán năng lực.`,
+      cards.length && { minutes, title: `Ôn ${cards.length} thẻ cần nhớ`, kind: "cards" },
+      unique.length && { minutes, title: `Sửa ${unique.length} câu quiz sai`, kind: "quiz" },
+      { minutes: 2, title: cards.length ? "Viết 2 câu với từ vừa ôn" : "Viết 2 câu với điều vừa sửa", kind: "reflection" },
+    ].filter(Boolean),
+    explanation: `Tổng hợp ${reviews.length} thẻ Cần ôn và câu sai trong 3 lượt quiz gần nhất; quy tắc 8 phút ôn + 2 phút viết, không phải dự đoán năng lực.`,
   };
 }
 

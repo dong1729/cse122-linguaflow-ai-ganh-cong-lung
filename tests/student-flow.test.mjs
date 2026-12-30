@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { acceptsWork } from "../js/domain/assessment.js";
+import { makePlan } from "../js/domain/analytics.js";
 import { resumeActivity } from "../js/learning/resume.js";
 
 const NOW = Date.parse("2026-12-30T10:00:00Z");
@@ -28,4 +29,19 @@ test("Tổng quan không gợi ý bài đã khóa, chọn bài còn nhận gần
   const only = resumeActivity(db, { id: 1 }, NOW);
   assert.equal(only.upcoming, undefined);
   assert.notEqual(only.tag, "BÀI ĐƯỢC GIAO");
+});
+
+test("gói ôn không có bước rỗng và luôn đủ 10 phút", () => {
+  const card = { id: 7, status: "active" }, wrong = { question: "Q?", options: ["a", "b"], answer: 0 };
+  const db = {
+    flashcards: [card], quizzes: [], quizResults: [],
+    cardReviews: [{ studentId: 1, cardId: 7, status: "review" }],
+  };
+  const kinds = () => makePlan(db, 1).steps.map((s) => s.kind);
+  const total = () => makePlan(db, 1).steps.reduce((n, s) => n + s.minutes, 0);
+  assert.deepEqual([kinds(), total()], [["cards", "reflection"], 10]);
+  db.quizResults.push({ studentId: 1, quizId: 1, wrongQuestions: [wrong] });
+  assert.deepEqual([kinds(), total()], [["cards", "quiz", "reflection"], 10]);
+  db.cardReviews = [];
+  assert.deepEqual([kinds(), total()], [["quiz", "reflection"], 10]);
 });
