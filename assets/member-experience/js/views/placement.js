@@ -260,6 +260,8 @@ LF.views.placement = (function () {
   }
 
   function renderInto(root) {
+    if (state.phase === "quiz" && state.shown !== state.index) LF.speech.stop();
+    state.shown = state.index;
     if (state.phase === "quiz") LF.drafts.save("placement", { ...state, revision:JSON.stringify(LF.data.placement.questions) });
     root.innerHTML = pageHTML();
   }
