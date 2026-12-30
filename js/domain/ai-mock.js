@@ -283,7 +283,7 @@ export function evaluateWritingPractice(text, promptSpec = {}) {
   const errors = [...base.errors];
   if (/\b([a-z]{2,})\s+\1\b/i.test(raw))
     errors.push("Phát hiện từ bị lặp liên tiếp; hãy đọc lại để tránh gõ đúp.");
-  if (/(?:^|\s)i(?:\s|$|[.,!?])/.test(raw))
+  if (/(?:^|\s)i(?:\s|$|[.,!?'’])/.test(raw))
     errors.push("Đại từ “I” trong tiếng Anh cần viết hoa.");
   const isEmail = promptSpec.genre === "email";
   const hasGreeting = /^(dear|hi|hello)\b/i.test(raw);
