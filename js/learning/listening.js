@@ -6,14 +6,12 @@ import {
   options,
   empty,
   toast,
-  busy,
   speak,
   icon,
-  celebrate,
   searchable,
 } from "../ui.js";
 import { gapInputs } from "../components/learning-views.js";
-import { words, normalize, maskFirstLetters, studyMinutes } from "../domain/assessment.js";
+import { words, maskFirstLetters, studyMinutes } from "../domain/assessment.js";
 import { alignDictation, normalizeTokens } from "../domain/video-exercises.js";
 import { lookupWord } from "../domain/ai-mock.js";
 import { mountPlayer } from "../components/player.js";

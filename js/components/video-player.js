@@ -1,4 +1,4 @@
-import { $, $$, esc } from "../ui.js";
+import { $, esc } from "../ui.js";
 import { activeSegment, mediaUrl, youtubeVideoId } from "../domain/video.js";
 import { mountYouTubePlayer } from "./youtube-player.js";
 import { transcriptWords } from "../domain/video-word-timing.js";

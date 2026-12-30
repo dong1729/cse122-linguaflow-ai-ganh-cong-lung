@@ -5,7 +5,6 @@ import {practice} from "./bridge.js";
 import {coachPanel} from "../services/coach.js";
 import {
   $,
-  $$,
   esc,
   href,
   stat,
@@ -24,7 +23,6 @@ import { acceptsWork, isLate } from "../domain/assessment.js";
 import { barChart, skillBars } from "../components/charts.js";
 import { mountAI } from "../components/ai-panel.js";
 import { refreshGamify } from "../components/gamify.js";
-import { learningArt } from "../components/learning-art.js";
 import { summarizeSrs } from "../domain/srs.js";
 function renderChecklist(steps) {
   const count = steps.filter((step) => step.done).length;
