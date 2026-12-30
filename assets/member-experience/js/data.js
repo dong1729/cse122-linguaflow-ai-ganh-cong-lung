@@ -147,7 +147,7 @@ LF.data = (function () {
   /* -------------------------------- Articles ------------------------------ */
   const articles = {
     travel: {
-      id: "travel", topic: "travel", level: "B1", minutes: 4, words: 168,
+      id: "travel", topic: "travel", level: "B1", minutes: 4, words: 137,
       title: "Slow travel: see less, feel more",
       subtitle: "Vì sao đi chậm lại lại giúp bạn học ngôn ngữ nhanh hơn?",
       cover: "../assets/member-experience/img/scene-travel.jpg",
@@ -170,7 +170,7 @@ LF.data = (function () {
       ]
     },
     tech: {
-      id: "tech", topic: "tech", level: "B1", minutes: 4, words: 156,
+      id: "tech", topic: "tech", level: "B1", minutes: 4, words: 112,
       title: "The quiet skills behind good technology",
       subtitle: "Sản phẩm tốt không đến từ một ý tưởng lớn, mà từ những quan sát nhỏ.",
       cover: null, icon: "cpu", tone: "violet",
@@ -192,7 +192,7 @@ LF.data = (function () {
       ]
     },
     food: {
-      id: "food", topic: "food", level: "B1", minutes: 4, words: 160,
+      id: "food", topic: "food", level: "B1", minutes: 4, words: 125,
       title: "A table is a classroom",
       subtitle: "Một quán ăn vỉa hè có thể là lớp học ngôn ngữ tốt nhất.",
       cover: "../assets/member-experience/img/scene-cafe.jpg",
