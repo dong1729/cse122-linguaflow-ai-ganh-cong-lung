@@ -34,6 +34,11 @@ LF.util = (function () {
     const d = new Date();
     return d.toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
   };
+  // Cùng quy tắc với máy chủ (backend/preferences.js) để tên lưu được trên mọi thiết bị.
+  const validName = (name) => {
+    const text = String(name || "").trim();
+    return text.length >= 2 && text.length <= 24 && !/[<>\u0000-\u001f]/.test(text);
+  };
   const initials = (name) => {
     const parts = String(name || "Bạn").trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return "B";
@@ -98,7 +103,7 @@ LF.util = (function () {
   const XP_PER_LEVEL = 250;
   const levelFromXp = (xp) => Math.max(1, Math.floor(xp / XP_PER_LEVEL) + 1);
   const xpToNext = (xp) => XP_PER_LEVEL - (xp % XP_PER_LEVEL);
-  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
+  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
 })();
 
 /* ================================= Store ================================= */
