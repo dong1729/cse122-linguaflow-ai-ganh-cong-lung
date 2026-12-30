@@ -71,12 +71,14 @@ const roleNames = {
   teacher: "Giảng viên",
   admin: "Quản trị viên",
 };
+// Bỏ phần vai trò khi tên tài khoản đã chính là vai trò.
+const accountLabel = (u) => u.name === roleNames[u.role] ? u.name : `${u.name} · ${roleNames[u.role]}`;
 const demoOptions = (db) =>
   db.users
     .filter((u) => u.status === "active")
     .map(
       (u) =>
-        `<option value="${u.id}">${esc(u.name)} · ${roleNames[u.role]}</option>`,
+        `<option value="${u.id}">${esc(accountLabel(u))}</option>`,
     )
     .join("");
 // Cùng cách viết tắt với khu tự học (chữ đầu của họ và tên) để ảnh đại diện không đổi khi chuyển trang.
@@ -303,7 +305,7 @@ async function render() {
           .filter((u) => u.status === "active" && declaredRoles.includes(u.role))
           .map(
             (u) =>
-              `<button class="btn primary" data-login="${u.id}">${esc(u.name)} · ${roleNames[u.role]}</button>`,
+              `<button class="btn primary" data-login="${u.id}">${esc(accountLabel(u))}</button>`,
           )
           .join(
             "",
