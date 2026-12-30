@@ -135,6 +135,11 @@ export function gradeQuiz(quiz, answers) {
       .map((q) => structuredClone(q)),
   };
 }
+// Bài còn nhận bài nộp: đang giao, đã tới giờ mở và chưa bị khóa vì quá hạn.
+export const acceptsWork = (a, now = Date.now()) =>
+  a.status === "active" &&
+  (!a.opensAt || Date.parse(a.opensAt) <= now) &&
+  (Boolean(a.allowLate) || Date.parse(a.dueAt) >= now);
 export const isLate = (submission, assignment) =>
   Boolean(
     submission && new Date(submission.submittedAt) > new Date(assignment.dueAt),
