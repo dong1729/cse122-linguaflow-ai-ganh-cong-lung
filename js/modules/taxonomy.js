@@ -60,7 +60,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
       const button=$("[data-store]",line);
       if(button) button.onclick=()=>confirmAction(button.textContent+" · "+row.name,
         `${refs.length} liên kết được giữ nguyên. ${row.status==="active"?"Ẩn khỏi danh sách lựa chọn mới.":"Cho phép lựa chọn lại."}`,
-        ()=>save(row,{status:row.status==="active"?"archived":"active"}));
+        ()=>save(row,{status:row.status==="active"?"archived":"active"}),button.textContent);
     });
   }
   $("#create").onclick=()=>edit();
