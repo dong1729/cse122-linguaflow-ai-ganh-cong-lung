@@ -62,6 +62,34 @@ const {once}=require('node:events');
     assert.deepEqual(dialogs,[]);
     console.log('PASS chỉ hỏi lại khi rời trang mà thông báo chưa lưu');
 
+    await config();
+    await title.fill('Lịch thi');
+    await text.fill('Thi ngày 5/1.');
+    assert.equal(await p.locator('#notice-panel [data-length]').textContent(),'Tiêu đề 8/100 · Nội dung 13/1000 ký tự');
+    await p.locator('#notice-panel [type=submit]').click();
+    await status.filter({hasText:'Đã tắt thông báo.'}).waitFor();
+    assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Lưu thông báo');
+    await title.fill('Lịch thi mới');
+    assert.equal(await status.textContent(),'Có thay đổi chưa lưu.');
+    await title.fill('Lịch thi');
+    assert.equal(await status.textContent(),'');
+    // Quản trị viên khác lưu trước: bản cũ bị từ chối, Bỏ thay đổi lấy bản mới về.
+    const other=await context.newPage();
+    await other.goto(base+'/pages/admin-config.html');
+    await other.locator('#notice-panel summary').click();
+    await other.locator('#notice-panel [name=title]').fill('Bản mới hơn');
+    await other.locator('#notice-panel [type=submit]').click();
+    await other.locator('#notice-panel > p').filter({hasText:'Đã tắt thông báo.'}).waitFor();
+    await other.close();
+    await title.fill('Bản cũ');
+    await p.locator('#notice-panel [type=submit]').click();
+    await status.filter({hasNotText:/Đang lưu|chưa lưu/}).waitFor();
+    assert.equal(await title.inputValue(),'Bản cũ');
+    await p.locator('#notice-panel [data-reset]').click();
+    await status.filter({hasText:'Đã trở về bản đang lưu.'}).waitFor();
+    assert.equal(await title.inputValue(),'Bản mới hơn');
+    console.log('PASS đếm ký tự, bỏ thay đổi và xung đột khi hai người cùng sửa thông báo');
+
     // Thêm tình huống mới phía trên dòng này.
     assert.deepEqual(errors,[]);
   } finally {
