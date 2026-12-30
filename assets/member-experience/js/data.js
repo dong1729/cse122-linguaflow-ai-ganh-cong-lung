@@ -452,7 +452,15 @@ LF.data = (function () {
           vi: "Cảm ơn. Hôm nay bạn có ký gửi hành lý không?",
           choices: [
             { text: "Yes, just this one suitcase.", vi: "Có, chỉ một chiếc vali này.", next: "n3", quality: "good" },
-            { text: "No, only carry-on.", vi: "Không, chỉ hành lý xách tay.", next: "n3", quality: "good" }
+            { text: "No, only carry-on.", vi: "Không, chỉ hành lý xách tay.", next: "n3c", quality: "good" }
+          ]
+        },
+        n3c: {
+          ai: "No problem. Would you prefer a window or an aisle seat?",
+          vi: "Không vấn đề gì. Bạn muốn ghế cạnh cửa sổ hay ghế sát lối đi?",
+          choices: [
+            { text: "An aisle seat, please.", vi: "Cho tôi ghế sát lối đi.", next: "n4", quality: "good" },
+            { text: "A window seat, please. I love the view.", vi: "Ghế cạnh cửa sổ nhé. Tôi thích ngắm cảnh.", next: "n4", quality: "good" }
           ]
         },
         n3: {
