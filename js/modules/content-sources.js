@@ -225,7 +225,7 @@ export function contentSources({ api, cleanup }) {
         const draft = validateSourceDraft(data, db(), row.id ? row : undefined);
         if (row.id) draft.id = row.id;
         await api.save("contentSources", draft);
-        toast(row.id ? "Đã cập nhật nguồn." : "Đã thêm nguồn, trạng thái chờ duyệt.");
+        toast(row.id ? "Đã cập nhật nguồn." : `Đã thêm nguồn · ${sourceStatusName[draft.status] || draft.status}.`);
         render();
       },
       row.id ? "Lưu thay đổi" : "Thêm nguồn",
