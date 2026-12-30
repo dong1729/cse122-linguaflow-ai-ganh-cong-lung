@@ -100,8 +100,23 @@ async function detail(id){
     $("#fields").hidden=action!=="changes";
     $("#public").hidden=action==="approve";
   };
+  // Kiểm tra trước những gì máy chủ bắt buộc, để không mở bản xem trước trống rồi mới báo lỗi.
+  function missing(d){
+    if(d.action==="approve"&&!d.classId.trim())
+      return [data.admin?"classId":"action",data.admin?"Hãy nhập mã lớp.":"Hồ sơ chưa có lớp. Nhờ quản trị viên phân công lớp trước khi duyệt."];
+    if(d.action==="approve"&&d.level!==a.result.level&&!d.note.trim())return ["note","Ghi lý do điều chỉnh trình độ vào ghi chú nội bộ."];
+    if(d.action==="reject"&&!d.note.trim())return ["note","Ghi lý do không cấp vào ghi chú nội bộ."];
+    if(d.action==="changes"&&!form.querySelector("[name=fields]:checked"))return ["action","Chọn ít nhất một trường cần học viên sửa."];
+    if(d.action!=="approve"&&!d.message.trim())return ["message","Viết lời nhắn gửi học viên."];
+  }
   on("#preview",()=>{
-    const d=read();
+    const d=read(),gap=missing(d);
+    if(gap){
+      $("#confirmation").hidden=true;
+      form.elements[gap[0]].focus();
+      $("#problem").textContent=gap[1];
+      return;
+    }
     $("#summary").textContent=d.action==="approve"?
       `Gửi tới ${a.email} · LinguaFlow đã duyệt tài khoản học của bạn. Lớp ${d.classId||"(chưa chọn)"} · ${d.level} · Quyền học viên sau khi kích hoạt. Bài đầu tiên là Lumi ở thư viện. Liên kết dùng một lần trong 24 giờ.`:d.message;
     $("#confirmation").hidden=false;
