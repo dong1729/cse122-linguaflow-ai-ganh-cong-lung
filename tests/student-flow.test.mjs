@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { migrate } from "../js/api.js";
+import { api, migrate } from "../js/api.js";
 import { importMemberCatalog } from "../js/domain/member-catalog.js";
 import { buildReadingLibrary, relatedCards } from "../js/domain/reading-library.js";
 import { acceptsWork } from "../js/domain/assessment.js";
@@ -60,4 +60,16 @@ test("từ khó trong bài đọc không lặp khi nằm ở nhiều bộ thẻ"
   const passage = { paragraphs: [{ text: "The deadline is near." }] };
   const flashcards = [{ id: 1, word: "deadline" }, { id: 2, word: "Deadline" }];
   assert.deepEqual(relatedCards({ flashcards }, passage).map((c) => c.id), [1]);
+});
+
+test("xóa bộ từ không bị chặn nhầm bởi bài giao gắn bài nghe trùng ID", async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const seed = migrate(importMemberCatalog(JSON.parse(await readFile(new URL("../assets/data/db.json", import.meta.url), "utf8"))));
+  seed.vocabSets.push({ id: 9001, title: "Trống", status: "active" }, { id: 9002, title: "Đang giao", status: "active" });
+  seed.assignments.push(work({ id: 9001, resourceType: "listeningLessons", resourceId: 9001 }), work({ id: 9002, resourceType: "vocabSets", resourceId: 9002 }));
+  store.set("linguaflow.db.v1", JSON.stringify(seed));
+  await api.remove("vocabSets", 9001);
+  assert.equal(api.snapshot().vocabSets.some((s) => s.id === 9001), false);
+  await assert.rejects(api.remove("vocabSets", 9002), /đang được sử dụng/);
 });

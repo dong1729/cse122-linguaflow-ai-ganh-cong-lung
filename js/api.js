@@ -203,20 +203,17 @@ export const api = {
           ["videoLessons", "topicId"],
           ["listeningLessons","topicId"], ["quizzes","topicId"], ["assignments","topicId"],
         ],
-        vocabSets: [
-          ["flashcards", "setId"],
-          ["assignments", "resourceId"],
-        ],
+        vocabSets: [["flashcards", "setId"]],
         flashcards: [["cardReviews", "cardId"]],
         quizzes: [["quizResults", "quizId"]],
         videoLessons: [["videoProgress", "lessonId"]],
         contentSources: [["contentSourceItems", "sourceId"]],
       };
       if (
-        (entity === "listeningLessons" &&
-          next.assignments.some(
-            (a) => a.resourceType === "listeningLessons" && a.resourceId === id,
-          )) ||
+        // Bộ từ và bài nghe có thể trùng số ID, nên phải so cả loại học liệu.
+        next.assignments.some(
+          (a) => a.resourceType === entity && a.resourceId === id,
+        ) ||
         (entity === "listeningLessons" &&
           next.progressLogs.some(
             (r) => r.kind === "listening" && r.resourceId === id,
