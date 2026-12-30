@@ -15,7 +15,10 @@ export function validateCategory(type,rows,old,input) {
   const level = input.level ?? old?.level ?? 'A2';
   const status = input.status ?? old?.status ?? "active";
   const order = input.order ?? old?.order ?? old?.id ?? Math.max(0,...rows.map(r=>r.order ?? r.id))+1;
-  if (!name || name.length>(topics?80:50) || (!topics && !description) || description.length>300) invalid("Kiểm tra tên và mô tả danh mục.");
+  if (!name) invalid(topics ? "Nhập tên chủ đề, không chỉ gồm khoảng trắng." : "Nhập mã định danh, không chỉ gồm khoảng trắng.");
+  if (name.length>(topics?80:50)) invalid(topics ? "Tên chủ đề dài tối đa 80 ký tự." : "Mã định danh dài tối đa 50 ký tự.");
+  if (!topics && !description) invalid("Nhập nhãn hiển thị, không chỉ gồm khoảng trắng.");
+  if (description.length>300) invalid("Mô tả dài tối đa 300 ký tự.");
   if (!Number.isSafeInteger(order) || order<0 || order>999999 || !["active","archived"].includes(status))
     invalid("Thứ tự hoặc trạng thái chưa hợp lệ.");
   if (topics) {
