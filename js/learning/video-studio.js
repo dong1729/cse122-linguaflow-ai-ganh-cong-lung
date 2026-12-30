@@ -306,6 +306,13 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
         catch(e){status(e.message);}
       };
       edited=false;
+      // Đánh số lại để lời báo lỗi "Câu 5…" chỉ đúng dòng đang thấy.
+      const renumber=()=>$$(".vs-cue",area).forEach((row,i)=>{
+        const n=i+1,[start,end,text,vietnamese]=$$("input",row),hear=$("[data-hear]",row);
+        hear.textContent="▶ "+n;
+        for(const [el,label] of [[hear,"Nghe câu "],[start,"Bắt đầu câu "],[end,"Kết thúc câu "],[text,"Câu "],[vietnamese,"Bản dịch câu "],[$("[data-del]",row),"Bỏ câu "]])
+          el.setAttribute("aria-label",label+n);
+      });
       area.oninput=event=>{if(event.target.closest(".vs-cue"))edited=true};
       el("change").onclick=()=>{if(!leaveEdits())return;edited=false;translations.stop();form.hidden=false;area.innerHTML="";status("");};
       $$(".vs-cue",area).forEach(row=>{
@@ -315,7 +322,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
           delete vi.dataset.machine;
         };
         vi.oninput=()=>{delete vi.dataset.machine;vi.removeAttribute("title");};
-        $("[data-del]",row).onclick=()=>{edited=true;row.remove();batches();refresh();};
+        $("[data-del]",row).onclick=()=>{edited=true;row.remove();renumber();batches();refresh();};
         $("[data-hear]",row).onclick=()=>{
           const [start,end]=$$("input",row).map(x=>x.valueAsNumber);
           if(!Number.isFinite(start+end))return status("Kiểm tra lại mốc giây.");
