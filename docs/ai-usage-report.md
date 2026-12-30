@@ -98,3 +98,6 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [Prompt 159](prompts-log.md#prompt-159) · 30/12/2026 09:20:01 +0700 · Rà soát định kỳ: Claude sửa nhãn nộp muộn ở Tổng quan sinh viên và lỗi đổi chủ đề khi sửa bộ từ, video; thêm kiểm thử. Phú cần tự lặp lại và giải thích.
 
 - [Prompt 160](prompts-log.md#prompt-160) · 30/12/2026 09:52:04 +0700 · Claude rà soát backend trước khi đưa lên máy chủ: giảm dung lượng tải, sửa giới hạn đăng nhập, tải video, dữ liệu sai dạng và nhật ký lỗi; thêm 7 kiểm thử. Phú cần tự lặp lại và giải thích.
+
+- [166](prompts-log.md#prompt-166) · 30/12/2026 14:08 +0700 · Codex triển khai df4b762, thử giao, lưu nháp, nộp, chấm và xem lại điểm trên Render bằng tài khoản mẫu. SV1 chạy lại kiểm thử PR #28.
+- [167](prompts-log.md#prompt-167) · 30/12/2026 14:08 +0700 · Codex kiểm tra cấu hình AI và quyền nghe bài nói bằng WAV cục bộ. Nhóm cần xác nhận micro và loa thật. Chưa có AI chấm trực tiếp giọng nói.
