@@ -21,7 +21,7 @@ async function load(id){
     <section class="split"><div class="stack panel">
       <form id="filters"><label>Tìm theo tên, email, mã hoặc lớp<input name="find" type="search" value="${esc(filter.find)}"></label>
       <select aria-label="Trạng thái" name="state">${options([["","Mọi trạng thái"],...Object.entries(stateNames)],filter.state)}</select>
-      <details><summary>Lọc thêm</summary>
+      <details ${filter.level||filter.after||filter.hours||filter.teacher?"open":""}><summary>Lọc thêm</summary>
         <label>Trình độ<select name="level">${options([["","Tất cả"],...levels],filter.level)}</select></label>
         <label>Gửi từ ngày<input type="date" name="after" value="${esc(filter.after)}"></label>
         <label>Số giờ chờ tối thiểu<input type="number" name="hours" min="0" value="${esc(filter.hours)}"></label>
