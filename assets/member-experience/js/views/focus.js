@@ -183,11 +183,11 @@ LF.views.focus = (function () {
       title: room.name,
       subtitle: `${room.host} · ${room.level} · ${room.topic}`,
       body: `
-        <p class="tiny muted mt-12">${LF.icon("info")} Khi vào phòng, đồng hồ ${/LF-15/.test(code) ? 15 : /LF-50/.test(code) ? 50 : 25} phút sẽ bắt đầu ngay.</p>`,
+        <p class="tiny muted mt-12">${LF.icon("info")} Khi vào phòng, đồng hồ ${/^LF-15$/.test(code) ? 15 : /^LF-50$/.test(code) ? 50 : 25} phút sẽ bắt đầu ngay.</p>`,
       actions: [
         { label: "Để sau", class: "btn-ghost" },
         { label: "Vào phòng & bắt đầu", icon: "play", class: "btn-primary", onClick: () => {
-          const mins = /LF-15/.test(code) ? 15 : /LF-50/.test(code) ? 50 : 25;
+          const mins = /^LF-15$/.test(code) ? 15 : /^LF-50$/.test(code) ? 50 : 25;
           state.minutes = mins;
           state.remaining = mins * 60;
           state.running = true;
