@@ -33,7 +33,7 @@ if(node){
  const www=folder+'/demo';fs.mkdirSync(www);execFileSync(process.execPath,['scripts/build-demo.mjs',www+(prefix||'/root')]);
  server=require("node:http").createServer((req,res)=>{
  let file=join(www+(prefix?'':'/root'),decodeURI(req.url.split('?')[0].replace(/\/$/,'/index.html')));
- if(!file.startsWith(www+"/")||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;file=www+(prefix||"/root")+'/404.html'}
+ if(!file.startsWith(join(www,"/"))||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;file=www+(prefix||"/root")+'/404.html'}
  res.setHeader("Content-type",({css:"text/css",js:"application/javascript",svg:"image/svg+xml",html:"text/html",json:"application/json",wav:"audio/wav",webp:"image/webp",mp4:"video/mp4"})[file.split('.').pop()]||"application/octet-stream");
  fs.createReadStream(file).pipe(res);
  });server.listen(0,'127.0.0.1');await once(server,"listening");base="http://127.0.0.1:"+server.address().port+prefix;
