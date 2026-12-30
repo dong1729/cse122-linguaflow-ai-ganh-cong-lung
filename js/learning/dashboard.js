@@ -144,7 +144,7 @@ export function dashboard({ api, user }) {
             "Bài nộp và phản hồi của giảng viên sẽ xuất hiện tại đây.",
           )
     }</section></div>
-    <div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section>
+    <div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section>
     <details class="card mb lf-more-stats"><summary><h2>Biểu đồ và hồ sơ kỹ năng</h2></summary>
     <div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
       ${s.quizWeeks.some(w => w.count)

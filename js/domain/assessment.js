@@ -144,6 +144,9 @@ export const acceptsWork = (a, now = Date.now()) =>
 // Số phút tính cho một lượt luyện. Trang để mở qua đêm không được tính là đang học.
 export const studyMinutes = (started, limit, now = Date.now()) =>
   Math.max(1, Math.min(limit, Math.round((now - started) / 60000) || 1));
+// Chép chính tả lưu sau từng câu. Tính theo giây, nếu không bài 10 câu ngắn sẽ thành ít nhất 10 phút.
+export const cueMinutes = (started, now = Date.now()) =>
+  Math.round(Math.max(0, Math.min(5, (now - started) / 60000)) * 100) / 100 || 0;
 export const isLate = (submission, assignment) =>
   Boolean(
     submission && new Date(submission.submittedAt) > new Date(assignment.dueAt),

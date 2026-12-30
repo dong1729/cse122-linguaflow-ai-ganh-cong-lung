@@ -12,7 +12,7 @@ import {
   searchable,
 } from "../ui.js";
 import { gapInputs } from "../components/learning-views.js";
-import { words, maskFirstLetters, studyMinutes } from "../domain/assessment.js";
+import { words, maskFirstLetters, studyMinutes, cueMinutes } from "../domain/assessment.js";
 import { alignDictation, normalizeTokens } from "../domain/video-exercises.js";
 import { lookupWord } from "../domain/ai-mock.js";
 import { mountPlayer } from "../components/player.js";
@@ -431,7 +431,7 @@ export function listening({ api, user, cleanup }) {
         }
         const accuracy=Math.round(gap?100*correct/total:result.accuracy);
         const log={studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-          date:dayKey(Date.now()),minutes:studyMinutes(started,30),status:"completed"};
+          date:dayKey(Date.now()),minutes:step?cueMinutes(started):studyMinutes(started,30),status:"completed"};
         if(step) {
           const prev=segmentRecord(seg);
           await saveStepState(seg,{draft,lastResult:{correct,total,accuracy,operations:result.operations},
