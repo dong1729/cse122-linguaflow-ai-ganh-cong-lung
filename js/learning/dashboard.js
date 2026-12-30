@@ -19,7 +19,7 @@ import {
   dateTime,
 } from "../ui.js";
 import { studentOverview, makePlan, startingChecklist } from "../domain/analytics.js";
-import { isLate } from "../domain/assessment.js";
+import { acceptsWork, isLate } from "../domain/assessment.js";
 import { barChart, skillBars } from "../components/charts.js";
 import { mountAI } from "../components/ai-panel.js";
 import { refreshGamify } from "../components/gamify.js";
@@ -111,18 +111,19 @@ export function dashboard({ api, user }) {
       db.assignments
         .filter(
           (a) =>
-            a.status === "active" &&
+            acceptsWork(a) &&
             a.studentIds.includes(user.id) &&
             !db.submissions.some(
               (s) => s.studentId === user.id && s.assignmentId === a.id,
             ),
         )
+        .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))
         .slice(0, 4)
         .map(
           (a) =>
             `<a class="task" href="${href("student-submission")}?assignment=${a.id}"><span class="task-icon">${icon("clipboard")}</span><div><h3>${esc(a.title)}</h3><p>Hạn ${dateTime(a.dueAt)}</p></div></a>`,
         )
-        .join("") || empty("Không có bài chưa nộp")
+        .join("") || empty("Không có bài đang chờ bạn nộp", "Bài giảng viên giao và còn nhận bài sẽ xuất hiện tại đây.")
     }</section><section class="card"><div class="card-head"><h2>Bài đã nộp & phản hồi</h2><a class="btn sm" href="${href("student-submission")}">Mở trang bài tập</a></div>${
       mySubmissions.length
         ? mySubmissions

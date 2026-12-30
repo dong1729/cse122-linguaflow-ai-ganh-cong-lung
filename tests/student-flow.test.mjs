@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { acceptsWork } from "../js/domain/assessment.js";
+import { resumeActivity } from "../js/learning/resume.js";
 
 const NOW = Date.parse("2026-12-30T10:00:00Z");
 const work = (over = {}) => ({ id: 1, status: "active", type: "writing", title: "Bài", studentIds: [1], teacherId: 5, dueAt: "2026-12-31T10:00:00Z", ...over });
@@ -11,4 +12,20 @@ test("chỉ bài đang mở và còn hạn mới được coi là bài cần là
   assert.equal(acceptsWork(work({ dueAt: "2026-12-29T10:00:00Z", allowLate: true }), NOW), true);
   assert.equal(acceptsWork(work({ opensAt: "2026-12-30T12:00:00Z" }), NOW), false);
   assert.equal(acceptsWork(work({ status: "archived" }), NOW), false);
+});
+
+test("Tổng quan không gợi ý bài đã khóa, chọn bài còn nhận gần hạn nhất", () => {
+  const db = {
+    listeningLessons: [], listeningProgress: [], submissions: [], videoProgress: [],
+    assignments: [
+      work({ id: 1, dueAt: "2026-12-20T10:00:00Z" }),
+      work({ id: 2, dueAt: "2027-01-05T10:00:00Z" }),
+      work({ id: 3, dueAt: "2027-01-02T10:00:00Z" }),
+    ],
+  };
+  assert.equal(resumeActivity(db, { id: 1 }, NOW).upcoming.id, 3);
+  db.assignments.length = 1;
+  const only = resumeActivity(db, { id: 1 }, NOW);
+  assert.equal(only.upcoming, undefined);
+  assert.notEqual(only.tag, "BÀI ĐƯỢC GIAO");
 });
