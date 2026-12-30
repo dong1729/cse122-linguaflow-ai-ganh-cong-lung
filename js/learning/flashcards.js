@@ -357,7 +357,7 @@ export function flashcards(ctx) {
       <p class="center small muted">${studyMode === "flip" && !back ? "Lật thẻ, rồi chọn mức ghi nhớ để lên lịch ôn." : "Bạn nhớ từ này đến mức nào?"}${review?.nextReviewAt ? ` Lịch hiện tại: ${dateTime(review.nextReviewAt)}.` : ""}</p>
       <div class="rating-grid">${RATINGS.map((r, i) => {
         const next = schedule(review || {}, r);
-        return `<button class="btn rating ${r}" data-rating="${r}" ${studyMode==="flip"&&!back?"disabled":""}><strong>${i + 1} · ${["Quên","Khó","Nhớ","Dễ"][i]}</strong><small>${r === "again" ? "10 phút" : `${next.intervalDays} ngày`}</small></button>`;
+        return `<button class="btn rating ${r}" data-rating="${r}" ${studyMode==="flip"&&!back?"disabled":""}><strong>${i + 1} · ${["Quên","Khó","Nhớ","Dễ"][i]}</strong><small>${r === "again" ? "10 phút" : `${next.intervalDays.toLocaleString("vi-VN")} ngày`}</small></button>`;
       }).join("")}</div>
       <div class="row between mt">
         <button class="btn" id="fc-prev" ${index === 0 ? "disabled" : ""}>Thẻ trước</button>
