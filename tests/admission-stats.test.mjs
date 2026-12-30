@@ -29,6 +29,11 @@ test("Phễu bám theo ngày bắt đầu ở Việt Nam, không lộ mã khách
   assert.equal(classes.get(3),"B");assert.equal(classes.get(4),"A");assert.equal(classes.get(null),null);
   assert.equal(get("until=2026-12-14").counts[0],1);
   assert.doesNotMatch(JSON.stringify(today),/private-/);
+  // Hồ sơ hết hạn lưu bị xóa mã khách: số liệu giữ nguyên, chỉ bỏ liên kết mở hồ sơ.
+  db.prepare("UPDATE applications SET guest='' WHERE id=19").run();
+  const purged=get("from=2026-12-15&until=2026-12-15");
+  assert.deepEqual(purged.counts,today.counts);
+  assert.equal(purged.rows[0].reached,5);assert.equal(purged.rows[0].application,null);
   assert.throws(()=>get("from=2026-02-30"),{status:400});
   assert.throws(()=>get("from=2026-12-16&until=2026-12-15"),{status:400});
   assert.throws(()=>admissionStats(db,{role:"teacher"},new URLSearchParams()),{status:403});
