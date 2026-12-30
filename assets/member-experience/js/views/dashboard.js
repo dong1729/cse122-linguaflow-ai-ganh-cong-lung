@@ -70,7 +70,7 @@ LF.views.dashboard = (function () {
         <span class="stat-label">Điểm quiz trung bình</span>
         <span class="stat-foot">${hasAccuracy ? `Trung bình ${quizCount} bài quiz đã nộp` : "Chưa đủ dữ liệu: hãy nộp một bài quiz"}</span>
       </div>
-      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ máy của bạn).</p>`;
+      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ Việt Nam).</p>`;
   }
 
   function continueCard(profile, p) {
