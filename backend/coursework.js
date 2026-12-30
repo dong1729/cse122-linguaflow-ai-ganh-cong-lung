@@ -92,7 +92,7 @@ export function coursework(db) {
       return {...s,...records.snapshot(user,s)};
     },
     write(user,operations) {
-      if(!Array.isArray(operations)||operations.length>30) error("Yêu cầu không hợp lệ.");
+      if(!Array.isArray(operations)||operations.length>30||operations.some(op=>!op)) error("Yêu cầu không hợp lệ.");
       db.exec("BEGIN IMMEDIATE");
       try {
         const s=read();
