@@ -729,29 +729,29 @@ LF.data = (function () {
   /* ------------------------------ Notifications --------------------------- */
   const notifications = [
     {
-      id: "n1", icon: "flame", tone: "warm", title: "Chuỗi 12 ngày đang chờ",
-      body: "Học 20 XP hôm nay là đủ giữ chuỗi. Lumi đã xếp sẵn buổi học ngắn.",
-      time: "8 phút trước", route: "dashboard"
+      id: "n1", icon: "flame", tone: "warm", title: "Giữ chuỗi học hôm nay",
+      body: "Hoàn thành một hoạt động ngắn là đủ giữ chuỗi ngày học.",
+      time: "Gợi ý", route: "dashboard"
     },
     {
-      id: "n2", icon: "layers", tone: "violet", title: "9 thẻ từ đến hạn ôn",
-      body: "Hộp 1 đang có thẻ sắp quên. Ôn 5 phút để đưa chúng lên hộp ngọc.",
-      time: "1 giờ trước", route: "flashcards"
+      id: "n2", icon: "layers", tone: "violet", title: "Ôn thẻ từ đến hạn",
+      body: "Mở Thẻ từ vựng để xem số thẻ cần ôn hôm nay.",
+      time: "Gợi ý", route: "flashcards"
     },
     {
-      id: "n3", icon: "calendar", tone: "primary", title: "Lịch học được dời",
-      body: "Buổi tối nay dời sang 21:00 vì bạn đang bận. Không mất tiến độ.",
-      time: "3 giờ trước", route: "planner"
+      id: "n3", icon: "calendar", tone: "primary", title: "Xếp lại lịch học",
+      body: "Bận hôm nay? Dời buổi học trong Lịch học, tiến độ vẫn giữ nguyên.",
+      time: "Gợi ý", route: "planner"
     },
     {
-      id: "n4", icon: "graduation", tone: "sun", title: "Mini test IELTS mới",
-      body: "Đề Reading 6 câu, 15 phút, có chấm điểm và giải thích từng câu.",
-      time: "Hôm qua", route: "exams"
+      id: "n4", icon: "graduation", tone: "sun", title: "Luyện đề rút gọn",
+      body: "Đề có đồng hồ, chấm điểm và giải thích từng câu.",
+      time: "Gợi ý", route: "exams"
     },
     {
-      id: "n5", icon: "users", tone: "primary", title: "Phòng tập trung có 3 bạn",
-      body: "Phòng “Cùng nhau 25 phút” đang mở. Vào học chung cho đỡ lười.",
-      time: "Hôm qua", route: "focus"
+      id: "n5", icon: "users", tone: "primary", title: "Phòng tự học",
+      body: "Đặt đồng hồ 25 phút để tập trung vào một bài.",
+      time: "Gợi ý", route: "focus"
     }
   ];
 
