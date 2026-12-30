@@ -91,6 +91,7 @@ body:is([data-role=teacher],[data-role=admin]) #app :is(.tabs,.toolbar) :is(.act
 @media(max-width:660px){
  #app .lumi-banner :is(.eyebrow,.vs-label,.sky-kicker){font-size:11px;padding:5px 14px}
  #app .lumi-banner.lumi-brief h2{font-size:23px}
+ #app .lumi-banner.lumi-brief p{max-width:64%;font-size:13px}
  #app .lf-store .lf-mission{padding-block:12px}
  #app .lf-plan-day .lf-block{padding:12px}
  #app .lf-settings-title{padding:16px}
