@@ -25,7 +25,7 @@ export function computeGamification(db, user) {
 
 export const gamifyChips = (g) =>
   g
-    ? `<div class="gamify" aria-label="Thành tích ước tính"><span class="g-chip g-streak" title="Chuỗi ngày học liên tiếp">${icon("flame")}<b>${g.streak}</b><small>ngày</small></span><span class="g-chip g-xp" title="XP ước tính từ thẻ đã nhớ, quiz đã nộp, chuỗi ngày và lượt luyện khu tự học">${icon("star")}<b>${g.xp}</b><small>XP</small></span><span class="g-level">Lv.${g.level}</span></div>`
+    ? `<div class="gamify" aria-label="Thành tích ước tính"><span class="g-chip g-streak" title="Chuỗi ngày học liên tiếp">${icon("flame")}<b>${g.streak}</b><small>ngày</small></span><span class="g-chip g-xp" title="Cấp ${g.level} · XP ước tính từ thẻ đã nhớ, quiz đã nộp, chuỗi ngày và lượt luyện khu tự học">${icon("star")}<b>${g.xp}</b><small>XP</small></span></div>`
     : "";
 
 export const accountXp = g=>`<div class="account-xp">

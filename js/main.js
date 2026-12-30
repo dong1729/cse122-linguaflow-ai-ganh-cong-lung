@@ -79,12 +79,13 @@ const demoOptions = (db) =>
         `<option value="${u.id}">${esc(u.name)} · ${roleNames[u.role]}</option>`,
     )
     .join("");
+// Cùng cách viết tắt với khu tự học (chữ đầu của họ và tên) để ảnh đại diện không đổi khi chuyển trang.
+const initialsOf = (name) => {
+  const parts = String(name || "Bạn").trim().split(/\s+/);
+  return (parts[0][0] + (parts.length > 1 ? parts.at(-1)[0] : "")).toUpperCase();
+};
 const accountCard = (user, db, g) => {
-  const initials = user.name
-    .split(" ")
-    .slice(-2)
-    .map((s) => s[0])
-    .join("");
+  const initials = initialsOf(user.name);
   if(g)return `<div class="sidebar-foot sidebar-account study-foot">
     ${accountXp(g)}
     <a class="account-top" href="${href("student-personal-learning")}#/profile">
@@ -144,13 +145,10 @@ function shell(user, db) {
     }).catch(()=>{});
   }
   const firstName = user.name.split(" ").at(-1);
-  const initials = user.name
-    .split(" ")
-    .slice(-2)
-    .map((s) => s[0])
-    .join("");
+  const initials = initialsOf(user.name);
+  const avatar = `<span class="avatar" title="${esc(user.name)} · ${roleNames[user.role]}">${esc(initials)}</span>`;
   $("#app").innerHTML =
-    `<aside class="sidebar" id="app-sidebar"><button class="icon-btn sidebar-close" aria-label="Đóng điều hướng">×</button>${brand}<nav aria-label="Điều hướng ${roleNames[user.role]}">${navMarkup(nav, page)}</nav>${accountCard(user, db, g)}</aside><button class="sidebar-backdrop" type="button" aria-label="Đóng điều hướng" tabindex="-1"></button><div class="workspace"><header class="topbar"><div class="row topbar-left"><button class="icon-btn mobile-menu" aria-label="Mở hoặc đóng điều hướng" aria-controls="app-sidebar" aria-expanded="false">${icon("menu")}</button><span class="topbar-title">${current?.[1] ?? "Không gian học tập"}</span></div><div class="row topbar-actions">${gamifyChips(g)}<label class="sr-only" for="demo-user">Chuyển tài khoản demo</label><select id="demo-user" class="demo-select" title="Đổi vai trò demo"><option value="">Đổi vai trò demo</option>${demoOptions(db)}</select><div class="profile"><span class="profile-greeting">Chào ${esc(firstName)}</span><span class="avatar" title="${esc(user.name)} · ${roleNames[user.role]}">${esc(initials)}</span></div><button class="icon-btn" id="theme" aria-label="Đổi sáng tối">${icon("moon")}</button><button class="icon-btn" id="logout" aria-label="Đăng xuất" title="Đăng xuất">${icon("logout")}</button></div></header><main id="main"><div id="content"></div><div class="demo-bar"><span>Mock API · Dữ liệu lưu trên trình duyệt này</span><button id="simulate-error">Thử trạng thái lỗi</button><button id="reset-db">Khôi phục dữ liệu mẫu</button></div></main></div>`;
+    `<aside class="sidebar" id="app-sidebar"><button class="icon-btn sidebar-close" aria-label="Đóng điều hướng">×</button>${brand}<nav aria-label="Điều hướng ${roleNames[user.role]}">${navMarkup(nav, page)}</nav>${accountCard(user, db, g)}</aside><button class="sidebar-backdrop" type="button" aria-label="Đóng điều hướng" tabindex="-1"></button><div class="workspace"><header class="topbar"><div class="row topbar-left"><button class="icon-btn mobile-menu" aria-label="Mở hoặc đóng điều hướng" aria-controls="app-sidebar" aria-expanded="false">${icon("menu")}</button><span class="topbar-title">${current?.[1] ?? "Không gian học tập"}</span></div><div class="row topbar-actions">${gamifyChips(g)}<label class="sr-only" for="demo-user">Chuyển tài khoản demo</label><select id="demo-user" class="demo-select" title="Đổi vai trò demo"><option value="">Đổi vai trò demo</option>${demoOptions(db)}</select>${g ? `<a class="profile" href="${href("student-personal-learning")}#/profile" aria-label="Hồ sơ học tập">${avatar}</a>` : `<div class="profile"><span class="profile-greeting">Chào ${esc(firstName)}</span>${avatar}</div>`}<button class="icon-btn" id="theme" aria-label="Đổi sáng tối">${icon("moon")}</button><button class="icon-btn" id="logout" aria-label="Đăng xuất" title="Đăng xuất">${icon("logout")}</button></div></header><main id="main"><div id="content"></div><div class="demo-bar"><span>Mock API · Dữ liệu lưu trên trình duyệt này</span><button id="simulate-error">Thử trạng thái lỗi</button><button id="reset-db">Khôi phục dữ liệu mẫu</button></div></main></div>`;
   const switchDemo = (event) => {
     const selected = db.users.find((u) => u.id === Number(event.target.value));
     if (selected) login(selected);
