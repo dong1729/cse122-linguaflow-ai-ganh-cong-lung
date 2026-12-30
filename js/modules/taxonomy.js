@@ -56,7 +56,8 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     $$("[data-code]",$("#config-table")).forEach(line=>{
       const row=rows.find(r=>r.id===Number(line.dataset.code)), refs=usage.get(row.id);
       $("[data-edit]",line).onclick=()=>edit(row);
-      $("[data-refs]",line).onclick=()=>showModal("Nơi sử dụng · "+row.name,refs.length?`<ul>${refs.map(ref=>`<li>${esc(ref.label)} #${ref.id} · ${esc(ref.title)}</li>`).join("")}</ul>`:"<p>Chưa có học liệu liên kết.</p>",()=>{},"Đóng");
+      $("[data-refs]",line).onclick=()=>{showModal("Nơi sử dụng · "+row.name,refs.length?`<ul>${refs.map(ref=>`<li>${esc(ref.label)} #${ref.id} · ${esc(ref.title)}</li>`).join("")}</ul>`:"<p>Chưa có học liệu liên kết.</p>",()=>{},"Đóng");
+        $("#modal .modal-actions [data-close]").remove();};
       const button=$("[data-store]",line);
       if(button) button.onclick=()=>confirmAction(button.textContent+" · "+row.name,
         `${refs.length} liên kết được giữ nguyên. ${row.status==="active"?"Ẩn khỏi danh sách lựa chọn mới.":"Cho phép lựa chọn lại."}`,
