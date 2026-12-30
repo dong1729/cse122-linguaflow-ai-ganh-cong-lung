@@ -253,6 +253,8 @@ export async function renderAdmin(page, ctx) {
             );
           }),
       );
+      // Nút khóa ở dòng của chính mình bị tắt, nên ghi rõ lý do.
+      $(`[data-user-log="${user.id}"]`)?.insertAdjacentHTML("afterend", '<small data-self>Tài khoản bạn đang dùng, không thể tự khóa.</small>');
     }
     $("#create").onclick = () => edit();
     $("#search").placeholder = "Tìm theo tên hoặc email…";
