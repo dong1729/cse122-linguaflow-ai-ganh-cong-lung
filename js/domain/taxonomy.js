@@ -20,8 +20,8 @@ export function validateCategory(type,rows,old,input) {
   if (name.length>(topics?80:50)) invalid(topics ? "Tên chủ đề dài tối đa 80 ký tự." : "Mã định danh dài tối đa 50 ký tự.",400,"name");
   if (!topics && !description) invalid("Nhập nhãn hiển thị, không chỉ gồm khoảng trắng.",400,"description");
   if (description.length>300) invalid("Mô tả dài tối đa 300 ký tự.",400,"description");
-  if (!Number.isSafeInteger(order) || order<0 || order>999999 || !["active","archived"].includes(status))
-    invalid("Thứ tự hoặc trạng thái chưa hợp lệ.");
+  if (!Number.isSafeInteger(order) || order<0 || order>999999) invalid("Thứ tự là số nguyên từ 0 đến 999999.",400,"order");
+  if (!["active","archived"].includes(status)) invalid("Trạng thái chưa hợp lệ.");
   if (topics) {
     if(!["A2","B1","B2","C1"].includes(level)) invalid("Chọn cấp độ trong lớp.");
   } else {
