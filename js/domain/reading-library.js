@@ -135,7 +135,7 @@ function fromQuiz(quiz) {
     id: quiz.id,
     topicId: quiz.topicId,
     level: quiz.level,
-    title: quiz.source === "member-demo" ? quiz.title : "An AI-assisted campus survey",
+    title: quiz.id === 403 ? "An AI-assisted campus survey" : quiz.title,
     kind: "Bài đọc học thuật",
     source: quiz.source === "member-demo" ? "Học liệu mẫu của nhóm" : `Quiz đọc hiểu ${quiz.id}`,
     minutes: Math.max(1, Math.ceil(wordCount(quiz.reading_text) / 150)),
@@ -171,12 +171,18 @@ export function buildReadingLibrary(db) {
 
 export function relatedCards(db, passage) {
   const text = passageText(passage).toLowerCase();
+  const seen = new Set();
   return (db.flashcards || [])
     .filter(
       (card) =>
         (card.publicationStatus || "active") === "active" &&
         text.includes(card.word.toLowerCase()),
     )
+    // Một từ nằm ở nhiều bộ thẻ chỉ hiện một lần.
+    .filter((card) => {
+      const word = card.word.toLowerCase();
+      return !seen.has(word) && seen.add(word);
+    })
     .slice(0, 10);
 }
 

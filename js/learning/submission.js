@@ -15,9 +15,10 @@ import {
   showFormError,
   isWide,
   showDetail,
+  searchable,
   dateTime,
 } from "../ui.js";
-import { analyzeDraft, isLate, words } from "../domain/assessment.js";
+import { acceptsWork, analyzeDraft, isLate, words } from "../domain/assessment.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
 import { SKILLS } from "../domain/analytics.js";
 import { mountAI } from "../components/ai-panel.js";
@@ -70,13 +71,12 @@ export function submissions(ctx) {
       rows = db.assignments.filter(
         (a) =>
           visible(a) &&
-          (!tab||tab===state(a.id)) && a.title
-            .toLowerCase()
-            .includes($("#sub-search").value.toLowerCase()) &&
+          (!tab||tab===state(a.id)) &&
+          searchable(a.title).includes(searchable($("#sub-search").value)) &&
           (!$("#sub-skill").value || a.type === $("#sub-skill").value),
       )
-      // Bài còn phải làm đứng trước, bài gần hạn nhất ở trên cùng.
-      .map((a) => ({ a, todo: ["new", "draft"].includes(state(a.id)) }))
+      // Bài còn làm được đứng trước, bài gần hạn nhất ở trên cùng. Bài đã khóa xếp sau.
+      .map((a) => ({ a, todo: acceptsWork(a, now()) && ["new", "draft"].includes(state(a.id)) }))
       .sort((x, y) => y.todo - x.todo || (Date.parse(x.a.dueAt) - Date.parse(y.a.dueAt)) * (x.todo ? 1 : -1))
       .map(({ a }) => a);
     $("#assignment-list").innerHTML = rows.length

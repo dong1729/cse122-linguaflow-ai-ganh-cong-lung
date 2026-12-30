@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {
   $,
   $$,
@@ -169,7 +170,7 @@ export function grammar({ api, user }) {
         $("#grammar-level").disabled=true;
         try {
         const result = gradeQuiz(selected, answers);
-        const date = new Date().toLocaleDateString("en-CA");
+        const date = dayKey(Date.now());
         await api.transaction((current, put) => {
           const existing = current.progressLogs.find(
             (log) =>

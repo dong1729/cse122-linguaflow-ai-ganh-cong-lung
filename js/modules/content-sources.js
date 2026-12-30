@@ -17,6 +17,7 @@ import {
   toast,
   busy,
   showModal,
+  searchable,
   confirmAction,
 } from "../ui.js";
 import {
@@ -72,7 +73,7 @@ export function contentSources({ api, cleanup }) {
 
   const db = () => api.snapshot();
   const filters = () => ({
-    term: $("#source-search").value.trim().toLowerCase(),
+    term: searchable($("#source-search").value),
     status: $("#status-filter").value,
     link: $("#link-filter").value,
     origin: $("#origin-filter").value,
@@ -87,11 +88,9 @@ export function contentSources({ api, cleanup }) {
         if (state.status && source.status !== state.status) return false;
         if (state.origin && source.origin !== state.origin) return false;
         if (!state.term) return true;
-        return `${source.name} ${source.note || ""} ${itemsOf(source.id)
-          .map((i) => i.title)
-          .join(" ")}`
-          .toLowerCase()
-          .includes(state.term);
+        return searchable(
+          `${source.name} ${source.note || ""} ${itemsOf(source.id).map((i) => i.title).join(" ")}`,
+        ).includes(state.term);
       })
       .sort(
         (a, b) =>
@@ -100,15 +99,14 @@ export function contentSources({ api, cleanup }) {
       );
   }
   /** Bộ lọc liên kết/video chỉ áp cho danh sách video bên trong kênh. */
-  function filterItems(items, state) {
+  function filterItems(items, state, named = "") {
     return items.filter((item) => {
       if (state.link === "verified" && item.linkState === "unverified")
         return false;
       if (state.link === "unverified" && item.linkState !== "unverified")
         return false;
       if (state.link === "hidden" && item.status === "active") return false;
-      if (state.term && !`${item.title}`.toLowerCase().includes(state.term))
-        return false;
+      if (!searchable(`${named} ${item.title}`).includes(state.term)) return false;
       return true;
     });
   }
@@ -142,7 +140,8 @@ export function contentSources({ api, cleanup }) {
 
   function card(source, state) {
     const all = itemsOf(source.id);
-    const shown = filterItems(all, state);
+    // Tìm theo tên kênh thì vẫn thấy đủ video của kênh đó.
+    const shown = filterItems(all, state, `${source.name} ${source.note || ""}`);
     const hidden = all.filter((i) => i.status !== "active").length;
     const isCatalog = source.origin === "catalog";
     const isOpen = expanded === source.key;

@@ -1,4 +1,5 @@
 import { isLate } from "./assessment.js";
+import { dayKey, shift } from "./week.js";
 export const SKILLS = {
   vocabulary: "Từ vựng",
   listening: "Nghe",
@@ -132,14 +133,12 @@ export function studentOverview(db, id, now = new Date()) {
     d.setDate(d.getDate() - 1);
   }
   const weeks = Array.from({ length: 4 }, (_, i) => {
-    const start = new Date(now);
-    start.setDate(start.getDate() - (3 - i) * 7 - 6);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
+    // So sánh chuỗi YYYY-MM-DD theo giờ Việt Nam, không phụ thuộc múi giờ của máy.
+    const start = shift(dayKey(now), -(3 - i) * 7 - 6),
+      end = shift(start, 7);
     const cards = new Set(
       logs
-        .filter((l) => new Date(l.date) >= start && new Date(l.date) < end)
+        .filter((l) => l.date >= start && l.date < end)
         .flatMap((l) => l.learnedCardIds || []),
     );
     return { label: `Tuần ${i + 1}`, value: cards.size };
@@ -206,16 +205,18 @@ export function makePlan(db, id) {
       explanation:
         "Chưa có câu sai hoặc thẻ Cần ôn. Hãy làm một quiz hoặc đánh giá thẻ để cá nhân hóa.",
     };
+  // Chỉ có một loại nội dung thì dồn 8 phút cho loại đó, không tạo bước "0 thẻ" hay "0 câu".
+  const minutes = cards.length && unique.length ? 4 : 8;
   return {
     empty: false,
     cardIds: cards.map((c) => c.id),
     questions: unique,
     steps: [
-      { minutes: 4, title: `Ôn ${cards.length} thẻ cần nhớ`, kind: "cards" },
-      { minutes: 4, title: `Sửa ${unique.length} câu quiz sai`, kind: "quiz" },
-      { minutes: 2, title: "Viết 2 câu với từ vừa ôn", kind: "reflection" },
-    ],
-    explanation: `Tổng hợp ${reviews.length} thẻ Cần ôn và câu sai trong 3 lượt quiz gần nhất; quy tắc 4 + 4 + 2 phút, không phải dự đoán năng lực.`,
+      cards.length && { minutes, title: `Ôn ${cards.length} thẻ cần nhớ`, kind: "cards" },
+      unique.length && { minutes, title: `Sửa ${unique.length} câu quiz sai`, kind: "quiz" },
+      { minutes: 2, title: cards.length ? "Viết 2 câu với từ vừa ôn" : "Viết 2 câu với điều vừa sửa", kind: "reflection" },
+    ].filter(Boolean),
+    explanation: `Tổng hợp ${reviews.length} thẻ Cần ôn và câu sai trong 3 lượt quiz gần nhất; quy tắc 8 phút ôn + 2 phút viết, không phải dự đoán năng lực.`,
   };
 }
 

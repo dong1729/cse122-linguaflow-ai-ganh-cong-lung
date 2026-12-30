@@ -146,7 +146,7 @@ window.addEventListener("linguaflow:member-completed", async ({ detail }) => {
         eventId: info.eventId || null,
         xp: Math.max(0, Number(info.xp) || 0),
         minutes: info.kind === "write" ? 5 : 0,
-        date: new Date().toLocaleDateString("en-CA"),
+        date: week.dayKey(Date.now()),
       });
     });
     await publishOfficialMetrics();

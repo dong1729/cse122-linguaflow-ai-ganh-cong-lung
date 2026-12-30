@@ -11,6 +11,7 @@ import {
   speak,
   busy,
   progress,
+  searchable,
 } from "../ui.js";
 import { createSentenceRecorder } from "../domain/sentence-recorder.js";
 import { refreshGamify } from "../components/gamify.js";
@@ -170,7 +171,7 @@ export function pronunciation({ api, user, cleanup }) {
   }
 
   function visibleWords() {
-    const query = $("#pronounce-search").value.trim().toLowerCase();
+    const query = searchable($("#pronounce-search").value);
     const level = $("#pronounce-level").value;
     const type = $("#pronounce-type").value;
     return words.filter(
@@ -178,9 +179,8 @@ export function pronunciation({ api, user, cleanup }) {
         (!selectedGroup || onsetOf(card) === selectedGroup) &&
         (!level || card.level === level) &&
         (!type || card.type === type) &&
-        (!query ||
-          card.word.toLowerCase().includes(query) ||
-          card.meaning_vi.toLowerCase().includes(query)),
+        // Thẻ cũ trên máy chủ có thể chỉ có trường meaning.
+        searchable(`${card.word} ${card.meaning_vi || card.meaning || ""}`).includes(query),
     );
   }
 

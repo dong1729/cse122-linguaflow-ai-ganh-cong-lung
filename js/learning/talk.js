@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {recordPanel} from "./pronunciation-audio.js";
 import {coachPanel} from "../services/coach.js";
 import {providerName,sharedBackend} from "../services/shared-backend.js";
@@ -11,6 +12,7 @@ import {
   busy,
   icon,
   speak,
+  searchable,
 } from "../ui.js";
 
 
@@ -115,14 +117,13 @@ export function talk({ api, user, cleanup }) {
       </div>`;
 
     function renderGrid() {
-      const query = $("#talk-search").value.trim().toLowerCase();
+      const query = searchable($("#talk-search").value);
       const level = $("#talk-level").value;
       const rows = plans.filter(
         (plan) =>
           (!level || plan.level === level) &&
           (!query ||
-            plan.title.toLowerCase().includes(query) ||
-            plan.context.toLowerCase().includes(query)),
+            searchable(`${plan.title} ${plan.context}`).includes(query)),
       );
       $("#talk-grid").innerHTML = rows.length
         ? rows
@@ -153,7 +154,7 @@ export function talk({ api, user, cleanup }) {
     selected = plan;
     speechSynthesis.cancel();
     const logs = scenarioLogs(plan);
-    const today = new Date().toLocaleDateString("en-CA");
+    const today = dayKey(Date.now());
     const practicedToday = logs.some((log) => log.date === today);
     $("#content").innerHTML = `<div class="talk-page">
       <nav class="talk-breadcrumb" aria-label="Đường dẫn">

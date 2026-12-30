@@ -82,12 +82,9 @@ LF.views.path = (function () {
 
   function sidePanel(profile, progress, done, total) {
     const article = LF.data.articleFor(profile);
-    const today=new Date(), monday=new Date(today);
-    monday.setDate(today.getDate()-(today.getDay()+6)%7);
-    const days=Array.from({length:7},(_,i)=>{
-      const day=new Date(monday); day.setDate(monday.getDate()+i);
-      return (LF.official?.days||[]).includes(day.toLocaleDateString("en-CA"));
-    });
+    // LF.week do member-progress.js nạp sau; chưa có thì tuần để trống, có số liệu trang sẽ vẽ lại.
+    const week=LF.week, monday=week?.monday(week.dayKey(Date.now()));
+    const days=Array.from({length:7},(_,i)=>!!week&&(LF.official?.days||[]).includes(week.shift(monday,i)));
     return `
       <aside class="path-side">
         <section class="card card-pad">

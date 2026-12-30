@@ -30,7 +30,8 @@ test("Admin AI · khóa riêng từng hãng, hủy, mất kết nối và thu â
     const info=await configureAI(enable,send);
     assert.equal(info.enabled,true);
     assert.equal(JSON.stringify(info).includes(key),false);
-    assert.equal(statSync(join(dir,".env-campus-ai")).mode&0o777,0o600);
+    // Windows không có quyền kiểu POSIX, statSync luôn trả 0o666.
+    if(process.platform!=="win32")assert.equal(statSync(join(dir,".env-campus-ai")).mode&0o777,0o600);
     loadAI(dir);
     assert.equal((await ask(send)).value.ok,true);
     if(vendor==="claude")await assert.rejects(hearSpeech(Buffer.alloc(44),signal,send));
