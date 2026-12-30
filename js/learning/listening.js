@@ -331,6 +331,7 @@ export function listening({ api, user, cleanup }) {
 
     function mountActivePlayer(singleIndex) {
       player?.dispose();
+      $("#listen-play-full").textContent = playFull ? "Nghe câu hiện tại" : "Nghe toàn bài";
       const index = singleIndex ?? (listenMode === "step" && !playFull ? stepIndex : null);
       const segment = index === null ? null : segs[index];
       if (index !== null) highlight(index);
@@ -605,9 +606,6 @@ export function listening({ api, user, cleanup }) {
     };
     $("#listen-play-full").onclick = () => {
       playFull = !playFull;
-      $("#listen-play-full").textContent = playFull
-        ? "Nghe câu hiện tại"
-        : "Nghe toàn bài";
       mountActivePlayer();
       player.play();
     };
@@ -635,8 +633,6 @@ export function listening({ api, user, cleanup }) {
     };
     $("#listen-full-transcript").onclick = () => {
       playFull = true;
-      const toggle = $("#listen-play-full");
-      if (toggle) toggle.textContent = "Nghe câu hiện tại";
       mountActivePlayer();
       player.play();
     };
