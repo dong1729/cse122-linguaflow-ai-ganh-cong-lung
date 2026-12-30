@@ -85,6 +85,7 @@ async function render(d){
       d.starts=+new Date(d.starts);d.ends=+new Date(d.ends);
       if(d.ends<=d.starts||d.ends<=Date.now())throw Error("Chọn thời điểm kết thúc sau giờ bắt đầu và sau hiện tại.");
     }else{delete d.starts;delete d.ends}
+    if(d.mode==="inherit"&&!find())throw Error("Phạm vi này chưa có "+(d.timed?"lịch tạm":"chính sách thường trực")+" để gỡ.");
     if(["*","@students"].includes(d.scope)&&!confirm("Áp dụng thay đổi này cho "+total+" học viên"+(d.scope==="*"?" và khách":"")+"?"))return;
     if(d.timed&&find()&&!confirm(d.mode==="inherit"?"Gỡ lịch tạm này?":"Thay thế lịch hiện có?"))return;
     await render(d);
