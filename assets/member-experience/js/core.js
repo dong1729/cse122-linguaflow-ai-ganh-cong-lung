@@ -1166,7 +1166,11 @@ LF.router = (function () {
   }
 
   function start() {
-    window.addEventListener("hashchange", render);
+    window.addEventListener("hashchange", () => {
+      // Bấm Quay lại khi hộp thoại đang mở: đóng nó cùng màn cũ.
+      document.querySelectorAll(".overlay .modal-close").forEach(btn => btn.click());
+      render();
+    });
     if (!location.hash) location.hash = "#/";
     else render();
   }
