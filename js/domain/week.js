@@ -1,3 +1,4 @@
+import {deckCards} from "./review-hub.js";
 const viDay = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
 const viTime = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 export const dayKey = time => viDay.format(new Date(time));
@@ -24,7 +25,10 @@ export function agenda(db,studentId,now=Date.now()) {
   }
   assignments.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const seen=new Set();
+  // Thẻ đã lưu trữ hoặc thuộc bộ đã ẩn không ôn được nữa nên không tính vào lịch.
+  const live=db.flashcards&&new Set(deckCards(db).map(c=>c.id));
   for (const type of ["cardReviews","personalWords"]) for(const row of db[type]||[]) {
+    if(type==="cardReviews"&&live&&!live.has(row.cardId))continue;
     const due=row.nextReviewAt||row.nextReviewDate;
     if(row.studentId!==studentId || !Number.isFinite(Date.parse(due))||row.status==="archived") continue;
     const key=type+":"+(type==="cardReviews"?row.cardId:row.id);
