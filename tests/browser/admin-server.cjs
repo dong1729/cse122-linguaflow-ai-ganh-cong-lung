@@ -123,6 +123,15 @@ const {once}=require('node:events');
     await guest.close();
     console.log('PASS mật khẩu tạm ngẫu nhiên đăng nhập được');
 
+    await p.goto(base+'/pages/admin-dashboard.html');
+    await p.getByRole('button',{name:'Kiểm tra máy chủ'}).click();
+    await p.getByRole('button',{name:'Kiểm tra lại'}).waitFor();
+    await p.waitForFunction(()=>document.activeElement.textContent==='Kiểm tra lại');
+    await p.fill('#ops-search','phan thuong');
+    assert.equal(await p.locator('#ops-count').textContent(),'1 công cụ phù hợp');
+    assert.equal(await p.locator('#ops-links a').count(),1);
+    console.log('PASS kiểm tra máy chủ giữ tiêu điểm, tìm công cụ không cần dấu');
+
     // Thêm tình huống mới phía trên dòng này.
     assert.deepEqual(errors,[]);
   } finally {
