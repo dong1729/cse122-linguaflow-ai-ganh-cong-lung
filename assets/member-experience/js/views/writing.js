@@ -363,7 +363,7 @@ LF.views.writing = (function () {
           <span><b>Vì sao có kết quả này?</b> ${esc(a.explanation)} ${esc(a.disclaimer)}</span>
         </div>
 
-        ${isStale ? `<p class="tiny mt-8" style="color:var(--accent-ink)"><b>Nội dung bài viết vừa thay đổi.</b> Hãy bấm “Phân tích lại” trước khi lưu vào lịch sử.</p>` : ""}
+        <p data-stale ${isStale ? "" : "hidden"} class="tiny mt-8" style="color:var(--accent-ink)"><b>Nội dung bài viết vừa thay đổi.</b> Hãy bấm “Phân tích lại” trước khi lưu vào lịch sử.</p>
 
         <div class="flex wrap gap-8 mt-16">
           <button type="button" class="btn btn-primary btn-sm" data-ai-accept ${isStale || state.savedAttemptId ? "disabled" : ""}>${LF.icon("check")} ${state.savedAttemptId ? "Đã lưu vào lịch sử" : "Lưu vào lịch sử luyện viết"}</button>
@@ -577,6 +577,8 @@ LF.views.writing = (function () {
           const acceptBtn = root.querySelector("[data-ai-accept]");
           const isStale = state.text.trim() !== state.inputSnapshot.trim();
           if (acceptBtn) acceptBtn.disabled = isStale || Boolean(state.savedAttemptId);
+          const note = root.querySelector("[data-stale]");
+          if (note) note.hidden = !isStale;
         }
       }
     });
