@@ -243,3 +243,12 @@
 - AI (Claude) đã làm — Kiểm tra dev và PR 24, tái hiện rồi sửa 3 lỗi: Tổng quan sinh viên gắn nhãn nộp muộn sai sau khi giảng viên rút hạn (d8f2da0); sửa bộ từ làm đổi chủ đề khi chủ đề đã lưu trữ (2cc39b7); sửa bài video bị lỗi tương tự (ac6cf30). Thêm 1 kiểm thử Node và 3 kiểm tra trình duyệt.
 - Kết quả — Windows, Node 26: npm test 297/297 đạt; teacher-edits.cjs 8/8 đạt, trên mã cũ có 3 kiểm tra mới thất bại; shared-coursework.cjs đạt. 7 màn giảng viên và sinh viên ở 390 và 1440 px, sáng và tối: không tràn ngang, không lỗi JavaScript.
 - Nhóm kiểm chứng — Admin lưu trữ một chủ đề, giảng viên sửa bộ từ và video thuộc chủ đề đó; rút hạn một bài đã nộp rồi xem Tổng quan sinh viên. Phú giải thích topicChoices() và sub.brief. Chưa thử trên điện thoại thật.
+
+<a id="prompt-160"></a>
+## Prompt 160 · 30/12/2026 09:52:04 +0700 (thời điểm ghi) · Rà soát backend trước khi đưa lên máy chủ
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — kiểm tra lại toàn bộ backend, chuẩn bị kiểm tra lại tất cả lỗi trước khi đẩy lên sever hoàn thiện lại cho dự án vẫn chạy tốt nhưng tối ưu về dung lượng tải web, update thêm các phần bạn cho là nên sửa, chưa được tốt
+- AI (Claude) đã làm — Đọc toàn bộ backend. Thêm nén, ETag và địa chỉ có mã nội dung (backend/static-files.js); nén lại 8 ảnh. Sửa: giới hạn đăng nhập gộp cả lớp khi đứng sau HTTPS; dữ liệu null hoặc Origin sai gây lỗi 500; tải video chậm giữ chỗ xử lý của người khác; AI học thử và gợi ý chưa giới hạn; lỗi máy chủ không có nhật ký; video mẫu không hỗ trợ khoảng byte cho Safari.
+- Kết quả — Linux, Node 22: npm test 304/304 đạt. 30 màn theo 4 vai trò không có lỗi JavaScript hoặc HTTP. Tổng quan sinh viên lần đầu từ 1857 KB còn 753 KB, lần sau từ 1772 KB còn 41 KB. 40 học viên mở cùng lúc trên máy thử: không có lỗi.
+- Chưa kiểm — Docker đầy đủ, Whisper, dịch Anh–Việt, YouTube, AI thật và gửi email thật; Safari thật; máy Arm của Oracle.
+- Nhóm kiểm chứng — Phú mở DevTools, thẻ Network, tải một trang hai lần và so dung lượng; giải thích ETag, import map và vì sao db.json phải là private. SV1 review PR.
