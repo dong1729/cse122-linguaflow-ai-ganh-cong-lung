@@ -1,5 +1,6 @@
 import {addCampus} from "../js/domain/campus.js";
 import {validateCategory, byOrder} from "../js/domain/taxonomy.js";
+import {withDerivedFields} from "../js/domain/material-fields.js";
 import { recordings } from "./recordings.js";
 import { learning } from "./learning.js";
 import {readFileSync} from "node:fs";
@@ -111,7 +112,10 @@ export function coursework(db) {
           if(old && v.updatedAt && old.updatedAt!==v.updatedAt) error("Dữ liệu đã thay đổi. Hãy tải lại.");
           if(v.expectedRevision!==undefined && v.expectedRevision!==(old?.revision||0))
             throw Object.assign(Error("Phiên bản đã thay đổi. Giữ lại nội dung và tải lại trang."),{status:409});
-          let value={...old,...v};
+          let value;
+          // Tính lại câu, chỗ trống và giải thích đi kèm, nếu không sinh viên vẫn thấy nội dung trước khi sửa.
+          try { value={...old,...withDerivedFields(entity,v)}; }
+          catch { throw Object.assign(Error("Nội dung học liệu chưa hợp lệ."),{status:400}); }
           delete value.expectedRevision;
           if(entity==="config" || entity==="topics") {
             if(entity==="config"&&user.role!=="admin") error("Chỉ quản trị viên được sửa cấu hình.");
