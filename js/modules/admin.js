@@ -1,4 +1,5 @@
 import {mountTaxonomy} from "./taxonomy.js";
+import {pageOf,sortUsers} from "../domain/user-list.js";
 import {activity,contentCounts,describe,happenedAt} from "../domain/admin-metrics.js";
 import {checkAccess,cleanUser} from "../domain/user-rules.js";
 import {
@@ -201,16 +202,14 @@ export async function renderAdmin(page, ctx) {
     let currentPage=1;
     function list(event) {
       if (event) currentPage=1;
-      const filtered = db.users.filter(
+      const filtered = sortUsers(db.users.filter(
         (u) =>
           matches(u, u.name + " " + u.email) &&
           (!$("#role-filter").value || u.role === $("#role-filter").value),
-      );
-      filtered.sort((a,b)=>$("#user-sort").value==="name"?a.name.localeCompare(b.name,"vi"):b.id-a.id);
-      const pages = Math.max(1,Math.ceil(filtered.length/10));
-      currentPage=Math.min(currentPage,pages);
+      ), $("#user-sort").value);
+      const {pages,page,rows}=pageOf(filtered,currentPage);
+      currentPage=page;
       $("#users-count").textContent=filtered.length+" tài khoản phù hợp";
-      const rows=filtered.slice((currentPage-1)*10,currentPage*10);
       $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" ${currentPage===1?"disabled":""}>Trước</button>
         <span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
         <button class="btn sm" id="user-next" ${currentPage>=pages?"disabled":""}>Sau</button>`;
