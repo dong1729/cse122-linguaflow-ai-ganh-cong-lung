@@ -76,6 +76,8 @@ export function teacherGrading({ api, user, cleanup }) {
   function open(id) {
     player?.dispose();
     selectedId = id;
+    $$("[data-submission]").forEach((b) =>
+      b.classList.toggle("selected", Number(b.dataset.submission) === id));
     const db = api.snapshot(),
       sub = db.submissions.find((s) => s.id === id),
       current = db.assignments.find((a) => a.id === sub?.assignmentId);
