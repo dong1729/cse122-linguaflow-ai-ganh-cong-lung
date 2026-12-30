@@ -252,12 +252,11 @@ export function reading({ api, user, cleanup }) {
         lastResult = result;
         $("#reading-result").innerHTML = resultMarkup(result);
         $("#reading-error").textContent = "";
-        $("[type=submit]", form).disabled = true;
         renderList();
         refreshGamify();
         toast("Đã lưu lượt luyện đọc và số câu đúng.", "success");
         celebrate(result.correct === result.total ? 16 : 8);
-      });
+      }).then(updateAnswered); // busy() mở lại nút, lượt đã lưu thì phải khóa.
     };
     formReset();
     $("#reading-answered").textContent = `${answered}/${answers.length} câu đã trả lời`;
