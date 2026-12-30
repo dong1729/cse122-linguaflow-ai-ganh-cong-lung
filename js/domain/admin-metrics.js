@@ -14,6 +14,13 @@ export function activity(db, days, now = Date.now()) {
   ];
 }
 
+// Trạng thái của thẻ từ là mức ghi nhớ (new, review, remembered), nên thẻ chưa lưu trữ đều tính là hoạt động.
+export function contentCounts(name, rows) {
+  const archived = rows.filter((r) => r.status === "archived").length;
+  const active = name === "flashcards" ? rows.length - archived : rows.filter((r) => r.status === "active").length;
+  return { total: rows.length, active, archived };
+}
+
 export function describe(db, row) {
   const item = row.quizId ? db.quizzes.find((q) => q.id === row.quizId) : db.assignments.find((a) => a.id === row.assignmentId);
   return (db.users.find((u) => u.id === row.studentId)?.name || "Không rõ học viên") + " · " + (item?.title || "Bài không còn trong danh sách");
