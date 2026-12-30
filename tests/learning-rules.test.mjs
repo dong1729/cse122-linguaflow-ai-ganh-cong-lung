@@ -50,3 +50,14 @@ test("Luyện viết email: tên người viết dưới lời kết không bị
   assert.ok(evaluateWritingPractice(text.replace("Kind regards,\nMinh", "See you"), spec).errors.length);
   assert.ok(evaluateWritingPractice(text.replace("because I missed", "because i’ve missed"), spec).errors.some((s) => s.includes("viết hoa")));
 });
+
+test("Lịch học bỏ qua thẻ đã lưu trữ và thẻ của bộ từ đã ẩn", () => {
+  const now = Date.parse("2026-12-30T05:00:00Z");
+  const cardReviews = [1, 2, 3].map((cardId) => ({ studentId: 1, cardId, nextReviewAt: "2026-12-29T03:00:00Z" }));
+  const facts = agenda({
+    cardReviews,
+    vocabSets: [{ id: 10, status: "active" }, { id: 20, status: "archived" }],
+    flashcards: [{ id: 1, setId: 10, status: "active" }, { id: 2, setId: 10, status: "archived" }, { id: 3, setId: 20, status: "active" }],
+  }, 1, now);
+  assert.deepEqual(facts.reviews, { "2026-12-30": 1 });
+});
