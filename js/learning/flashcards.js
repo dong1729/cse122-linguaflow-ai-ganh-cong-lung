@@ -9,6 +9,7 @@ import {
   textarea,
   celebrate,
   icon,
+  searchable,
   dateTime,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
@@ -148,13 +149,13 @@ export function flashcards(ctx) {
 
   function pool() {
     const db = projected(api.snapshot(),user.id),
-      term = $("#fc-search").value.toLowerCase().trim(),
+      term = searchable($("#fc-search").value),
       selectedSet = $("#fc-set").value,
       mode = $("#fc-mode").value;
 
     if (selectedSet === "personal") {
       const pCards = personalCards(db).filter((c) =>
-        `${c.word} ${c.meaning}`.toLowerCase().includes(term),
+        searchable(`${c.word} ${c.meaning}`).includes(term),
       );
       const pseudoReviews = pCards.map((c) => ({ ...c, cardId: c.id }));
       return reviewQueue(
@@ -170,7 +171,7 @@ export function flashcards(ctx) {
       (c) =>
         (!selectedSet || c.setId === Number(selectedSet)) &&
         (!planIds?.length || planIds.includes(c.id)) &&
-        `${c.word} ${c.meaning}`.toLowerCase().includes(term),
+        searchable(`${c.word} ${c.meaning}`).includes(term),
     );
     return reviewQueue(
       uniqueCards(cards),
