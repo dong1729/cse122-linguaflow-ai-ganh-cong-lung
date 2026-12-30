@@ -71,6 +71,8 @@ function buildScenarios(db) {
 export function talk({ api, user, cleanup }) {
   const plans = buildScenarios(api.snapshot());
   let selected = null, release=()=>{};
+  // Giữ bộ lọc và câu đang gõ của từng kịch bản khi người học đổi qua lại.
+  const filter = { query: "", level: "" }, answers = new Map();
   cleanup(()=>release());
 
   function scenarioLogs(scenario) {
@@ -117,8 +119,9 @@ export function talk({ api, user, cleanup }) {
       </div>`;
 
     function renderGrid() {
-      const query = searchable($("#talk-search").value);
-      const level = $("#talk-level").value;
+      filter.query = $("#talk-search").value;
+      const query = searchable(filter.query);
+      const level = filter.level = $("#talk-level").value;
       const rows = plans.filter(
         (plan) =>
           (!level || plan.level === level) &&
@@ -143,6 +146,8 @@ export function talk({ api, user, cleanup }) {
           showSession(plans.find((plan) => plan.id === button.dataset.open));
       });
     }
+    $("#talk-search").value = filter.query;
+    $("#talk-level").value = filter.level;
     $("#talk-search").oninput = renderGrid;
     $("#talk-level").onchange = renderGrid;
     renderGrid();
@@ -266,12 +271,13 @@ export function talk({ api, user, cleanup }) {
     const reset=coachPanel($("#talk-coach"),{task:"chat",
       read:()=>answer.value.trim()?plan.title+" · "+answer.value.trim():"",
       format:r=>r.reply+" · "+r.hint});
+    answer.value=answers.get(plan.id)||"";
     answer.oninput=reset;
     const dispose=recordPanel($("#talk-recorder"),{member:sharedBackend,
       clear:reset,stopSample:()=>speechSynthesis.cancel(),
       compare:text=>{if(!answer.value||confirm("Thay câu đang viết bằng lời vừa đối chiếu?")){answer.value=text;reset()}}
     });
-    release=()=>{dispose();reset();release=()=>{}};
+    release=()=>{answers.set(plan.id,answer.value);dispose();reset();release=()=>{}};
     $$("[data-back]").forEach((button) => (button.onclick = showLibrary));
     $$("[data-say-index]").forEach((button) => {
       button.onclick = () => {
