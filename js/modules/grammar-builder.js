@@ -1,4 +1,4 @@
-import {show,on,$,esc} from "./entry-ui.js";
+import {show,on,onListen,$,esc} from "./entry-ui.js";
 import {figure} from "../components/wardrobe.js";
 import {speakLines,stop} from "../services/speech.js";
 
@@ -35,7 +35,7 @@ export function builder(lesson,progress,back,practice){
     };
     order.forEach(i=>on('[data-piece="'+i+'"]',()=>{selected.push(i);redraw()}));
     on("#undo",()=>{selected.pop();redraw()});
-    on("#hear",async()=>{if(await speakLines([pieces.join(" ")])===false)throw Error("Máy chưa có giọng tiếng Anh. Hãy dùng gợi ý.")});
+    onListen("#hear",async()=>{if(await speakLines([pieces.join(" ")])===false)throw Error("Máy chưa có giọng tiếng Anh. Hãy dùng gợi ý.")});
     on("#reveal",()=>{$("#result").textContent=pieces.join(" ")+" · "+why});
     const change=i=>{variant=i;paint();$('[data-variant="'+i+'"]').focus({preventScroll:true})};
     lesson.models.forEach((_,i)=>on('[data-variant="'+i+'"]',()=>change(i)));

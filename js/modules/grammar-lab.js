@@ -1,4 +1,4 @@
-import {api,esc,$,show,on,problem,flow} from "./entry-ui.js";
+import {api,esc,$,show,on,onListen,problem,flow} from "./entry-ui.js";
 import {server} from "../runtime.js";
 import {timeline} from "../domain/grammar-scenes.js";
 import {course as lessons,trialLessons} from "../domain/grammar-course.js";
@@ -125,7 +125,7 @@ function scene(){
     <details><summary>So sánh dễ nhầm · 3 cặp</summary>${lesson.pairs.map(pair=>`<div class="two" lang="en"><p>${pair[0]}</p><p>${pair[1]}</p></div>`).join("")}${lesson.pitfalls.map(p=>`<p>${p}</p>`).join("")}</details>
     <button id="practice" class="primary">${s.finished?"Xem kết quả":s.attempts.length===6?"Vận dụng":"Luyện câu "+(s.attempts.length+1)+" / 6"} →</button>`;
     parts.forEach(([,desc],i)=>on("#word"+i,()=>$("#why").textContent=desc+" · "+reason));
-    on("#audio",async()=>{if(await speakLines([sentence])===false)throw Error("Chưa tìm thấy giọng tiếng Anh. Hãy thử đọc theo câu mẫu.")});
+    onListen("#audio",async()=>{if(await speakLines([sentence])===false)throw Error("Chưa tìm thấy giọng tiếng Anh. Hãy thử đọc theo câu mẫu.")});
     on("#practice",()=>{dispose();practice()});
     if(speak)speakLines([sentence]);
   }
