@@ -1,5 +1,5 @@
 // Each line is edited as a pair so the time cue and intended meaning stay aligned.
-import {on,$,show,icon} from "./entry-ui.js";
+import {on,onListen,$,show,icon} from "./entry-ui.js";
 import {speakLines,stop} from "../services/speech.js";
 import {figure} from "../components/wardrobe.js";
 const stories=[
@@ -58,11 +58,11 @@ export function story(back,initial=0){
     on("#story-back",()=>{stop();back()});
     $("#story-topic").onchange=e=>{topic=Number(e.target.value);step=0;render()};
     const play=async lines=>{if(await speakLines(lines)===false)throw Error("Chưa có giọng tiếng Anh. Bạn có thể đọc theo câu trên màn hình.")};
-    on("#story-audio",()=>play([en]));
+    onListen("#story-audio",()=>play([en]));
     on("#story-next",()=>{step=(step+1)%3;render();$("#story-next").focus({preventScroll:true})});
     data.scenes.forEach((_,i)=>on("#point"+i,()=>{step=i;render();$("#point"+i).focus({preventScroll:true})}));
     data.compare.forEach((a,i)=>{
-      on("#say"+i,()=>play([a[0]]));
+      onListen("#say"+i,()=>play([a[0]]));
       on("#answer"+i,()=>{
         const correct=i===data.check[1];
         $("#reason").textContent=(correct?"Đúng rồi. ":"Hãy thử lại. ")+a[2]+" · "+a[1];
