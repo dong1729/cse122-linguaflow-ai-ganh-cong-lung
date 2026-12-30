@@ -140,6 +140,9 @@ export const acceptsWork = (a, now = Date.now()) =>
   a.status === "active" &&
   (!a.opensAt || Date.parse(a.opensAt) <= now) &&
   (Boolean(a.allowLate) || Date.parse(a.dueAt) >= now);
+// Số phút tính cho một lượt luyện. Trang để mở qua đêm không được tính là đang học.
+export const studyMinutes = (started, limit, now = Date.now()) =>
+  Math.max(1, Math.min(limit, Math.round((now - started) / 60000) || 1));
 export const isLate = (submission, assignment) =>
   Boolean(
     submission && new Date(submission.submittedAt) > new Date(assignment.dueAt),
