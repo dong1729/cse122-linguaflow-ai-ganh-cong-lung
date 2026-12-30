@@ -4,7 +4,8 @@ import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
 import {ai} from "./backend/ai-provider.js";
-import {headers,secure,measure,allowed,gated,ready,diagnostics} from "./backend/operations.js";
+import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted} from "./backend/operations.js";
+import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
@@ -24,8 +25,19 @@ let state;
 let writes = Promise.resolve();
 
 const json = (res, status, value) => {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(JSON.stringify(value));
+  const head = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Accept-Encoding" };
+  const payload = Buffer.from(JSON.stringify(value) ?? "");
+  const encoding = payload.length > 1400 ? encodingFor(res.req.headers["accept-encoding"]) : null;
+  if (!encoding) {
+    res.writeHead(status, head);
+    return res.end(payload);
+  }
+  // Callers do not wait for this step, so it has to deal with its own failure.
+  return compress(payload, encoding).then(packed => {
+    if (res.destroyed) return;
+    res.writeHead(status, { ...head, "Content-Encoding": encoding });
+    res.end(packed);
+  }).catch(() => res.destroy());
 };
 
 async function loadState() {
@@ -108,6 +120,7 @@ function validateProgress(row, userId) {
 
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2":"font/woff2", ".wav":"audio/wav", ".gz":"application/gzip", ".mp4": "video/mp4", ".webm": "video/webm" };
 
+const files = staticFiles(root, { fixed: hosted, mime });
 const shared = sharedStore(dataDir);
 // Chỉ launcher của nhóm có tệp mật khẩu demo. Kho tài khoản và phiên vẫn xác thực như bình thường.
 function localTeam(req) {
@@ -435,6 +448,12 @@ const server = http.createServer(async (req, res) => {
     const relative = path.relative(root,file).split(path.sep).join("/");
     if(["js/domain/exam-bank.js","js/domain/placement-bank.js"].includes(relative.toLowerCase()))return json(res,404,{error:"Không tìm thấy tệp."});
     const permitted=/^(index\.html|404\.html|db\.json|(?:css|assets|js|pages)\/.+)$/.test(relative);
+    const lower=relative.toLowerCase();
+    const isSeed=["db.json","assets/data/db.json"].includes(lower);
+    const isCourse=["js/domain/grammar-course.js","js/domain/grammar-scenes.js"].includes(lower);
+    if(permitted&&!isSeed&&!isCourse&&!lower.endsWith(".html"))try{
+      return await files.sendFile(req,res,relative,url.searchParams.get("v"));
+    }catch(e){if(!["ENOTDIR","ENOENT","EISDIR"].includes(e.code))throw e;}
     let contents,code=200;
     if(permitted)try{contents=await readFile(file);}
     catch(e){if(!["ENOTDIR","ENOENT","EISDIR"].includes(e.code))throw e;}
@@ -445,7 +464,7 @@ const server = http.createServer(async (req, res) => {
       contents=await readFile(file);
     }
     // Keep the full seed inside the service. Public pages need only sample material.
-    if(["db.json","assets/data/db.json"].includes(relative.toLowerCase())){
+    if(isSeed&&code===200){
       const token=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
       const seed=JSON.parse(contents.toString());
       for(const k of ["users","assignments","submissions","quizResults","progressLogs","cardReviews","reviewPlans","personalWords","drafts","videoProgress"])seed[k]=[];
@@ -462,20 +481,24 @@ const server = http.createServer(async (req, res) => {
         delete item.ownerId;delete item.teacherId;
       }
       if(!member||member.role==="student")visibleCoursework(seed,shared.journey.caps(member));
-      contents=JSON.stringify(seed);
+      return await files.sendGenerated(req,res,JSON.stringify(seed),mime[".json"]);
     }
-    if(["js/domain/grammar-course.js","js/domain/grammar-scenes.js"].includes(relative.toLowerCase())){
+    if(isCourse&&code===200){
       const session=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
       const member=shared.user(session);
       if(!member||member.role==="student"&&["off","maintenance"].includes(shared.journey.caps(member).grammar?.mode)){
         const open=!member&&!["off","maintenance"].includes(shared.journey.caps(null).grammar.mode);
         const samples=JSON.stringify(open?course.filter(item=>trialLessons.includes(item.id)):[]);
-        contents=relative.toLowerCase().endsWith("course.js")?
+        contents=lower.endsWith("course.js")?
           `export const course=${samples};export const trialLessons=${JSON.stringify(trialLessons)};`:
           `export const lessons=${samples};export const days=${JSON.stringify(days)};export ${timeline.toString()}`;
       }
+      return await files.sendGenerated(req,res,contents,mime[".js"]);
     }
+    let head="";
     if (file.endsWith(".html")) {
+      const base=req.url.startsWith("/lingflow/")?"/lingflow":"";
+      ({html:contents,head}=await files.versionPage(contents.toString(),path.relative(root,file).split(path.sep).join("/"),base));
       if(process.env.LF_LIVE_PREVIEW==="1"&&process.env.LF_HOSTED!=="1"&&process.env.HOST==="127.0.0.1"&&req.socket.remoteAddress==="127.0.0.1"){
         contents=contents.toString().replace("<head>",'<head><script defer src="/js/live-preview.js"></script>');
       }
@@ -502,10 +525,8 @@ const server = http.createServer(async (req, res) => {
       contents=contents.toString().replace("<head>", `<head><meta name="lf-clock" content="${Date.now()}"><meta name="lf-member" content="${profile}">`);
       }
     }
-    if (file.endsWith(".html")) contents = contents.toString().replace("<head>", '<head><meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
-
-    res.writeHead(code, { "Cache-Control": "no-store", "Content-Type": mime[path.extname(file)] || "application/octet-stream", "X-Content-Type-Options": "nosniff" });
-    res.end(req.method === "HEAD" ? undefined : contents);
+    contents=contents.toString().replace("<head>",()=>'<head>'+head+'<meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
+    await files.sendPage(req,res,contents,code);
   } catch (error) {
     if(res.headersSent||res.destroyed)return res.destroy();
     const status=error.status || (error.code==="ENOENT"?404:error instanceof URIError?400:500);
