@@ -196,9 +196,11 @@ export function bindDiscovery(host){
   pick(1);
   const play=get("#sound-play");
   const voice=async line=>{
+    const mine=session+1;
     play.classList.add("playing");
     await say(line);
-    play.classList.remove("playing");
+    // Câu trước bị ngắt thì để câu đang đọc giữ hiệu ứng.
+    if(session===mine)play.classList.remove("playing");
   };
   play.onclick=()=>voice(phrase[chosen][0]);
   get("#sentence").onclick=()=>voice(phrase.map(p=>p[0]).join(" "));
