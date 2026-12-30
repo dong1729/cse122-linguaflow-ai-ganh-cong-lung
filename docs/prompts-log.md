@@ -304,3 +304,11 @@
 - AI (Claude) — Đọc trang duyệt hồ sơ, quản trị, Điều hành, Xưởng Lumi, biên tập bài đọc, học thử và trình soạn quiz trên dev 0c3c6ad, sửa lỗi trên nhánh `feature/sv2-quan-tri-3012`, mỗi lỗi một commit. Nhóm lỗi chính: lời giải quiz tự sinh giữ chữ "Đúng" sau khi đổi đáp án, hủy xác nhận làm mất biểu mẫu, bộ lọc thiếu cấp độ và trạng thái, nhật ký hiện mã thao tác, xem trước quyết định không báo phần thiếu, nội dung đang soạn bị xóa, lỗi máy chủ hiện bằng tiếng Anh. Thêm `tests/quiz-editor.test.mjs` và `tests/browser/admin-entry.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `admin-entry.cjs` đạt 39/39 bước ở 390 và 1440 px; chạy trên dev cũ thì hỏng 38 bước, chỉ bước lưu quyết định đạt. `teacher-edits.cjs`, `shared-coursework.cjs` và `student-flow.cjs` đạt.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Nút "Đã lưu" ở học thử chưa được thử bằng trình duyệt.
+
+<a id="prompt-172"></a>
+## Prompt 172 · 30/12/2026 23:04 +0700 (ghi nhận) · Mốc 4 · Rà soát khu tự học
+
+- Nguyên văn — "commit tài khoản tôi tiếp đi", sau đó "làm sao chạy cho tôi càng nhiều commit từ giờ đến 11h10".
+- AI (Claude) — Đọc khu tự học của sinh viên và sửa lỗi trên nhánh `feature/sv2-luyen-tap-3012` nối tiếp PR 34, mỗi lỗi một commit. Nhóm lỗi chính: biểu đồ tuần dời sai chiều, thưởng tuần nhận lại mỗi ngày, mốc ngày theo múi giờ của máy, mất phần đã nhận giọng, nháp viết bị ghi đè, thông báo nêu số liệu mẫu, tên bộ thẻ bị dựng thành HTML. Bản sửa đầu của biểu đồ tuần tính sai số ngày nghỉ, kịch bản trình duyệt phát hiện và đã sửa ở commit sau. Thêm `tests/browser/practice-tools.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `practice-tools.cjs` đạt 50/50 bước ở 390 và 1440 px với micro giả; 46 bước đầu đều hỏng trên dev cũ, 4 bước thêm sau chưa chạy trên dev cũ.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại với micro thật và giải thích được trước khi gộp.
