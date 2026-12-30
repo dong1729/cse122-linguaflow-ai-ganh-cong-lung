@@ -16,7 +16,7 @@ LF.views.profile = (function () {
     const minutes=Number(profile.minutes)||20;
     return `<section class="lf-panel lf-summary">
       <div class="lf-id">${LF.studio?.stage(LF.wallet?.equipped||{},8,72)||""}
-      <div><small>HỒ SƠ · ${esc(level)}</small><h1>${esc(profile.name)}</h1><span>${esc(goal.label||goal.title)}</span></div></div>
+      <div><small>HỒ SƠ · ${esc(level)}</small><h1 aria-level="2">${esc(profile.name)}</h1><span>${esc(goal.label||goal.title)}</span></div></div>
       <div class="lf-journal"><b>${fmt(p.xp)} XP</b><span>${p.streak} ngày liên tiếp</span><span>${p.stats.words} từ</span></div>
       <div><strong>${minutes} phút · ${minutes*2} XP mỗi ngày</strong>
       <progress aria-label="Mục tiêu hôm nay" value="${p.dailyXp}" max="${2*minutes}"></progress>

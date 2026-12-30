@@ -713,6 +713,7 @@ html[data-theme="teens"]:not([data-surface="light"]) .segmented { background: rg
   }
   /* Không đủ chỗ hiện tên màn, nhưng trình đọc màn hình vẫn cần tiêu đề trang. */
   .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.focus-mode .page-head { display: none; } /* Màn luyện tập có tiêu đề riêng. */
   .top-actions { gap: 6px; }
   .stat-pill { height: 33px; padding: 0 10px; font-size: 12px; }
   .stat-pill small { display: none; }
