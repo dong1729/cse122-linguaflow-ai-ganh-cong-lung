@@ -38,9 +38,13 @@ export function on(selector,fn){
   };
 }
 export async function api(path,data,method=data?"POST":"GET"){
-  const res=await fetch(new URL("../../api/"+path,import.meta.url),{method,cache:"no-store",
-    ...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
-  const value=await res.json();
+  let res,value;
+  // Bản tĩnh hoặc máy chủ tắt trả về trang HTML, không phải JSON.
+  try{
+    res=await fetch(new URL("../../api/"+path,import.meta.url),{method,cache:"no-store",
+      ...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
+    value=await res.json();
+  }catch{throw Error("Chưa nhận được phản hồi từ máy chủ. Trang này cần bản máy chủ đang chạy, kiểm tra kết nối rồi thử lại.")}
   if(!res.ok)throw Object.assign(Error(value.error),{status:res.status});
   return value;
 }
