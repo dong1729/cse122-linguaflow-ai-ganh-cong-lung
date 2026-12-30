@@ -55,10 +55,13 @@ export function teacherGrading({ api, user, cleanup }) {
             return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${dateTime(s.submittedAt)} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("");
-    else
+    else {
+      // Bộ lọc mặc định là "Chờ chấm": giảng viên chưa có bài nào thì không phải do bộ lọc.
+      const received = db.submissions.some((s) =>
+        db.assignments.some((a) => a.id === s.assignmentId && a.teacherId === user.id));
       showEmpty(
         $("#grade-list"),
-        ["#grade-search", "#grade-state", "#grade-skill"],
+        received ? ["#grade-search", "#grade-state", "#grade-skill"] : [],
         {
           noMatch: "Không có bài phù hợp",
           title: "Chưa có bài nộp",
@@ -66,6 +69,7 @@ export function teacherGrading({ api, user, cleanup }) {
         },
         list,
       );
+    }
     $$("[data-submission]").forEach(
       (b) => (b.onclick = () => {
         open(Number(b.dataset.submission));
