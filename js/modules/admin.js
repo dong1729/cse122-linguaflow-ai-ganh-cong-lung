@@ -81,13 +81,15 @@ export async function renderAdmin(page, ctx) {
       quick.innerHTML=`<div class="row between"><h2>Truy cập nhanh</h2><span class="badge">${["localhost","127.0.0.1"].includes(location.hostname)?"Máy cục bộ":esc(location.hostname)}</span>
         <a href="trial.html">Xem học thử →</a></div>
         <input type="search" id="ops-search" aria-label="Tìm công cụ quản trị" placeholder="Tìm hồ sơ, học liệu, Cambridge, phần thưởng…">
-        <div class="cambridge-list" id="ops-links"></div>
+        <p class="sr-only" role="status" id="ops-count"></p><div class="cambridge-list" id="ops-links"></div>
         <details><summary>Nhật ký thay đổi gần đây</summary><div role="status"></div></details>`;
       root.querySelector(".grid").before(quick);
       const filter=quick.querySelector("input"),log=quick.querySelector("details");
       const search=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replaceAll("đ","d");
       filter.oninput=()=>{
-        quick.querySelector("#ops-links").innerHTML=tools.filter(row=>search(row.join(" ")).includes(search(filter.value.trim())))
+        const found=tools.filter(row=>search(row.join(" ")).includes(search(filter.value.trim())));
+        quick.querySelector("#ops-count").textContent=found.length+" công cụ phù hợp";
+        quick.querySelector("#ops-links").innerHTML=found
           .map(([label,slug,tip])=>`<a href="${slug}.html"><strong>${label} ↗</strong><span>${tip}</span></a>`).join("")||"<p>Không có công cụ phù hợp.</p>";
       };
       filter.oninput();
