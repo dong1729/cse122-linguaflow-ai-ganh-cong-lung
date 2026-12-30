@@ -222,6 +222,28 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
       assert.deepEqual(await p.locator('#modal .modal-actions button').allTextContents(),['Đóng']);
     });
 
+    await check('lưu lỗi đưa tiêu điểm về đúng ô và giữ nội dung đang nhập',async()=>{
+      const p=await open('admin-user-management.html');
+      const focused=()=>p.evaluate(()=>document.activeElement.name);
+      const fails=async(text,name)=>{
+        await p.locator('#modal [type=submit]').click();
+        await p.locator('#modal .form-error').filter({hasText:text}).waitFor();
+        assert.equal(await focused(),name);
+      };
+      await p.locator('#create').click();
+      await p.fill('#modal [name=name]','Người Trùng');
+      await p.fill('#modal [name=email]','LOC1@example.test');
+      await fails('Email này đã tồn tại.','email');
+      await p.fill('#modal [name=email]','a@b');
+      await fails('Email cần có tên miền','email');
+      assert.equal(await p.locator('#modal [name=name]').inputValue(),'Người Trùng');
+      await p.goto(base+'admin-config.html?tab=topics');
+      const name=(await p.locator('#config-table tbody tr').first().locator('td').nth(1).evaluate(td=>td.firstChild.textContent)).trim();
+      await p.locator('#create').click();
+      await p.fill('#modal [name=name]',name);
+      await fails('Danh mục đã tồn tại.','name');
+    });
+
     await check('không có lỗi JavaScript',async()=>assert.deepEqual(errors,[]));
   }
   await browser.close();
