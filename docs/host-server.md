@@ -30,6 +30,13 @@ HOST=127.0.0.1 PORT=5188 node server.js
 
 Bản Node chạy trực tiếp cần FFmpeg, FFprobe và `PYTHON=python3 sh scripts/setup-video.sh` để nhận dạng giọng nói. Chạy thiết lập trong cùng môi trường với `LF_VIDEO_TOOLS` trỏ đến một thư mục công cụ riêng. Ảnh Docker cài sẵn FFmpeg, eSpeak NG, môi trường Python 3.11 và Whisper base.en kiểm SHA-256 lúc build. Kho dữ liệu dùng thư mục riêng để gắn ổ không che mất mô hình.
 
+## Địa chỉ khách, bộ nhớ đệm và nhật ký
+
+- **`LF_PROXY_HOPS`** là số lớp proxy đứng trước Node. Khi `LF_HOSTED=1`, mặc định là 1, đúng với một Caddy, Nginx hoặc Railway. Có thêm một lớp như Cloudflare thì đặt 2. Đặt sai thì cả lớp có thể bị tính chung một địa chỉ. Không mở cổng Node trực tiếp ra Internet, vì khi đó khách tự khai được địa chỉ.
+- **Đăng nhập** giới hạn 10 lần sai cho mỗi tài khoản và 150 lần cho mỗi địa chỉ trong 10 phút. AI học thử giới hạn 30 lượt mỗi giờ cho mỗi địa chỉ.
+- **Nén và bộ nhớ đệm** do Node xử lý, proxy không cần cấu hình thêm. JavaScript và CSS có mã nội dung trong địa chỉ (`?v=`) nên được giữ lâu, bản mới tự đổi mã. Ảnh và video được giữ 1 giờ rồi làm mới. Dữ liệu theo tài khoản luôn hỏi lại máy chủ.
+- **Nhật ký lỗi** là dòng có `"level":"error"`, chỉ gồm mã yêu cầu, loại lỗi và vị trí trong mã. Xem bằng `docker logs`.
+
 ## Đưa lên Railway
 
 1. Mở một dự án riêng trong tài khoản đã chọn gói, tạo dịch vụ trống. Trong dịch vụ gắn volume tại `/data` trước lần chạy đầu, kiểm tra giới hạn và vùng. Máy chủ từ chối chạy nếu thiếu volume. Không gắn vào `/app`. Để nguyên lệnh Docker. Dùng cổng động `PORT`, [health check](https://docs.railway.com/deployments/healthchecks) tại `/api/health`. Dùng 1 replica.

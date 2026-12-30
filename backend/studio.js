@@ -98,10 +98,28 @@ export function createStudio(dir,{body,json,removeProgress}) {
   const timer=setInterval(expire, 900000).unref();
   const purge=setInterval(previews.prune,60000).unref();
   let active = 0;
-  async function task(fn) {
-    if (active>=(process.env.LF_HOSTED==="1"?1:2)) fail("Máy chủ đang xử lý video. Hãy thử lại sau.",429);
-    active++;
-    try {return await fn();} finally {active--;}
+  const queue=[];
+  // One CPU-heavy job at a time on a host. A finished upload waits its turn instead of being thrown away.
+  async function task(fn,wait=false) {
+    if (active>=(process.env.LF_HOSTED==="1"?1:2)) {
+      if(!wait)fail("Máy chủ đang xử lý video. Hãy thử lại sau.",429);
+      await new Promise(resolve=>queue.push(resolve)); // The finished job hands over its slot.
+    } else active++;
+    try {return await fn();} finally {
+      const next=queue.shift();
+      if(next)next();else active--;
+    }
+  }
+  // Receiving a file only uses the network, so a slow connection must not hold the CPU slot.
+  const uploading=new Map();
+  // AI suggestions run on another service. Limit them per learner to protect the shared quota.
+  const asked=new Map();
+  function allowSuggestion(owner){
+    const now=Date.now();
+    for(const [id,times] of asked)if(times.at(-1)<=now-60000)asked.delete(id);
+    const recent=(asked.get(owner)||[]).filter(t=>t>now-60000);
+    if(recent.length>=5)fail("Đã dùng 5 gợi ý trong một phút. Vui lòng chờ.",429);
+    asked.set(owner,[...recent,now]);
   }
   async function upload(req,owner,auto) {
     const bytes = Number(req.headers["content-length"]);
@@ -109,64 +127,72 @@ export function createStudio(dir,{body,json,removeProgress}) {
     const ext = {"video/mp4":"mp4","video/webm":"webm"}[req.headers["content-type"]];
     if (!ext || typeof ext !== "string") fail("Chọn tệp MP4 hoặc WebM.",415);
     if (db.prepare("SELECT count(*) n FROM studio WHERE owner=? AND media IS NOT NULL").get(owner).n >= 20) fail("Thư viện tối đa 20 tệp. Hãy xóa video cũ trước.");
-    const disk=statfsSync(folder);
-    if (disk.bavail*disk.bsize < bytes+128*1024*1024) fail("Kho video gần đầy. Hãy xóa video cũ hoặc liên hệ quản trị viên.",507);
+    if(uploading.has(owner))fail("Bạn đang tải một video khác. Hãy đợi video đó xong.",429);
+    if(uploading.size>=3)fail("Máy chủ đang nhận nhiều video. Hãy thử lại sau.",429);
+    const disk=statfsSync(folder),incoming=[...uploading.values()].reduce((sum,n)=>sum+n,0);
+    if (disk.bavail*disk.bsize < bytes+incoming+128*1024*1024) fail("Kho video gần đầy. Hãy xóa video cũ hoặc liên hệ quản trị viên.",507);
     const media = randomUUID()+"."+ext, file = join(folder,media);
     let kept=false;
+    uploading.set(owner,bytes);
     try {
       const target = await open(file,"wx",0o600);
       try {await target.writeFile(req);} finally {await target.close();}
       if (statSync(file).size!==bytes) fail("Tệp tải lên chưa hoàn tất.");
-      let info;
-      try {
-        info = JSON.parse(await run("ffprobe",[...input,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name:stream_tags=language","-of","json",file]));
-      } catch(e) {fail(e.code==="ENOENT"?"Máy chủ thiếu FFprobe.":"Không đọc được tệp. Hãy dùng MP4 hoặc WebM hợp lệ.");}
-      const duration = Math.ceil(Number(info.format.duration)*1000)/1000;
-      if (!info.streams.some(s=>s.codec_type==="video") || !Number.isFinite(duration) || duration<1 || duration>600 ||
-          !info.format.format_name.includes(ext)) fail("Cần video đúng định dạng dài từ 1 giây đến 10 phút.");
-      let segments=[], origin="", warning="";
-      if (auto) {
-        const sub = info.streams.find(s=>s.codec_type==="subtitle" && /^(eng?|und)$/i.test(s.tags?.language||"und") &&
-          ["mov_text","subrip","webvtt","ass"].includes(s.codec_name));
-        if (sub) {
-          try {
-            segments=readCaptions(await run("ffmpeg",[...input,"-i",file,"-map","0:"+sub.index,"-f","srt","-"]),duration);
-            origin="Phụ đề nhúng";
-          } catch { /* Try speech if the text track cannot be used. */ }
-        }
-        if (!segments.length) {
-          if(!info.streams.some(s=>s.codec_type==="audio")) {
-            warning="Video không có luồng âm thanh hoặc phụ đề đọc được.";
-          } else if(!existsSync(python)||!existsSync(join(tools,"ggml-base.en.bin"))) {
-            warning="Máy chủ thiếu Whisper. Xem hướng dẫn cài đặt trong DOC-TRUOC.txt.";
-          } else {
-            try {
-              // Detect silence during conversion without removing pauses or shifting timestamps.
-              const {stderr}=await exec("ffmpeg",[...input,"-v","info","-i",file,"-map","0:a:0",
-                "-t","600","-ac","1","-ar","16000","-af","volumedetect","-c:a","pcm_s16le",file+".wav"],
-                {timeout:60000,maxBuffer:2_000_000,killSignal:"SIGKILL"});
-              const peak=Array.from(stderr.matchAll(/max_volume: ([-.\d]+) dB/g)).at(-1);
-              if(peak && Number(peak[1])<=-90) {
-                warning="Âm thanh im lặng. Hãy kiểm tra lại bản ghi.";
-              } else {
-                const raw=JSON.parse(await run(python,[worker,"audio",file+".wav"],240000));
-                segments=normalizeCues(raw,duration,true);
-                origin="Whisper · tiếng Anh";
-              }
-            } catch(error){
-              warning=error.code==="ENOENT"?"Máy chủ thiếu FFmpeg.":"Chưa nhận dạng được lời thoại rõ ràng.";
-            }
-          }
-          if(!segments.length)warning+=" Hãy nhập SRT/VTT cho video này.";
-        }
-      }
-      db.prepare("INSERT INTO studio(owner,media,duration,created) VALUES (?,?,?,?)").run(owner,media,duration,Date.now());
+      const result=await task(()=>analyzeUpload(file,ext,auto),true);
+      db.prepare("INSERT INTO studio(owner,media,duration,created) VALUES (?,?,?,?)").run(owner,media,result.duration,Date.now());
       kept=true;
-      return {media,duration,segments,origin,warning};
+      return {media,...result};
     } finally {
+      uploading.delete(owner);
       await rm(file+".wav",{force:true});
       if (!kept) await rm(file,{force:true});
     }
+  }
+  async function analyzeUpload(file,ext,auto) {
+    let info;
+    try {
+      info = JSON.parse(await run("ffprobe",[...input,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name:stream_tags=language","-of","json",file]));
+    } catch(e) {fail(e.code==="ENOENT"?"Máy chủ thiếu FFprobe.":"Không đọc được tệp. Hãy dùng MP4 hoặc WebM hợp lệ.");}
+    const duration = Math.ceil(Number(info.format.duration)*1000)/1000;
+    if (!info.streams.some(s=>s.codec_type==="video") || !Number.isFinite(duration) || duration<1 || duration>600 ||
+        !info.format.format_name.includes(ext)) fail("Cần video đúng định dạng dài từ 1 giây đến 10 phút.");
+    let segments=[], origin="", warning="";
+    if (auto) {
+      const sub = info.streams.find(s=>s.codec_type==="subtitle" && /^(eng?|und)$/i.test(s.tags?.language||"und") &&
+        ["mov_text","subrip","webvtt","ass"].includes(s.codec_name));
+      if (sub) {
+        try {
+          segments=readCaptions(await run("ffmpeg",[...input,"-i",file,"-map","0:"+sub.index,"-f","srt","-"]),duration);
+          origin="Phụ đề nhúng";
+        } catch { /* Try speech if the text track cannot be used. */ }
+      }
+      if (!segments.length) {
+        if(!info.streams.some(s=>s.codec_type==="audio")) {
+          warning="Video không có luồng âm thanh hoặc phụ đề đọc được.";
+        } else if(!existsSync(python)||!existsSync(join(tools,"ggml-base.en.bin"))) {
+          warning="Máy chủ thiếu Whisper. Xem hướng dẫn cài đặt trong DOC-TRUOC.txt.";
+        } else {
+          try {
+            // Detect silence during conversion without removing pauses or shifting timestamps.
+            const {stderr}=await exec("ffmpeg",[...input,"-v","info","-i",file,"-map","0:a:0",
+              "-t","600","-ac","1","-ar","16000","-af","volumedetect","-c:a","pcm_s16le",file+".wav"],
+              {timeout:60000,maxBuffer:2_000_000,killSignal:"SIGKILL"});
+            const peak=Array.from(stderr.matchAll(/max_volume: ([-.\d]+) dB/g)).at(-1);
+            if(peak && Number(peak[1])<=-90) {
+              warning="Âm thanh im lặng. Hãy kiểm tra lại bản ghi.";
+            } else {
+              const raw=JSON.parse(await run(python,[worker,"audio",file+".wav"],240000));
+              segments=normalizeCues(raw,duration,true);
+              origin="Whisper · tiếng Anh";
+            }
+          } catch(error){
+            warning=error.code==="ENOENT"?"Máy chủ thiếu FFmpeg.":"Chưa nhận dạng được lời thoại rõ ràng.";
+          }
+        }
+        if(!segments.length)warning+=" Hãy nhập SRT/VTT cho video này.";
+      }
+    }
+    return {duration,segments,origin,warning};
   }
   async function stream(req,res,row) {
     const file = join(folder,row.media), size = statSync(file).size;
@@ -204,7 +230,7 @@ export function createStudio(dir,{body,json,removeProgress}) {
       }catch(e){fail(e instanceof TypeError?"Kiểm tra dữ liệu phụ đề.":e.message,422)}
     }
     if(route==="/upload" && method==="POST")
-      return reply(await task(()=>upload(req,owner,url.searchParams.get("mode")!=="manual")));
+      return reply(await upload(req,owner,url.searchParams.get("mode")!=="manual"));
     const media=route.match(/^\/media\/([a-f0-9-]{36}\.(?:mp4|webm))$/)?.[1];
     if(media) {
       const row=db.prepare("SELECT * FROM studio WHERE owner=? AND media=?").get(owner,media);
@@ -212,7 +238,11 @@ export function createStudio(dir,{body,json,removeProgress}) {
       if(method==="GET" || method==="HEAD") return stream(req,res,row);
       if(method==="DELETE" && !row.payload) {discard(row);return reply({ok:true});}
     }
-    if(route==="/suggest" && method==="POST")return reply(await task(async()=>suggest(await body(req))));
+    if(route==="/suggest" && method==="POST"){
+      const data=await body(req);
+      allowSuggestion(owner);
+      return reply(await suggest(data));
+    }
     if(route==="/captions" && method==="POST") {
       const id=youtubeVideoId((await body(req))?.url);
       if(!id) fail("Cần liên kết YouTube HTTPS hợp lệ.");
