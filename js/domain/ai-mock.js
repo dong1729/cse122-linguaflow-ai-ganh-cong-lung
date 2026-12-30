@@ -285,14 +285,13 @@ export function evaluateWritingPractice(text, promptSpec = {}) {
     errors.push("Phát hiện từ bị lặp liên tiếp; hãy đọc lại để tránh gõ đúp.");
   if (/(?:^|\s)i(?:\s|$|[.,!?])/.test(raw))
     errors.push("Đại từ “I” trong tiếng Anh cần viết hoa.");
-  if (!/[.!?]["”']?$/.test(raw))
-    errors.push("Câu kết nên có dấu kết câu (., ! hoặc ?).");
-
   const isEmail = promptSpec.genre === "email";
   const hasGreeting = /^(dear|hi|hello)\b/i.test(raw);
-  const hasClosing = /(regards|sincerely|thanks|thank you|best wishes)\s*[,!.]?\s*$/i.test(
-    raw,
-  );
+  // Sau lời kết được phép có một dòng ghi tên người viết.
+  const hasClosing =
+    /(regards|sincerely|thanks|thank you|best wishes)\s*[,!.]?\s*(?:\n\s*[^\n]{1,40})?$/i.test(raw);
+  if (!(isEmail && hasClosing) && !/[.!?]["”']?$/.test(raw))
+    errors.push("Câu kết nên có dấu kết câu (., ! hoặc ?).");
   const uniqueRatio = new Set(tokens).size / Math.max(1, tokens.length);
 
   const defaultRubric = [
