@@ -366,7 +366,11 @@ export async function renderTeacher(page, ctx) {
         const written = writtenExplanations(q);
         box.innerHTML = `<legend>Câu hỏi</legend><label>${tab === "quizzes" ? "Nội dung câu hỏi" : "Câu điền từ (dùng _____)"}<input data-qtext required maxlength="500" value="${esc(q.question || q.prompt || "")}"></label>${tab === "quizzes" ? `${[0, 1, 2, 3].map((i) => `<label>Lựa chọn ${i + 1}<input data-option required maxlength="180" value="${esc(q.options?.[i] || "")}"></label><label>Giải thích lựa chọn ${i + 1}<textarea data-option-explain="${i}" maxlength="1000">${esc(written[i] || "")}</textarea></label>`).join("")}<label>Đáp án đúng<select data-answer>${[0, 1, 2, 3].map((i) => `<option value="${i}" ${q.answer === i ? "selected" : ""}>Lựa chọn ${i + 1}</option>`).join("")}</select></label><label>Giải thích<textarea data-explain required maxlength="1000">${esc(q.explain || "")}</textarea></label>` : `<label>Từ còn thiếu<input data-answer-text required maxlength="100" value="${esc(q.answer || "")}"></label>`}<button type="button" class="btn sm danger" data-remove-question>Xóa câu hỏi</button>`;
         container.append(box);
-        $("[data-remove-question]", box).onclick = () => box.remove();
+        $("[data-remove-question]", box).onclick = () => {
+          box.remove();
+          // Bản xem trước vẽ lại theo số câu còn lại.
+          container.dispatchEvent(new Event("change", { bubbles: true }));
+        };
       }
       (row.questions || [{}]).forEach(addQuestion);
       $("#add-question").onclick = () => addQuestion();
