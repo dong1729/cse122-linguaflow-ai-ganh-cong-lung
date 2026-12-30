@@ -99,7 +99,7 @@ LF.views.pronunciation = (function () {
             <div class="rec-panel">
               <h4>${recWord ? `Đang so sánh: “${esc(recWord)}”` : "Ghi âm và so sánh"}</h4>
               <p>${recWord ? "Bấm micro, đọc to từ trong 2–3 giây." : "Chọn micro ở một từ bên trên để bắt đầu."}</p>
-              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="Bắt đầu ghi âm">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
+              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="${recBusy ? "Dừng ghi âm" : "Bắt đầu ghi âm"}">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
               <div class="rec-result" id="recResult">${recResultHTML()}</div>
             </div>
             <div class="flex gap-10 wrap mt-20">
@@ -236,6 +236,7 @@ LF.views.pronunciation = (function () {
       }
       const rec = t.closest("[data-rec]");
       if (rec) { LF.ui.sfx("tap"); startRec(rec.dataset.rec); return; }
+      if (t.closest("[data-rec-start]") && recBusy) { recording?.stop(); return; }
       if (t.closest("[data-rec-start]") && recWord) { LF.ui.sfx("tap"); startRec(recWord); return; }
       const done = t.closest("[data-pron-done]");
       if (done && active) {
