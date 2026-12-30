@@ -661,6 +661,7 @@ LF.views.flashcards = (function () {
         e.preventDefault();
         state.flipped = !state.flipped;
         paint();
+        rootEl.querySelector(".fc-card")?.focus({ preventScroll: true });
       }
     });
     return {
