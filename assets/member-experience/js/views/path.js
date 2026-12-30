@@ -293,6 +293,8 @@ LF.views.path = (function () {
 
   function checkpointResult(correct, total, lesson) {
     const passed = correct >= 2;
+    // Trên máy chủ và bản học thử, xu chỉ đến từ nhiệm vụ trong ví.
+    const coins = document.querySelector('meta[name="lf-member"], meta[name="lf-trial"]') ? "" : " và +30 xu";
     if (passed) {
       LF.store.finishActivity("checkpoint", lesson.xp, 30);
       LF.ui.sfx("reward");
@@ -304,7 +306,7 @@ LF.views.path = (function () {
     LF.ui.modal({
       eyebrow: passed ? "Hoàn thành Unit 5" : "Chưa đạt",
       title: passed ? `${correct}/${total} câu đúng — xuất sắc!` : `${correct}/${total} câu đúng`,
-      subtitle: passed ? `+${lesson.xp} XP và +30 xu đã được cộng vào tài khoản.` : "Cần đạt 2/3 câu. Ôn lại Unit 2 rồi thử lại nhé.",
+      subtitle: passed ? `+${lesson.xp} XP${coins} đã được cộng vào tài khoản.` : "Cần đạt 2/3 câu. Ôn lại Unit 2 rồi thử lại nhé.",
       body: `
         <div class="ck-result ${passed ? "pass" : ""}">
           <div class="ck-result-ring">${LF.ui.ring(Math.round((correct / total) * 100), { size: 110, stroke: 9, label: `${correct}/${total}`, sub: "câu đúng" })}</div>
