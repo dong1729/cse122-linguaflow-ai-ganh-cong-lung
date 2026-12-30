@@ -55,7 +55,7 @@ function render(state,notice="",at=0){
     const step=work.steps[i];
     title.value=step.title;body.value=step.body;
     $("#step-list").innerHTML=work.steps.map((s,j)=>`<button type="button" data-step="${j}" aria-pressed="${j===i}" class="${j===i?"primary":""}">Bước ${j+1}</button>`).join("");
-    work.steps.forEach((_,j)=>on('[data-step="'+j+'"]',()=>pick(j)));
+    work.steps.forEach((_,j)=>on('[data-step="'+j+'"]',()=>{pick(j);$('[data-step="'+j+'"]').focus()}));
     $("#prev").disabled=$("#up").disabled=!i;
     $("#down").disabled=i===work.steps.length-1;
     $("#next").textContent=$("#down").disabled?"Xem lại":"Tiếp theo";
