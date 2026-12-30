@@ -18,8 +18,8 @@
   --ds-muted: #5b6780;
   --ds-line: #e2e8f2;
   /* Màu thương hiệu và màu nhấn */
-  --ds-primary: #0e9377;
-  --ds-primary-strong: #076b56;
+  --ds-primary: #2458df;
+  --ds-primary-strong: #1b46b8;
   --ds-on-primary: #ffffff;
   --ds-blue: #2963cc;
   --ds-lime: #c6ff2e;
@@ -75,9 +75,9 @@ body.dark {
   --ds-ink-2: #c9d2ee;
   --ds-muted: #9ba7c6;
   --ds-line: rgba(200, 212, 245, 0.14);
-  --ds-primary: #46c6a4;
-  --ds-primary-strong: #6fdcc0;
-  --ds-on-primary: #04221b;
+  --ds-primary: #8fb4ff;
+  --ds-primary-strong: #b3ccff;
+  --ds-on-primary: #0b1b3f;
   --ds-tint-mint: rgba(70, 198, 164, 0.14);
   --ds-tint-blue: rgba(107, 133, 255, 0.16);
   --ds-tint-sun: rgba(242, 189, 69, 0.14);
@@ -154,7 +154,7 @@ body.dark .ds-highlight { background: none; color: var(--ds-lime); }
 }
 .ds-btn-primary { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); }
 .ds-btn-primary:hover { background: var(--ds-primary-strong); border-color: var(--ds-primary-strong); }
-.ds-btn-ink { background: var(--ds-ink); border-color: var(--ds-ink); color: var(--ds-surface); }
+.ds-btn-ink { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); }
 .ds-btn-lime { background: var(--ds-lime); border-color: var(--ds-lime); color: #0b1b3f; }
 .ds-btn[disabled], .ds-btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 
@@ -173,7 +173,7 @@ body.dark .ds-highlight { background: none; color: var(--ds-lime); }
   cursor: pointer;
   white-space: nowrap;
 }
-.ds-chip[aria-pressed="true"] { background: var(--ds-ink); border-color: var(--ds-ink); color: var(--ds-surface); }
+.ds-chip[aria-pressed="true"] { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); }
 .ds-chip .icon { width: 16px; height: 16px; }
 
 /* ---------- Badge ---------- */
@@ -207,7 +207,7 @@ body.dark .ds-highlight { background: none; color: var(--ds-lime); }
   min-width: 0;
 }
 /* Card nổi bật kiểu "sticker" (bóng cứng 4px) */
-.ds-card-sticker { border: 2px solid var(--ds-ink); box-shadow: var(--ds-shadow-hard); }
+.ds-card-sticker { border: 1px solid var(--ds-line); box-shadow: var(--ds-shadow-sm); }
 
 .ds-icon-box {
   display: grid;
@@ -388,11 +388,11 @@ body.dark .ds-highlight { background: none; color: var(--ds-lime); }
 .ds-rail h2 { margin: var(--ds-space-3) 0 var(--ds-space-1); font-size: var(--ds-text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ds-muted); }
 .ds-rail-list { display: grid; gap: 4px; }
 .ds-rail .ds-chip { justify-content: flex-start; width: 100%; border-color: transparent; background: transparent; border-radius: var(--ds-radius-sm); }
-.ds-rail .ds-chip[aria-pressed="true"] { background: var(--ds-ink); color: var(--ds-surface); }
+.ds-rail .ds-chip[aria-pressed="true"] { background: var(--ds-primary); color: var(--ds-on-primary); }
 .ds-rail .ds-chip:not([aria-pressed="true"]):hover { background: var(--ds-surface); }
 .ds-count { margin-left: auto; font-size: var(--ds-text-xs); opacity: 0.75; }
 
-.ds-catalog-hero { padding: var(--ds-space-5); border-radius: var(--ds-radius-lg); background: radial-gradient(320px 180px at 100% 0%, var(--ds-tint-blue), transparent 70%), var(--ds-surface); border: 2px solid var(--ds-ink); box-shadow: var(--ds-shadow-hard); margin-bottom: var(--ds-space-5); }
+.ds-catalog-hero { padding: var(--ds-space-5); border-radius: var(--ds-radius-lg); background: radial-gradient(320px 180px at 100% 0%, var(--ds-tint-blue), transparent 70%), var(--ds-surface); border: 1px solid var(--ds-line); box-shadow: var(--ds-shadow-sm); margin-bottom: var(--ds-space-5); }
 .ds-catalog-hero h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin: var(--ds-space-2) 0; }
 .ds-catalog-hero p { margin: 0 0 var(--ds-space-4); color: var(--ds-ink-2); }
 .ds-search { display: flex; align-items: center; gap: var(--ds-space-2); padding: 4px 4px 4px 14px; border-radius: var(--ds-radius-pill); border: 1.5px solid var(--ds-line); background: var(--ds-surface); }
