@@ -1,0 +1,63 @@
+// Chạy với Playwright. LF_BROWSER trỏ tới Chrome hoặc Chromium trên máy nếu cần.
+// Phần quản trị chỉ có ở bản máy chủ: thông báo, khóa AI và mật khẩu tạm. Dùng thư mục dữ liệu riêng, xong thì xóa.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {spawn,execFileSync}=require('node:child_process');
+const {mkdtempSync,rmSync}=require('node:fs');
+const {tmpdir}=require('node:os');
+const {join,resolve}=require('node:path');
+const {randomBytes}=require('node:crypto');
+const {once}=require('node:events');
+
+(async()=>{
+  const cwd=resolve(__dirname,'../..');
+  const dir=mkdtempSync(join(tmpdir(),'lf-admin-screens-'));
+  const password=randomBytes(22).toString('hex');
+  const env={...process.env,VIDEO_DATA_DIR:dir,LF_APPROVAL_REQUIRED:'0',LF_SIGNUP_CODE:'',PORT:'0',HOST:'127.0.0.1',LF_ACCOUNT_PASSWORD:password};
+  let server,browser;
+  try {
+    execFileSync(process.execPath,['scripts/create-account.mjs','admin','admin@example.test','Quản trị kiểm thử'],{env,cwd});
+    server=spawn(process.execPath,['server.js'],{env,cwd,stdio:['ignore','pipe','inherit']});
+    const [line]=await once(server.stdout,'data');
+    const base=line.toString().trim().split(' ').at(-1);
+    browser=await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});
+    const context=await browser.newContext({viewport:{width:1440,height:900}});
+    const p=await context.newPage(),errors=[],dialogs=[];
+    p.setDefaultTimeout(8000);
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('dialog',d=>{dialogs.push(d.type());void d.accept()});
+    const login=async(page,email,secret)=>{
+      await page.goto(base+'/?login=1');
+      await page.locator('#editor [name=email]').fill(email);
+      await page.locator('#editor [name=password]').fill(secret);
+      await page.locator('#editor [type=submit]').click();
+      await page.waitForURL('**/pages/*');
+    };
+    const config=async()=>{
+      await p.goto(base+'/pages/admin-config.html');
+      await p.locator('#notice-panel form').waitFor({state:'attached'});
+      await p.locator('#ai-settings [data-mode]').filter({hasNotText:'Đang kiểm tra'}).waitFor();
+      if(!await p.locator('#notice-panel').evaluate(e=>e.open))await p.locator('#notice-panel summary').click();
+    };
+    const title=p.locator('#notice-panel [name=title]'),text=p.locator('#notice-panel [name=body]'),status=p.locator('#notice-panel > p');
+    await login(p,'admin@example.test',password);
+
+    await config();
+    await title.fill('Bảo trì tối nay');
+    await text.fill('Hệ thống nghỉ lúc 22 giờ.');
+    await p.locator('#config-table [data-edit]').first().click();
+    await p.locator('#modal [type=submit]').click();
+    await p.locator('#toast').filter({hasText:'Đã lưu danh mục.'}).waitFor();
+    await status.filter({hasText:'Có thay đổi chưa lưu.'}).waitFor();
+    assert.equal(await title.inputValue(),'Bảo trì tối nay');
+    assert.equal(await text.inputValue(),'Hệ thống nghỉ lúc 22 giờ.');
+    console.log('PASS lưu danh mục giữ thông báo đang soạn');
+
+    // Thêm tình huống mới phía trên dòng này.
+    assert.deepEqual(errors,[]);
+  } finally {
+    if(browser)await browser.close();
+    if(server&&server.exitCode===null){const stopped=once(server,'exit');server.kill();await stopped}
+    rmSync(dir,{recursive:true,force:true});
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});
