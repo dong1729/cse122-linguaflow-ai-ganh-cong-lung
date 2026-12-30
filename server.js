@@ -4,7 +4,7 @@ import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
 import {ai} from "./backend/ai-provider.js";
-import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter} from "./backend/operations.js";
+import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter,report} from "./backend/operations.js";
 import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
 import { promisify } from "node:util";
@@ -533,6 +533,7 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     if(res.headersSent||res.destroyed)return res.destroy();
     const status=error.status || (error.code==="ENOENT"?404:error instanceof URIError?400:500);
+    if(status>=500&&!error.status)report(error,res);
     json(res,status,{error:error.status?error.message:status===404?"Không tìm thấy tệp.":status===400?"Liên kết không hợp lệ.":"Máy chủ đang bận. Vui lòng thử lại."});
   }
 });

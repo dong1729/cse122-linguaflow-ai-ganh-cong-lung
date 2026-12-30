@@ -26,7 +26,10 @@ export function headers(res){
   res.setHeader("Content-Security-Policy","frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
   res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy","camera=(), geolocation=(), microphone=(self)");
-  if(hosted)res.setHeader("X-Robots-Tag","noindex, nofollow");
+  if(hosted){
+    res.setHeader("X-Robots-Tag","noindex, nofollow");
+    res.setHeader("Strict-Transport-Security","max-age=15552000");
+  }
 }
 // Behind HTTPS every request reaches Node from the proxy, so one shared address would put the
 // whole class under one login limit. Count hops from the right: visitors can forge the left part.
@@ -54,6 +57,11 @@ export function limiter(now=Date.now){
     prune(){for(const [key,row] of rows)if(row.until<=now())rows.delete(key);},
     get size(){return rows.size;}
   };
+}
+// Unexpected errors only. Messages can quote learner text or SQL values, so keep the code and location.
+export function report(error,res,write=console.error){
+  const at=String(error?.stack||"").split("\n").filter(line=>/^\s+at /.test(line)).slice(0,6).map(line=>line.trim());
+  write(JSON.stringify({id:res.getHeader("X-Request-Id")||null,level:"error",name:error?.name||"Error",code:error?.code||null,at}));
 }
 const groups=new Set(["admin","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
 export function measure(req,res,pathname){
