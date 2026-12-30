@@ -29,7 +29,7 @@ export const guides={
  submission:[["#sub-search","Tìm bài lớp","Tìm bài theo tên, rồi xem hạn nộp."],["#sub-skill","Lọc kỹ năng","Chọn bài nói hoặc bài viết."],["#assignment-list","Lưu nháp trước","Mở bài, đọc tiêu chí, lưu bản nháp rồi kiểm tra lại trước khi nộp."]],
  pronunciation:[["[data-continue]","Bắt đầu luyện âm","Học khẩu hình, nghe phân biệt rồi đọc 8 từ và 3 câu."],["[data-filter]","Tìm âm cần luyện","Gõ một âm hoặc từ mẫu."],["#pronounce-level","Chọn cấp độ","Chọn mức phù hợp để tránh quá tải."],["#pronounce-list","Nghe và nhắc lại","Mở một bài, nghe mẫu rồi tự đọc. Bạn có thể bỏ qua ghi âm."]],
  talk:[["#talk-search","Tìm tình huống","Chọn một tình huống bạn sắp gặp."],["#talk-level","Chọn mức nói","Lọc theo trình độ hiện tại."],["#talk-grid","Nhập vai","Đọc lời mở đầu và thử trả lời thành tiếng trước khi xem gợi ý."]],
- quiz:[["#quiz-search","Tìm đề","Tìm bài theo chủ điểm đã học."],["#quiz-level","Chọn độ khó","Lọc những đề vừa sức."],["#quiz-list","Xem quy định","Đọc thời gian làm bài, đánh dấu câu khó và xem giải thích sau khi nộp."]]
+ quiz:[["#quiz-search","Tìm đề","Tìm bài theo chủ điểm đã học."],["#quiz-level","Chọn độ khó","Lọc những đề vừa sức."],["#quiz-list","Vào làm ngay","Bấm Làm bài để mở câu hỏi, chọn đáp án là thấy giải thích."]]
 };
 
 const titles={

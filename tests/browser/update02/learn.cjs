@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 module.exports=async({p,visit,role,q,click,sleep,errors,snap})=>{
  await visit();await role(7);
- await visit("student-quiz");await click('[data-quiz]');await click('#start-exam');
+ await visit("student-quiz");await click('[data-quiz]');
  await click('[data-flag]');await click('[data-qi]');await p.reload();
  await q('#draft-state').waitFor();assert(await q('[data-qi]').isDisabled());assert.equal(await q('[data-flag]').getAttribute("aria-pressed"),"true");await click('#next-blank');await snap("quiz");
  while(await p.locator('[data-qi]:enabled').count())await click('[data-qi]:enabled');
