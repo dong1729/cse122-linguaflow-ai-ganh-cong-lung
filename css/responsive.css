@@ -125,3 +125,8 @@
     flex-wrap: nowrap;
   }
 }
+
+/* Từ tra nhanh dùng đúng phông của đoạn đọc, không lẫn phông nút. */
+body #app button.word-tag {
+  font-family: inherit;
+}
