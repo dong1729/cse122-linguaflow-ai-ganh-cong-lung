@@ -1,5 +1,6 @@
 import {sharedBackend} from "../services/shared-backend.js";
 import {byOrder} from "../domain/taxonomy.js";
+import {fillExplanations,writtenExplanations} from "../domain/quiz-explanations.js";
 import { teacherVideos } from "../teaching/video.js";
 import { teacherDashboard } from "../teaching/dashboard.js";
 import { teacherAssignments } from "../teaching/assignments.js";
@@ -309,12 +310,9 @@ export async function renderTeacher(page, ctx) {
                 answer,
                 explain,
                 skill_tag: row.questions?.[i]?.skill_tag || "vocabulary",
-                optionExplanations: opts.map(
-                  (option, index) =>
-                    $(`[data-option-explain="${index}"]`, el)?.value.trim() ||
-                    (index === answer
-                      ? `Đúng: ${explain}`
-                      : `Sai: “${option}” không phù hợp. ${explain}`),
+                optionExplanations: fillExplanations(
+                  { options: opts, answer, explain },
+                  opts.map((_, index) => $(`[data-option-explain="${index}"]`, el)?.value),
                 ),
               };
             }
@@ -363,7 +361,8 @@ export async function renderTeacher(page, ctx) {
         }
         const box = document.createElement("fieldset");
         box.dataset.question = "";
-        box.innerHTML = `<legend>Câu hỏi</legend><label>${tab === "quizzes" ? "Nội dung câu hỏi" : "Câu điền từ (dùng _____)"}<input data-qtext required maxlength="500" value="${esc(q.question || q.prompt || "")}"></label>${tab === "quizzes" ? `${[0, 1, 2, 3].map((i) => `<label>Lựa chọn ${i + 1}<input data-option required maxlength="180" value="${esc(q.options?.[i] || "")}"></label><label>Giải thích lựa chọn ${i + 1}<textarea data-option-explain="${i}" maxlength="1000">${esc(q.optionExplanations?.[i] || "")}</textarea></label>`).join("")}<label>Đáp án đúng<select data-answer>${[0, 1, 2, 3].map((i) => `<option value="${i}" ${q.answer === i ? "selected" : ""}>Lựa chọn ${i + 1}</option>`).join("")}</select></label><label>Giải thích<textarea data-explain required maxlength="1000">${esc(q.explain || "")}</textarea></label>` : `<label>Từ còn thiếu<input data-answer-text required maxlength="100" value="${esc(q.answer || "")}"></label>`}<button type="button" class="btn sm danger" data-remove-question>Xóa câu hỏi</button>`;
+        const written = writtenExplanations(q);
+        box.innerHTML = `<legend>Câu hỏi</legend><label>${tab === "quizzes" ? "Nội dung câu hỏi" : "Câu điền từ (dùng _____)"}<input data-qtext required maxlength="500" value="${esc(q.question || q.prompt || "")}"></label>${tab === "quizzes" ? `${[0, 1, 2, 3].map((i) => `<label>Lựa chọn ${i + 1}<input data-option required maxlength="180" value="${esc(q.options?.[i] || "")}"></label><label>Giải thích lựa chọn ${i + 1}<textarea data-option-explain="${i}" maxlength="1000">${esc(written[i] || "")}</textarea></label>`).join("")}<label>Đáp án đúng<select data-answer>${[0, 1, 2, 3].map((i) => `<option value="${i}" ${q.answer === i ? "selected" : ""}>Lựa chọn ${i + 1}</option>`).join("")}</select></label><label>Giải thích<textarea data-explain required maxlength="1000">${esc(q.explain || "")}</textarea></label>` : `<label>Từ còn thiếu<input data-answer-text required maxlength="100" value="${esc(q.answer || "")}"></label>`}<button type="button" class="btn sm danger" data-remove-question>Xóa câu hỏi</button>`;
         container.append(box);
         $("[data-remove-question]", box).onclick = () => box.remove();
       }
