@@ -1,7 +1,7 @@
 import {server} from "../runtime.js";
 import {begin,display,choose,finish} from "../domain/placement-demo.js";
 import {speakLines,stop} from "../services/speech.js";
-import {api,esc,icon,$,show,on,problem,stateNames,mailNames,skillNames,score,labels} from "./entry-ui.js";
+import {api,esc,icon,$,show,on,onListen,problem,stateNames,mailNames,skillNames,score,labels} from "./entry-ui.js";
 const params=new URLSearchParams(location.search);
 let attempt,config={},sample,lines,player;
 const demoKey="lf.sample.placement.1";
@@ -33,7 +33,7 @@ function intro(){
     <p><small>Không cần tài khoản. Từng câu được lưu sau khi bấm tiếp tục. Quay lại bằng cùng trình duyệt để làm tiếp.</small></p>
     <a href="trial.html">Học thử cùng Lumi</a></div>${flight}</section>`);
   on("#start",async()=>{attempt=await paper("start");render()});
-  on("#listen",()=>listen(true));
+  onListen("#listen",()=>listen(true));
 }
 function silence(){stop();player?.pause()}
 async function listen(test=false){
@@ -75,7 +75,7 @@ function render(){
     attempt=await paper("choose",{choice:value,question:q.id});
     render();
   };
-  on("#listen",()=>listen());
+  onListen("#listen",()=>listen());
   on("#skip",()=>answer(null));
   on("#next",()=>answer(choice));
 }
