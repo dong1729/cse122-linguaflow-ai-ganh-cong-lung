@@ -130,3 +130,13 @@
 body #app button.word-tag {
   font-family: inherit;
 }
+
+/* Ô tròn và ô vuông giữ đúng cỡ. Trên điện thoại chúng bị kéo cao 44px như ô nhập chữ,
+   đẩy dấu chọn lệch xuống dưới chữ. Cả nhãn đã bấm được nên vùng chạm vẫn đủ lớn. */
+body :is(#app, #modal) input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  min-height: 0;
+}
+body :is(#app, #modal) .option {
+  align-items: center;
+}
