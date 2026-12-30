@@ -42,8 +42,8 @@ async function load(id){
     }catch(err){panel.textContent=err.message}
   };
   on("#reload",()=>load(current));
-  on("#grant",async form=>{await api("reviews/grant",{teacher:Number(form.elements.teacher.value),classId:form.elements.classId.value});await load()});
-  data.grants.forEach((g,i)=>on('[data-revoke="'+i+'"]',async()=>{await api("reviews/grant",{...g,remove:true});await load()}));
+  on("#grant",async form=>{await api("reviews/grant",{teacher:Number(form.elements.teacher.value),classId:form.elements.classId.value});await load(current)});
+  data.grants.forEach((g,i)=>on('[data-revoke="'+i+'"]',async()=>{await api("reviews/grant",{...g,remove:true});await load(current)}));
   $("#filters").oninput=list;
   $("#filters").onsubmit=e=>e.preventDefault();
   list();
