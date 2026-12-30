@@ -200,7 +200,7 @@ export function talk({ api, user, cleanup }) {
                 ? `<ul>${plan.cards
                     .map(
                       (card, index) => `<li>
-                        <div><strong lang="en">${esc(card.example_en)}</strong><small>${esc(card.example_vi)}</small></div>
+                        <div><strong lang="en">${esc((card.example || card.example_en))}</strong><small>${esc(card.example_vi)}</small></div>
                         <button class="btn sm" type="button" data-say-index="${index}">${icon("volume")} Nghe mẫu</button>
                       </li>`,
                     )
@@ -276,7 +276,7 @@ export function talk({ api, user, cleanup }) {
     $$("[data-say-index]").forEach((button) => {
       button.onclick = () => {
         const card = plan.cards[Number(button.dataset.sayIndex)];
-        if (card) speak(card.example_en);
+        if (card) speak((card.example || card.example_en));
       };
     });
     $("#talk-mark").onclick = async (event) => {
