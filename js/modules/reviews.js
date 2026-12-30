@@ -18,7 +18,7 @@ async function load(id){
       <div class="stack" id="class-map" aria-live="polite"></div>
     </details>
     <section class="split"><div class="stack panel">
-      <form id="filters"><label>Tìm theo tên, mã hoặc lớp<input name="find" type="search" value="${esc(filter.find)}"></label>
+      <form id="filters"><label>Tìm theo tên, email, mã hoặc lớp<input name="find" type="search" value="${esc(filter.find)}"></label>
       <select aria-label="Trạng thái" name="state">${options([["","Mọi trạng thái"],...Object.entries(stateNames)],filter.state)}</select>
       <details><summary>Lọc thêm</summary>
         <label>Trình độ<select name="level">${options([["","Tất cả"],...levels],filter.level)}</select></label>
