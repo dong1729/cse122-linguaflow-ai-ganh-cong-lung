@@ -249,6 +249,7 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
     event.preventDefault();
     const form = event.currentTarget,
       button = $("[type=submit]", form);
+    let failed;
     if(button.disabled)return;
     button.disabled = true;
     button.textContent = "Đang xử lý…";
@@ -256,11 +257,14 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
       await onSubmit(Object.fromEntries(new FormData(form)), form);
       dialog.close();
     } catch (error) {
+      failed = error;
       showFormError(form, error.message);
     } finally {
       button.textContent = submitLabel;
       button.disabled = false;
     }
+    // Nút bị khóa lúc chờ nên mất tiêu điểm. Trả về ô sai nếu biết, không thì về nút.
+    if (failed) (form.elements[failed.field] || button).focus();
   };
   dialog.showModal();
 }
