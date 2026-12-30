@@ -142,7 +142,7 @@ export async function renderAdmin(page, ctx) {
       toolbar(
         `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
       ) +
-      `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
+      `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row" role="group" aria-label="Phân trang người dùng"></div></div>
       <section class="card table-wrap" id="users-table"></section><p id="users-count" class="sr-only" role="status"></p><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
     async function refreshUsers(id) {
       keptUsers = {filters:readFilters(userFilters), page:currentPage};
@@ -210,9 +210,9 @@ export async function renderAdmin(page, ctx) {
       const {pages,page,rows}=pageOf(filtered,currentPage);
       currentPage=page;
       $("#users-count").textContent=filtered.length+" tài khoản phù hợp";
-      $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" ${currentPage===1?"disabled":""}>Trước</button>
-        <span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
-        <button class="btn sm" id="user-next" ${currentPage>=pages?"disabled":""}>Sau</button>`;
+      $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" aria-label="Trang trước" ${currentPage===1?"disabled":""}>Trước</button>
+        <span><span class="sr-only">Trang </span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
+        <button class="btn sm" id="user-next" aria-label="Trang sau" ${currentPage>=pages?"disabled":""}>Sau</button>`;
       $("#user-prev").onclick=()=>{currentPage--;list()};
       $("#user-next").onclick=()=>{currentPage++;list()};
       $("#users-table").innerHTML = rows.length
