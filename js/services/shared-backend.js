@@ -1,5 +1,5 @@
 export const sharedBackend = Boolean(globalThis.document?.querySelector?.('meta[name="linguaflow-backend"]'));
-export const providerName=/** @type {HTMLMetaElement|null} */(globalThis.document?.querySelector?.('meta[name="lf-ai"]'))?.content||"FreeLLMAPI";
+export const providerName=/** @type {HTMLMetaElement|null} */(globalThis.document?.querySelector?.('meta[name="lf-ai"]'))?.content||"";
 export const publicTrial = !sharedBackend && Boolean(globalThis.document?.querySelector?.('meta[name="lf-trial"]'));
 export const hasWallet = sharedBackend || publicTrial;
 export async function request(path, data) {
@@ -10,7 +10,7 @@ export async function request(path, data) {
   let response, result;
   try {
     response = await fetch("/api/" + path, data === undefined ? {cache:"no-store"} : {
-      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data),
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(path==="coach"?{...data,provider:providerName}:data),
     });
     result = await response.json();
   } catch {

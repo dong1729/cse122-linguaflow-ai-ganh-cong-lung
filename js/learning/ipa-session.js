@@ -187,7 +187,7 @@ export function ipaSession(host,{student,logs=()=>[],save,trial,onFinish,bank,on
     function refresh(){
       const done=a.marks.filter(Boolean),m=a.marks[i],complete=done.length===11;
       q("[data-mean]").textContent=done.length?average(done.map(v=>v.score))+" / 100 · "+done.length+" mục":"Chưa chấm mục nào.";
-      q("[data-marked]").textContent=m?`${({typed:"Gõ lại",self:"Tự đánh giá",skip:"Bỏ qua",whisper:"Khớp lời với Whisper"})[m.method]} · ${m.score}/100`:"";
+      q("[data-marked]").textContent=m?`${({typed:"Gõ lại",self:"Tự đánh giá",skip:"Bỏ qua",whisper:"Khớp lời qua nhận dạng"})[m.method]} · ${m.score}/100`:"";
       q("[data-forward]").disabled=!m;
       q("[data-forward]").textContent=complete?"Xem kết quả →":"Mục tiếp theo →";
       q("[data-skip]").hidden=!!m;

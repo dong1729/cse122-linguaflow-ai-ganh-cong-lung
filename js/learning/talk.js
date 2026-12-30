@@ -1,3 +1,6 @@
+import {recordPanel} from "./pronunciation-audio.js";
+import {coachPanel} from "../services/coach.js";
+import {providerName,sharedBackend} from "../services/shared-backend.js";
 import {
   $,
   $$,
@@ -10,8 +13,7 @@ import {
   speak,
 } from "../ui.js";
 
-/* Talk chưa nối dịch vụ AI/giọng nói: thư viện kịch bản lấy từ chủ đề và
-   thẻ từ thật, còn phiên nói chỉ luyện thủ công bằng câu mẫu. */
+
 
 function buildScenarios(db) {
   const cardsOf = (setId) =>
@@ -66,7 +68,8 @@ function buildScenarios(db) {
 
 export function talk({ api, user, cleanup }) {
   const plans = buildScenarios(api.snapshot());
-  let selected = null;
+  let selected = null, release=()=>{};
+  cleanup(()=>release());
 
   function scenarioLogs(scenario) {
     return (api.snapshot().progressLogs || []).filter(
@@ -78,6 +81,7 @@ export function talk({ api, user, cleanup }) {
   }
 
   function showLibrary() {
+    release();
     selected = null;
     speechSynthesis.cancel();
     $("#content").innerHTML =
@@ -90,10 +94,10 @@ export function talk({ api, user, cleanup }) {
       `<div class="talk-library">
         <section class="talk-hero card">
           <div class="talk-hero-copy">
-            <p class="eyebrow">Bản mô phỏng</p>
-            <h2>Phòng nói với AI chưa được kết nối</h2>
-            <p>Bạn vẫn có thể chọn kịch bản, nghe câu mẫu và luyện nói thủ công. LinguaFlow chưa thu âm, chưa chấm phát âm và không gửi giọng nói ra ngoài.</p>
-            <div class="row"><span class="badge amber">Chưa kết nối AI</span><span class="badge gray">Câu mẫu từ học liệu hiện có</span></div>
+            <p class="eyebrow">Luyện nói theo tình huống</p>
+            <h2>Nghe mẫu, thu âm và luyện phản xạ</h2>
+            <p>Chọn kịch bản để luyện từng lượt. Bạn quyết định khi nào gửi bản thu hoặc câu trả lời.</p>
+            <span class="badge">${esc(providerName||"Luyện tập trên thiết bị")}</span>
           </div>
           <div class="talk-hero-note">
             <strong>Kịch bản demo</strong>
@@ -144,6 +148,7 @@ export function talk({ api, user, cleanup }) {
   }
 
   function showSession(plan) {
+    release();
     if (!plan) return showLibrary();
     selected = plan;
     speechSynthesis.cancel();
@@ -158,36 +163,35 @@ export function talk({ api, user, cleanup }) {
       </nav>
       <div class="talk-heading">
         <div>
-          <p class="talk-meta">${esc(plan.level)} · Bản mô phỏng · ~5 phút ước tính · ${logs.length} lượt đã lưu</p>
+          <p class="talk-meta">${esc(plan.level)} · Luyện tập · ~5 phút ước tính · ${logs.length} lượt đã lưu</p>
           <h1>${esc(plan.title)}</h1>
           <p class="talk-context">${esc(plan.context)}</p>
         </div>
         <div class="talk-modes" role="group" aria-label="Chế độ luyện nói">
           <button class="btn primary sm" type="button" aria-pressed="true">Nói theo lượt</button>
-          <button class="btn sm" type="button" disabled title="Cần dịch vụ AI và micro — chưa kết nối">Nói trực tiếp</button>
+
           <button class="btn sm" type="button" data-back>Đổi kịch bản</button>
         </div>
       </div>
-      <div class="talk-banner" role="note">${icon("alert")} Phòng nói trực tiếp chưa kết nối dịch vụ AI hoặc micro. Các nút bên dưới chỉ luyện thủ công, không tạo điểm nói.</div>
+      <div class="talk-banner" role="note">Luyện từng lượt. Không tự nộp bản ghi hoặc ghi điểm.</div>
       <div class="talk-workspace">
         <section class="card talk-stage-card" aria-label="Khung luyện nói mô phỏng">
           <div class="talk-scene-head">
             <div class="talk-ai">
               <span class="avatar talk-ai-avatar">AI</span>
               <div>
-                <strong>AI · ${esc(plan.title)}</strong>
+                <strong>Lumi · ${esc(plan.title)}</strong>
                 <small>${esc(plan.context)}</small>
               </div>
             </div>
             <div class="row talk-scene-tools">
-              <span class="talk-status"><i aria-hidden="true"></i>Chưa kết nối được</span>
+              <span class="talk-status"><i aria-hidden="true"></i>${esc(providerName||"Tự luyện")}</span>
               <span class="badge gray">Bản demo</span>
             </div>
           </div>
-          <div class="talk-orb-wrap talk-orb-static">
-            <div class="talk-orb" aria-hidden="true">${icon("mic")}</div>
-            <p>Phòng nói trực tiếp chưa khả dụng.<br />Hãy đọc to các câu mẫu bên dưới hoặc tự ghi âm bằng ứng dụng khác.</p>
-          </div>
+          <section class="stack" id="talk-recorder"></section>
+          <label>Câu trả lời của bạn<textarea id="talk-answer" maxlength="1200" placeholder="Gõ câu trả lời hoặc dùng lời nhận dạng"></textarea></label>
+          <div id="talk-coach"></div>
           <section class="talk-samples">
             <div class="row between"><h3>Câu mẫu để luyện</h3><span class="badge gray">${plan.cards.length} câu</span></div>
             ${
@@ -202,10 +206,10 @@ export function talk({ api, user, cleanup }) {
                     .join("")}</ul>`
                 : `<p class="small muted">Kịch bản này chưa có câu mẫu khớp với bộ thẻ hiện tại. Hãy dùng danh sách việc cần làm bên phải.</p>`
             }
-            <p class="small muted">Đọc to theo câu mẫu, sau đó tự đối chiếu. LinguaFlow không thu âm trong phòng Talk ở bản này.</p>
+            <p class="small muted">Đọc to theo câu mẫu, sau đó tự đối chiếu.</p>
           </section>
           <div class="talk-foot">
-            <button class="talk-mic" type="button" disabled aria-label="Micro chưa khả dụng" title="Cần dịch vụ micro — chưa kết nối">${icon("mic")}</button>
+
             <div class="talk-wave" aria-hidden="true">
               ${Array.from({ length: 28 }, (_, i) => `<i style="height:${8 + ((i * 7) % 13)}px"></i>`).join("")}
             </div>
@@ -247,7 +251,7 @@ export function talk({ api, user, cleanup }) {
           </section>
           <section class="card talk-hint">
             <h3>Gợi ý khi bí</h3>
-            <p>Đọc câu mẫu hai lần, gạch chân từ khóa rồi nói lại bằng lời của bạn. Không có AI gợi ý trong bản mô phỏng này.</p>
+            <p>Đọc câu mẫu hai lần, gạch chân từ khóa rồi nói lại bằng lời của bạn.</p>
           </section>
           <section class="card talk-fix">
             <h3>Tự đối chiếu</h3>
@@ -257,7 +261,17 @@ export function talk({ api, user, cleanup }) {
       </div>
     </div>`;
 
-    $$("[data-back]").forEach((button) => (button.onclick = showLibrary));
+    const answer=$("#talk-answer");
+    const reset=coachPanel($("#talk-coach"),{task:"chat",
+      read:()=>answer.value.trim()?plan.title+" · "+answer.value.trim():"",
+      format:r=>r.reply+" · "+r.hint});
+    answer.oninput=reset;
+    const dispose=recordPanel($("#talk-recorder"),{member:sharedBackend,
+      clear:reset,stopSample:()=>speechSynthesis.cancel(),
+      compare:text=>{if(!answer.value||confirm("Thay câu đang viết bằng lời vừa đối chiếu?")){answer.value=text;reset()}}
+    });
+    release=()=>{dispose();reset();release=()=>{}};
+    $("[data-back]").forEach((button) => (button.onclick = showLibrary));
     $$("[data-say-index]").forEach((button) => {
       button.onclick = () => {
         const card = plan.cards[Number(button.dataset.sayIndex)];

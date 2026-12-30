@@ -1,10 +1,10 @@
 import {createSentenceRecorder} from "../domain/sentence-recorder.js";
-import {sharedBackend} from "../services/shared-backend.js";
+import {sharedBackend,providerName} from "../services/shared-backend.js";
 import {stop} from "../services/speech.js";
-import {icon} from "../ui.js";
+import {icon,esc} from "../ui.js";
 
 // Derive both the amplitude envelope and little-endian mono PCM from one clip.
-async function decode(blob) {
+export async function decode(blob) {
   const context=new OfflineAudioContext(1,1,16000);
   const buffer=await context.decodeAudioData(await blob.arrayBuffer());
   const samples=buffer.getChannelData(0).subarray(0,480000);
@@ -20,7 +20,10 @@ async function decode(blob) {
 }
 
 export function recordPanel(host,{member,compare,clear,stopSample=stop}) {
-  const remote=member&&sharedBackend;
+  const mode=document.querySelector('meta[name="lf-voice"]')?.content;
+  const cloud=mode==="cloud";
+  const remote=member&&sharedBackend&&(cloud||mode==="local");
+  const source=cloud?providerName:"Whisper trên máy chủ LinguaFlow";
   host.innerHTML=`<div class="ipa-line">
     <button data-mic type="button" class="ipa-primary">${icon("mic")} Thu âm</button>
     <span data-time role="status">Tối đa 30 giây</span>
@@ -29,7 +32,7 @@ export function recordPanel(host,{member,compare,clear,stopSample=stop}) {
     <div class="ipa-preview" hidden>
       <div class="ipa-signal" aria-hidden="true"></div>
       <audio controls aria-label="Bản thu vừa đọc"></audio>
-      ${remote?`<small>Bấm nút bên dưới để gửi riêng bản thu này tới Whisper trên máy chủ LinguaFlow. Máy chủ xử lý trong bộ nhớ và không lưu giọng.</small>
+      ${remote?`<small>Bấm nút bên dưới để gửi riêng bản thu này tới ${esc(source)} để chuyển thành chữ. Không đọc thông tin riêng tư. Bạn cũng có thể tự gõ.</small>
       <button type="button" data-recognize disabled>Đồng ý gửi và đối chiếu</button>`:""}
     </div>
     <p data-audio-info role="status">Bản thu tạm trên thiết bị. Đổi câu sẽ xóa bản thu.</p>
@@ -51,7 +54,7 @@ export function recordPanel(host,{member,compare,clear,stopSample=stop}) {
     mic.classList.toggle("is-live",capturing);
     mic.innerHTML=icon("mic")+" "+(s.state==="requesting"?"Hủy":capturing?"Dừng thu":s.url?"Thu lại":"Thu âm");
     q("[data-time]").textContent=(s.state==="requesting"?"Đang xin quyền micro…":s.state==="idle"?"Tối đa 30 giây":(s.elapsedMs/1000).toFixed(1)+" / 30 giây");
-    host.closest(".ipa-lab").querySelectorAll("[data-hear],[data-test],[data-self],[data-accept]").forEach(el=>el.disabled=capturing);
+    host.closest(".ipa-lab")?.querySelectorAll("[data-hear],[data-test],[data-self],[data-accept]").forEach(el=>el.disabled=capturing);
     q("[data-remove]").hidden=q(".ipa-preview").hidden=capturing||!s.url;
     if(s.error)info.textContent=s.error.message||"Hãy cho phép micro hoặc thử đối chiếu bằng chữ.";
     if(capturing||s.url===url)return;
@@ -96,18 +99,18 @@ export function recordPanel(host,{member,compare,clear,stopSample=stop}) {
     if(!pcm||job)return;
     recognize.disabled=true;
     const request=job=new AbortController();
-    info.textContent="Whisper đang nghe bản thu…";
+    info.textContent="Đang nhận dạng giọng đọc…";
     try{
       const response=await fetch(new URL("../../api/pronunciation/recognize",import.meta.url),{
-        method:"POST",signal:request.signal,headers:{"Content-Type":"application/octet-stream","X-LF-Consent":"once"},body:pcm
+        method:"POST",signal:request.signal,headers:{"Content-Type":"application/octet-stream","X-LF-Consent":cloud?"cloud-once":"once",...(cloud?{"X-LF-Provider":source}:{})},body:pcm
       });
       const data=await response.json();
       if(job!==request)return;
       if(!response.ok)throw Error(data.error);
-      info.textContent="Whisper có thể nghe nhầm. Hãy nghe lại trước khi tự đánh giá.";
+      info.textContent=(data.tip?data.tip+" ":"")+"Nhận dạng có thể sai. Hãy nghe lại trước khi tự đánh giá.";
       q("input").value=data.text;
-      compare(data.text,"Whisper nghe được");
-    }catch(e){if(job===request)info.textContent=e.message||"Chưa kết nối được máy chủ."}
+      compare(data.text,"Lời nhận dạng");
+    }catch(e){if(job===request){info.textContent="Chưa nhận dạng được. Hãy nghe lại và tự gõ câu vừa đọc.";q("details").open=true}}
     finally{if(job===request){recognize.disabled=false;job=null}}
   };
   return ()=>{closed=true;cancel();audio.pause();recorder.dispose();stop()};

@@ -1,3 +1,4 @@
+import {providerName} from "../services/shared-backend.js";
 import {esc} from "../ui.js";
 
 const valid = meta => /^[a-f0-9]{40}$/.test(meta?.fileId || "");
@@ -18,6 +19,10 @@ export function recordingBox(meta,locked) {
       <label>Hoặc chọn tệp · 0,5 giây đến 5 phút, tối đa 10 MB
         <input id="audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"></label>
       <div data-clip hidden><strong>Nghe thử trên máy</strong><audio aria-label="Nghe thử trước khi gửi" controls></audio>
+        ${globalThis.document?.querySelector?.('meta[name="lf-voice"]')?.content==="cloud"?
+          `<div class="stack"><p class="small">Tùy chọn · Chỉ gửi tối đa 30 giây đầu tới ${esc(providerName)} để nhận dạng tiếng Anh. Tránh ghi thông tin riêng tư.</p>
+          <button type="button" class="btn sm" data-hear-clip>Đồng ý gửi và xem lời nhận dạng</button>
+          <p role="status" data-clip-text></p></div>`:""}
         <div class="row"><button type="button" class="btn primary" data-attach>Đính kèm vào nháp</button>
         <button type="button" class="btn" data-discard>Bỏ lần thu này</button></div></div>
       <button type="button" class="btn" data-remove-clip ${meta ? "" : "hidden"}>Gỡ khỏi nháp</button>`}
@@ -28,6 +33,28 @@ export function mountRecording(form,id,initial,onChange) {
   const mic=get("#record"),stop=get("#record-stop"), input=get("#audio-file"), status=get("[data-rec-status]");
   const clip=get("[data-clip]"), preview=clip?.querySelector("audio"), attach=get("[data-attach]"),discard=get("[data-discard]"),remove=get("[data-remove-clip]");
   let recorder,stream,xhr,clock,blob,localURL,closed=false,working=false,meta=initial;
+  const hear=get("[data-hear-clip]"),output=get("[data-clip-text]");
+  let pendingSpeech;
+  if(hear)hear.onclick=async()=>{
+    if(!blob||closed||working||pendingSpeech)return;
+    const job=pendingSpeech=new AbortController();
+    hear.disabled=true;
+    output.textContent="Đang nhận dạng…";
+    try{
+      const {decode}=await import("../learning/pronunciation-audio.js");
+      if(job!==pendingSpeech)return;
+      const {pcm}=await decode(blob);
+      if(job!==pendingSpeech)return;
+      const res=await fetch("/api/pronunciation/recognize",{method:"POST",
+        headers:{"Content-Type":"application/octet-stream","X-LF-Consent":"cloud-once","X-LF-Provider":providerName},
+        signal:job.signal,body:pcm});
+      if(!res.ok)throw Error();
+      const result=await res.json();
+      if(job===pendingSpeech)output.textContent="Lời nhận dạng · "+result.text+" "+(result.tip||"")+" Hãy nghe lại và tự kiểm tra.";
+    }catch{
+      if(job===pendingSpeech)output.textContent="Chưa nghe rõ hoặc AI đang tắt. Bạn vẫn có thể đính kèm và tự viết kịch bản.";
+    }finally{if(job===pendingSpeech){pendingSpeech=null;hear.disabled=false}}
+  };
   function say(text){status.textContent=text}
   function controls(){
     mic.disabled=input.disabled=remove.disabled=working||!!blob;
@@ -43,6 +70,8 @@ export function mountRecording(form,id,initial,onChange) {
     stream=null;
   }
   function clean(){
+    pendingSpeech?.abort();pendingSpeech=null;
+    if(hear){output.textContent="";hear.disabled=false}
     if(localURL){preview.pause();preview.removeAttribute("src");preview.load();URL.revokeObjectURL(localURL)}
     localURL=null;
     blob=null;

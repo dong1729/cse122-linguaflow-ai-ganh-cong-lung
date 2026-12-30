@@ -278,6 +278,8 @@ export function submissions(ctx) {
       }
     }catch{}
     mountAI($("#draft-ai"), {
+      remote:input=>({name:"draft",text:JSON.stringify({instructions:brief.description,text:input.text}),
+        apply:r=>({suggestions:[r.feedback]})}),
       title: "Kiểm tra nháp trước khi nộp",
       getInput: () => ({ text: text.value, assignmentId: id }),
       validate: (input) => {

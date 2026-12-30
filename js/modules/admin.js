@@ -116,6 +116,7 @@ export async function renderAdmin(page, ctx) {
     $("#metric-period").onchange=report;
     report();
     mountStatus(root);
+    if(sharedBackend)mountAISettings(root);
   } else if (page === "admin-user-management") {
     root.innerHTML =
       heading(
@@ -276,6 +277,70 @@ export async function renderAdmin(page, ctx) {
     if(sharedBackend && new URLSearchParams(location.search).get("tab")!=="topics") {
       const {noticeEditor}=await import("../announcement.js");
       await noticeEditor(root);
+      mountAISettings(root);
     }
   }
+}
+
+function mountAISettings(root){
+  const panel=document.createElement("section");
+  panel.className="card stack mt";
+  panel.id="ai-settings";
+  panel.innerHTML=`<div class="card-head"><h2>Trợ lý AI</h2><span class="badge" data-mode>Đang kiểm tra…</span></div>
+    <p data-status role="status"></p>
+    <div class="grid two">
+      <label>Nhà cung cấp<select name="provider">
+        <option value="gemini">Google Gemini · Văn bản và giọng nói</option>
+        <option value="claude">Anthropic Claude · Văn bản</option>
+        <option value="openai">OpenAI · Văn bản và giọng nói</option>
+      </select></label>
+      <label>Khóa API<input type="password" autocomplete="new-password" maxlength="256" spellcheck="false" placeholder="Dán khóa của nhà cung cấp đã chọn"></label>
+    </div>
+    <p class="small" data-help></p>
+    <div class="row">
+      <button type="button" class="btn primary" data-action="enable">Kiểm tra và bật AI</button>
+      <button type="button" class="btn" data-action="disable">Tắt AI</button>
+      <button type="button" class="btn danger" data-action="remove">Gỡ khóa</button>
+      <button type="button" class="btn sm" data-action="refresh">Làm mới</button>
+    </div>
+    <p role="alert" data-error></p>
+    <p class="small muted">Chỉ một nhà cung cấp hoạt động. Bật thành công sẽ thay khóa cũ. Lần kiểm tra gửi một yêu cầu mẫu. Các lượt dùng, kể cả học thử, có thể phát sinh phí. Hãy đặt hạn mức ở nhà cung cấp. Khóa bị từ chối sẽ tắt AI. Khi quá tải, hệ thống tạm dùng chế độ thủ công.</p>`;
+  const tabs=root.querySelector(".tabs");
+  if(tabs)tabs.before(panel);else root.append(panel);
+  const find=s=>panel.querySelector(s),key=find("input"),select=find("select");
+  let saved;
+  const help=()=>{
+    const model={gemini:"Gemini 3.1 Flash-Lite",claude:"Claude Haiku 5.5",openai:"GPT-4.1 mini · gpt-transcribe"}[select.value];
+    find("[data-help]").textContent=model+(saved?.managed&&saved.vendor===select.value?" · Để trống để kiểm tra lại khóa đã lưu.":" · Cần khóa mới.")+
+      (saved?.temporary?" Lớp demo dùng dữ liệu tạm. Chỉ dùng khóa thử có giới hạn, khóa có thể mất khi Render khởi động lại.":"");
+  };
+  select.onchange=()=>{key.value="";help()};
+  function render(data){
+    saved=data;
+    if(data.vendor)select.value=data.vendor;
+    find("[data-mode]").textContent=data.enabled?"Đang bật":"Không dùng AI";
+    find("[data-status]").textContent=data.enabled?data.provider+" · "+data.model+(data.voice?" · Có nhận dạng giọng nói nếu khóa có quyền.":" · Tự đối chiếu giọng nói."):
+      ({invalid:"Khóa không dùng được. Nhập khóa mới để bật lại.",busy:"Dịch vụ tạm gián đoạn. Thử lại sau một phút."}[data.reason]||"Đang dùng bài mẫu và công cụ trên máy.");
+    help();
+  }
+  async function act(action){
+    if(action==="remove"&&!confirm("Gỡ khóa đã nhập và tắt AI cho lớp?"))return;
+    const buttons=panel.querySelectorAll("button,select,input");
+    const error=find("[data-error]");
+    error.textContent="";
+    const payload=action==="refresh"?undefined:action==="enable"?{action,vendor:select.value,key:key.value.trim()}:{action};
+    key.value="";
+    buttons.forEach(b=>b.disabled=true);
+    find("[data-mode]").textContent="Đang kiểm tra…";
+    try{render(await request("admin/ai",payload))}
+    catch(e){
+      error.textContent=e.message;
+      try{render(await request("admin/ai"))}catch{find("[data-mode]").textContent="Chưa rõ trạng thái"}
+    }finally{
+      buttons.forEach(b=>b.disabled=false);
+      find("[data-action=remove]").disabled=!saved?.managed;
+    }
+  }
+  panel.querySelectorAll("button").forEach(b=>b.onclick=()=>act(b.dataset.action));
+  void act("refresh");
 }
