@@ -612,7 +612,7 @@ LF.ui = (function () {
     if (!wrap) return;
     const el = document.createElement("div");
     el.className = "toast " + (opts.type || "");
-    el.innerHTML = `${LF.icon(opts.icon || (opts.type === "reward" ? "gift" : "check"))}<span>${message}</span>`;
+    el.innerHTML = `${LF.icon(opts.icon || (opts.type === "reward" ? "gift" : "check"))}<span>${esc(message)}</span>`;
     wrap.appendChild(el);
     setTimeout(() => {
       el.classList.add("out");
