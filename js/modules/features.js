@@ -48,6 +48,8 @@ async function render(d){
     $("#schedule").hidden=!scheduled()||removing;
     f.starts.required=f.ends.required=!$("#schedule").hidden;
     f.limit.closest("label").hidden=!["*","guest"].includes(scope);
+    // Ô đang ẩn mà sai giá trị sẽ chặn nút Lưu nhưng không hiện lỗi nào.
+    if(f.limit.closest("label").hidden&&!f.limit.checkValidity())f.limit.value=f.limit.max;
     $("#effect").textContent=(scope==="guest"?"Chỉ áp dụng cho khách. ":n+" học viên trong phạm vi. ")+
       (locked?groups[f.module.value][0]+" đang bị khóa toàn hệ thống. Cần mở lại ở * trước.":removing?
         (scheduled()?"Gỡ lịch tạm và giữ chính sách thường trực.":"Gỡ chính sách thường trực tại phạm vi này."):"Chính sách dự kiến · "+names[f.mode.value]);
