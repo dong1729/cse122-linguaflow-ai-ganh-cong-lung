@@ -165,7 +165,10 @@ LF.store = (function () {
     const today = LF.util.todayKey();
     if (p.today !== today) {
       p.today = today;
-      p.week = [0].concat((p.week || []).slice(0, 6));
+      // Phần tử cuối là hôm nay: dời trái đúng số ngày đã qua, kể cả những ngày không mở web.
+      const gap = Math.round((Date.parse(today) - Date.parse(p.today)) / 864e5);
+      const shift = LF.util.clamp(gap || 1, 1, 7);
+      p.week = (p.week || []).concat(Array(shift).fill(0)).slice(-7);
       p.dailyXp = 0;
       p.stats.todayListen = 0;
       p.stats.todaySpeak = 0;
