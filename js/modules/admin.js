@@ -7,6 +7,7 @@ import {
   dateTime,
   badge,
   empty,
+  showEmpty,
   link,
   heading,
   stat,
@@ -238,7 +239,13 @@ export async function renderAdmin(page, ctx) {
         : `<button class="btn sm" data-edit="${u.id}">Sửa</button><button class="btn sm" data-status="${u.id}" data-next="${u.status === "active" ? "disabled" : "active"}" ${u.id === user.id ? "disabled" : ""}>${u.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button><button class="btn sm danger" data-archive="${u.id}" ${u.id === user.id || u.status === "archived" ? "disabled" : ""}>Lưu trữ</button>`;
       $("#users-table").innerHTML = rows.length
         ? `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u) => `<tr><td><button type="button" class="btn sm" data-user-log="${u.id}">${esc(u.name)}</button><small>${esc(u.email)}</small></td><td>${roles.find((r) => r.id === u.role)?.name}</td><td>${esc(u.level)}</td><td>${badge(u.status)}</td><td><div class="row">${userActions(u)}</div></td></tr>`).join("")}</tbody></table><p class="note">Xóa logic bằng “Lưu trữ” để bảo toàn bài nộp và lịch sử học tập.</p>`
-        : empty("Không có người dùng phù hợp");
+        : "";
+      if (!rows.length)
+        showEmpty($("#users-table"), ["#search", "#level-filter", "#status-filter", "#role-filter"], {
+          noMatch: "Không có người dùng phù hợp",
+          title: "Chưa có người dùng",
+          text: "Bấm Thêm người dùng để tạo tài khoản đầu tiên.",
+        }, list);
       $$("[data-user-log]").forEach(b=>b.onclick=async()=>{
         const log=$("#user-audit"),uid=Number(b.dataset.userLog);
         log.textContent=sharedBackend?"Đang đọc lịch sử…":"Bản mẫu không có nhật ký máy chủ.";

@@ -1,4 +1,4 @@
-import {$,$$,badge,bindFilters,confirmAction,empty,esc,field,heading,matches,select,showModal,textarea,toast,toolbar} from "../ui.js";
+import {$,$$,badge,bindFilters,confirmAction,showEmpty,esc,field,heading,matches,select,showModal,textarea,toast,toolbar} from "../ui.js";
 import {byOrder,coreCode,references,validateCategory} from "../domain/taxonomy.js";
 
 export function mountTaxonomy(root,{db,api,refresh}) {
@@ -47,7 +47,9 @@ export function mountTaxonomy(root,{db,api,refresh}) {
       <td>${esc(label(r))}<small>${esc(r.level||groups.find(g=>g.id===r.category)?.name)} · v${r.revision||0}</small></td><td>${badge(r.status)}</td>
       <td><button class="btn sm" data-refs="${r.id}">${usage.get(r.id).length} nơi</button></td>
       <td><div class="row"><button class="btn sm" data-edit="${r.id}">Sửa</button>
-      ${coreCode(tab,r)?"":`<button class="btn sm" data-store="${r.id}">${r.status==="active"?"Lưu trữ":"Khôi phục"}</button>`}</div></td></tr>`).join("")}</tbody></table>`:empty("Chưa có danh mục phù hợp");
+      ${coreCode(tab,r)?"":`<button class="btn sm" data-store="${r.id}">${r.status==="active"?"Lưu trữ":"Khôi phục"}</button>`}</div></td></tr>`).join("")}</tbody></table>`:"";
+    if(!visible.length)showEmpty($("#config-table"),["#search","#level-filter","#status-filter"],
+      {noMatch:"Không có danh mục phù hợp",title:"Chưa có danh mục",text:"Bấm nút Thêm ở đầu trang để tạo mục đầu tiên."},list);
     $$("[data-code]",$("#config-table")).forEach(line=>{
       const row=rows.find(r=>r.id===Number(line.dataset.code)), refs=usage.get(row.id);
       $("[data-edit]",line).onclick=()=>edit(row);
