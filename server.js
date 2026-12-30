@@ -76,8 +76,11 @@ async function body(req) {
     text += part;
     if (text.length > 1_000_000) throw Object.assign(new Error("Nội dung gửi lên vượt quá giới hạn 1 MB."), { status: 413 });
   }
-  try { return JSON.parse(text || "{}"); }
-  catch { throw Object.assign(new Error("Dữ liệu JSON không hợp lệ."), { status: 400 }); }
+  let value;
+  try { value = JSON.parse(text || "{}"); } catch { /* Reported below with the other invalid shapes. */ }
+  // Every endpoint takes an object. Without this, a bare null fails later as a server error.
+  if (!value || typeof value !== "object") throw Object.assign(new Error("Dữ liệu JSON không hợp lệ."), { status: 400 });
+  return value;
 }
 
 function validUser(value) {
@@ -154,7 +157,8 @@ async function discover(channel) {
 const server = http.createServer(async (req, res) => {
   headers(res);
   try {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    if (!URL.canParse(req.url, "http://localhost")) fail(400,"Liên kết không hợp lệ.");
+    const url = new URL(req.url, "http://localhost");
     if(url.pathname.startsWith("/lingflow/"))url.pathname=url.pathname.slice(9);
     if (url.pathname.startsWith("/api/")) {
       measure(req,res,url.pathname);
@@ -177,7 +181,7 @@ const server = http.createServer(async (req, res) => {
         if (!user) fail(401,"Hãy đăng nhập để tiếp tục.");
         if (!roles.includes(user.role)) fail(403,"Tài khoản không có quyền thao tác.");
       }
-      if (req.method !== "GET" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)
+      if (req.method !== "GET" && req.headers.origin && (!URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host))
         fail(403,"Nguồn yêu cầu không hợp lệ.");
       if(req.method==="POST" && url.pathname==="/api/pronunciation/recognize"){
         requireRole("student");
