@@ -50,7 +50,7 @@ export function submissions(ctx) {
     `<div class="toolbar"><input id="sub-search" aria-label="Tìm bài tập" placeholder="Tìm bài tập…"><select id="sub-skill" aria-label="Kỹ năng"><option value="">Tất cả kỹ năng</option>${options(Object.entries(SKILLS).map(([id, name]) => ({ id, name })))}</select></div>
     <div class="row lf-inbox" role="group" aria-label="Lọc theo tình trạng bài">
     ${[["","Tất cả"],["new","Cần làm"],["draft","Nháp"],["pending","Đã nộp"],["graded","Đã chấm"]].map(([v,label])=>`<button type="button" class="btn" data-sub-state="${v}" aria-pressed="${!v}">${label}</button>`).join("")}
-    </div><div class="grid two lf-submit-grid"><section class="stack" id="assignment-list"></section><section class="card" id="submission-detail">${empty("Chọn bài được giao")}</section></div>`;
+    </div><div class="grid two lf-submit-grid"><section class="stack" id="assignment-list"></section><section class="card" id="submission-detail">${empty("Chọn bài được giao", "Bấm một bài trong danh sách để xem yêu cầu, viết nháp và nộp.")}</section></div>`;
   let tab="";
   $$("[data-sub-state]").forEach(button=>button.onclick=()=>{
     tab=button.dataset.subState;
