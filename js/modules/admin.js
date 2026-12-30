@@ -89,7 +89,7 @@ export async function renderAdmin(page, ctx) {
         target.textContent="Đang tải…";
         try{
           const {entries}=await request("admin/audit?limit=12");
-          target.innerHTML=entries.map(e=>`<p>${new Date(e.at).toLocaleString("vi-VN")} · ${esc(auditLabel(e.action))} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
+          target.innerHTML=entries.map(e=>`<p>${dateTime(e.at)} · ${esc(auditLabel(e.action))} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
         }catch(e){target.textContent=e.message}
       };
     }
