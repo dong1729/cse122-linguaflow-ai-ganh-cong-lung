@@ -261,10 +261,10 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
   };
   dialog.showModal();
 }
-export function confirmAction(title, description, action) {
+export function confirmAction(title, description, action, submitLabel) {
   showModal(title, `<p>${esc(description)}</p>`, async () => {
     await action();
-  });
+  }, submitLabel);
 }
 export function chart(logs) {
   const days = Array.from({ length: 7 }, (_, i) => {

@@ -274,6 +274,7 @@ export async function renderAdmin(page, ctx) {
                 toast("Đã cập nhật tài khoản.");
                 await refreshUsers();
               },
+              { active: "Kích hoạt", disabled: "Vô hiệu hóa", archived: "Lưu trữ" }[status],
             );
           }),
       );
