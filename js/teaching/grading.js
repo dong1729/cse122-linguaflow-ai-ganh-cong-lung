@@ -101,15 +101,27 @@ export function teacherGrading({ api, user, cleanup }) {
       });
     history.replaceState(null,"","?submission="+id);
     const form = $("#grading-form");
-    const key=`lf.grade.2.${LFSession.scope}.${user.id}.${id}.${sub.revision||0}`;
-    let draft;
-    try{draft=JSON.parse(sessionStorage.getItem(key))}catch{}
+    const keyFor=revision=>`lf.grade.2.${LFSession.scope}.${user.id}.${id}.${revision}`;
+    const key=keyFor(sub.revision||0);
+    let draft,moved=false;
+    try{
+      draft=JSON.parse(sessionStorage.getItem(key));
+      // Sinh viên nộp bản mới khi đang chấm: giữ lại nhận xét đã viết, còn điểm thì phải chấm lại.
+      for(let old=(sub.revision||0)-1;!draft&&old>=0;old--){
+        const saved=JSON.parse(sessionStorage.getItem(keyFor(old)));
+        if(!saved)continue;
+        sessionStorage.removeItem(keyFor(old));
+        if(sub.status==="graded"||!saved.feedback)continue;
+        draft={...saved,score:""};moved=true;
+        sessionStorage.setItem(key,JSON.stringify(draft));
+      }
+    }catch{}
     if(draft){form.elements.score.value=draft.score;form.elements.feedback.value=draft.feedback;if(form.elements.reason)form.elements.reason.value=draft.reason||"";}
     const notes=document.createElement("section");
     notes.innerHTML=`<details><summary>Tiêu chí và lịch sử công bố (${sub.gradeHistory?.length||0})</summary>
       <p>Đáp ứng đề 3 · tổ chức 2 · ngữ pháp 3 · từ vựng 2. Ghi rõ minh chứng và một việc có thể sửa.</p>
       ${(sub.gradeHistory||[]).map(g=>`<p>${esc(g.score)}/10 · ${when(g.gradedAt)} · ${esc(g.feedback)} ${g.reason?" · "+esc(g.reason):""}</p>`).join("")}</details>
-      <small role="status">${draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
+      <small role="status">${moved?"Sinh viên đã nộp bản mới. Nhận xét cũ được giữ lại, hãy đọc bài và chấm lại điểm.":draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
     form.prepend(notes);
     form.oninput=()=>{
       try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(new FormData(form))));
