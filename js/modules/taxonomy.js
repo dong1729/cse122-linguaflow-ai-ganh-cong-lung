@@ -1,6 +1,6 @@
 import {$,$$,badge,bindFilters,confirmAction,empty,esc,field,heading,matches,select,showModal,textarea,toast,toolbar} from "../ui.js";
 import {byOrder,coreCode,references,validateCategory} from "../domain/taxonomy.js";
-import {applyFilters,readFilters} from "../ui.js";
+import {applyFilters,focusAfterClose,readFilters} from "../ui.js";
 
 // Bộ lọc đang dùng, chỉ giữ qua một lần lưu.
 let keptFilters = [];
@@ -23,6 +23,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     // Mục mới có thể không khớp bộ lọc, nên chỉ giữ bộ lọc khi sửa mục đã có.
     if(row.id) keptFilters=readFilters(["#search","#level-filter","#status-filter"]);
     await refresh();
+    if(row.id) focusAfterClose(`#config-table [data-edit="${row.id}"]`);
   }
   function edit(row={}) {
     const code=topics ? field("name","Tên chủ đề",row.name,"text",'required maxlength="80"')+select("level","Cấp độ trong lớp",["A2","B1","B2","C1"],row.level)
