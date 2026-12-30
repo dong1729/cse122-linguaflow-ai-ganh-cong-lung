@@ -196,13 +196,12 @@ export function grammar({ api, user }) {
         completedIds.add(selected.id);
         $("#grammar-result").innerHTML = resultMarkup(result);
         $("#grammar-error").textContent = "";
-        $("[type=submit]", form).disabled = true;
         renderList();
         refreshGamify();
         toast("Đã lưu lượt luyện ngữ pháp và số câu đúng.", "success");
         celebrate(result.correct === result.total ? 16 : 8);
         } finally {saving=false; $("#grammar-level").disabled=false;}
-      });
+      }).then(updateAnswered); // busy() mở lại nút, chủ điểm đã lưu thì phải khóa.
     };
     $("#grammar-form").onreset = (event) => {
       event.preventDefault(); if(saving) return;
