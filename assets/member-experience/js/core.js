@@ -175,7 +175,9 @@ LF.store = (function () {
       p.stats.todayRead = 0;
       p.stats.todayChat = 0;
       p.stats.todayWrite = 0;
-      p.claimed = [];
+      // Thưởng tuần chỉ mở lại sau 7 ngày, không theo nhiệm vụ ngày.
+      const weekly = Date.parse(today) - Date.parse(p.weeklyClaimedOn) < 7 * 864e5;
+      p.claimed = weekly ? ["weekly"] : [];
       save();
     }
   };
@@ -351,6 +353,7 @@ LF.store = (function () {
     const p = state.progress;
     if (!p || p.claimed.includes(id)) return false;
     p.claimed.push(id);
+    if (id === "weekly") p.weeklyClaimedOn = LF.util.todayKey();
     p.coins += coins;
     save();
     if (LF.shell) LF.shell.refresh();
