@@ -131,7 +131,14 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
       method.value="auto";toggle(false);form.requestSubmit();
     };
     $$("[data-source]",editor).forEach(b=>b.onclick=()=>toggle(b.dataset.source==="file"));
-    file.onchange=()=>{reset();if(file.files[0])el("title").value=file.files[0].name.replace(/\.\w+$/,"").slice(0,120);};
+    let suggested="";
+    file.onchange=()=>{
+      reset();
+      const typed=el("title").value.trim();
+      // Giữ tên người dùng tự đặt, chỉ thay tên đã lấy từ tệp chọn trước.
+      if(file.files[0]&&(!typed||typed===suggested))
+        el("title").value=suggested=file.files[0].name.replace(/\.\w+$/,"").slice(0,120).trim();
+    };
     el("sub").onchange=async()=>{
       const f=el("sub").files[0];
       if(!f)return;
