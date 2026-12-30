@@ -278,8 +278,8 @@ export function reading({ api, user, cleanup }) {
   function wordCard(card) {
     return `<div class="reading-word-card card">
       <div class="row between"><div><strong lang="en">${esc(card.word)}</strong><p class="studio-ipa">${esc(card.phonetic)}</p></div><button type="button" class="icon-btn" data-close-word aria-label="Đóng thẻ từ">×</button></div>
-      <p>${esc(card.meaning_vi)}</p>
-      <p class="small muted" lang="en">${esc(card.example_en)}</p>
+      <p>${esc(card.meaning || card.meaning_vi)}</p>
+      <p class="small muted" lang="en">${esc(card.example || card.example_en)}</p>
       <div class="row"><button type="button" class="btn sm" data-say-word>${icon("volume")} Nghe</button><a class="btn sm" href="${href("student-dictionary")}?word=${encodeURIComponent(card.word)}">Tra từ điển</a></div>
     </div>`;
   }
