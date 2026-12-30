@@ -200,7 +200,10 @@ LF.views.focus = (function () {
   }
 
   function createRoom() {
-    const code = "LF-" + String(10 + Math.floor(Math.random() * 90));
+    // Mã 3 chữ số để không trùng phòng mẫu LF-15, LF-25, LF-50 vốn quy định số phút.
+    let code;
+    do code = "LF-" + (100 + Math.floor(Math.random() * 900));
+    while (LF.data.focusRooms.some(r => r.code === code));
     const room = {
       code,
       name: "Phòng của bạn",
@@ -210,7 +213,6 @@ LF.views.focus = (function () {
       topic: "Tự chọn"
     };
     LF.data.focusRooms.push(room);
-    state.remaining = state.minutes * 60;
     openRoom(code, room);
     paint();
   }
