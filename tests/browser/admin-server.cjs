@@ -53,6 +53,15 @@ const {once}=require('node:events');
     assert.equal(await text.inputValue(),'Hệ thống nghỉ lúc 22 giờ.');
     console.log('PASS lưu danh mục giữ thông báo đang soạn');
 
+    dialogs.length=0;
+    await p.goto(base+'/pages/admin-dashboard.html');
+    assert.deepEqual(dialogs,['beforeunload']);
+    await config();
+    dialogs.length=0;
+    await p.goto(base+'/pages/admin-dashboard.html');
+    assert.deepEqual(dialogs,[]);
+    console.log('PASS chỉ hỏi lại khi rời trang mà thông báo chưa lưu');
+
     // Thêm tình huống mới phía trên dòng này.
     assert.deepEqual(errors,[]);
   } finally {
