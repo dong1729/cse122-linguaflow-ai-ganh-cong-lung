@@ -23,7 +23,7 @@ function downloadSrt(segments,duration,title) {
   const url=URL.createObjectURL(new Blob([toSrt(segments,duration)],{type:"text/plain;charset=utf-8"}));
   const link=document.createElement("a");
   link.href=url;
-  link.download=title.replace(/[^\p{L}\d _-]/gu,"").slice(0,80)+".en.srt";
+  link.download=(title.replace(/[^\p{L}\d _-]/gu,"").trim().slice(0,80)||"phu-de")+".en.srt";
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
