@@ -134,7 +134,7 @@ export async function renderAdmin(page, ctx) {
         `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
-      <section class="card table-wrap" id="users-table"></section><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
+      <section class="card table-wrap" id="users-table"></section><p id="users-count" class="sr-only" role="status"></p><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
     function validateAdmin(row, data) {
       if (
         row.id === user.id &&
@@ -234,6 +234,7 @@ export async function renderAdmin(page, ctx) {
       filtered.sort((a,b)=>$("#user-sort").value==="name"?a.name.localeCompare(b.name,"vi"):b.id-a.id);
       const pages = Math.max(1,Math.ceil(filtered.length/10));
       currentPage=Math.min(currentPage,pages);
+      $("#users-count").textContent=filtered.length+" tài khoản phù hợp";
       const rows=filtered.slice((currentPage-1)*10,currentPage*10);
       $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" ${currentPage===1?"disabled":""}>Trước</button>
         <span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
