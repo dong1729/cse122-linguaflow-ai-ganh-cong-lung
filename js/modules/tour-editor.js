@@ -8,7 +8,7 @@ let dirty=false;
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 const call=(page,data)=>api("admin/tours?page="+encodeURIComponent(page),data);
 const same=(a,b)=>a.target===b.target&&a.title===b.title&&a.body===b.body;
-function render(state,notice=""){
+function render(state,notice="",at=0){
   const {page,history,draft,rev}=state;
   const live=history[0],work=structuredClone(draft||live);
   let index=0;
@@ -93,14 +93,14 @@ function render(state,notice=""){
     if(question&&!confirm(question))return;
     const host=$(".tour-work");
     host.inert=true;
-    try{render(await call(page,{rev,action,...extra}),notice)}finally{host.inert=false}
+    try{render(await call(page,{rev,action,...extra}),notice,index)}finally{host.inert=false}
   }
   on("#tour-edit",()=>write("save","Đã lưu nháp. Học viên vẫn xem bản đang dùng.",{content:work}));
   on("#publish",()=>write("publish","Đã xuất bản.",{},"Áp dụng bản nháp này cho học viên?"));
   on("#discard",()=>write("discard","Đã bỏ nháp.",{},"Bỏ bản nháp và trở về nội dung đang dùng?"));
   for(const v of history.slice(1))on('[data-revert="'+v.version+'"]',()=>write("restore","Đã khôi phục.",{version:v.version},
     "Dùng nội dung bản "+v.version+" làm phiên bản mới? Thao tác sẽ thay bản nháp."));
-  pick(0);
+  pick(at);
 }
 if(server)call("dashboard").then(r=>render(r)).catch(problem);
 else show('<section class="panel"><h1>Hướng dẫn Lumi</h1><p>Để sửa hướng dẫn, hãy dùng tài khoản quản trị trên bản có máy chủ.</p></section>');
