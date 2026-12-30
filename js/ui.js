@@ -1,4 +1,5 @@
 import {speakLines} from "./services/speech.js";
+import {dayKey, shift} from "./domain/week.js";
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [
   ...root.querySelectorAll(selector),
@@ -267,9 +268,7 @@ export function confirmAction(title, description, action) {
 }
 export function chart(logs) {
   const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - 6 + i);
-    return d.toLocaleDateString("en-CA");
+    return shift(dayKey(Date.now()), i - 6);
   });
   const sums = days.map((day) =>
     Math.round(logs.filter((x) => x.date === day).reduce((sum, x) => sum + (Number(x.minutes) || 0), 0) * 10) / 10,
