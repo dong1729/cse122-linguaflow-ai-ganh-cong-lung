@@ -272,7 +272,7 @@ export function talk({ api, user, cleanup }) {
       compare:text=>{if(!answer.value||confirm("Thay câu đang viết bằng lời vừa đối chiếu?")){answer.value=text;reset()}}
     });
     release=()=>{dispose();reset();release=()=>{}};
-    $("[data-back]").forEach((button) => (button.onclick = showLibrary));
+    $$("[data-back]").forEach((button) => (button.onclick = showLibrary));
     $$("[data-say-index]").forEach((button) => {
       button.onclick = () => {
         const card = plan.cards[Number(button.dataset.sayIndex)];
