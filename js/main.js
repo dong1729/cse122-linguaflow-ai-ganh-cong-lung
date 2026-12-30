@@ -161,6 +161,7 @@ function shell(user, db) {
   LFSession.revealNav($("#app-sidebar nav"));
   $("#demo-user-sidebar")?.addEventListener("change", switchDemo);
   if (sharedBackend) {
+    $('label[for="demo-user"]')?.remove();
     $("#demo-user").remove();
     $("#demo-user-sidebar")?.closest(".account-demo")?.remove();
     $(".demo-bar span").textContent = "Tiến độ được lưu theo tài khoản";
