@@ -52,7 +52,7 @@ export function teacherGrading({ api, user, cleanup }) {
       $("#grade-list").innerHTML = rows
           .map((s) => {
             const a = db.assignments.find((a) => a.id === s.assignmentId);
-            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
+            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${dateTime(s.submittedAt)} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("");
     else
