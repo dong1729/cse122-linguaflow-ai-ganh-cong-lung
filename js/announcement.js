@@ -36,6 +36,8 @@ else window.addEventListener("load", onArrival, {once:true});
 
 // Bản thông báo đang soạn. Lưu danh mục sẽ vẽ lại trang, nên giữ lại phần chưa lưu.
 let unsaved = null;
+// Chuyển tab hoặc đóng trang sẽ mất bản đang soạn, nên trình duyệt hỏi lại trước.
+window.addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(); });
 export async function noticeEditor(root) {
   const panel=document.createElement("details");
   panel.className="card";
