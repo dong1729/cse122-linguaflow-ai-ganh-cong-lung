@@ -72,3 +72,42 @@
   }
   .top-actions .btn-ghost { position: relative; }
 }
+
+/* Tên bài, đề bài và bài nộp do người dùng nhập có thể chứa đường dẫn hoặc chuỗi rất dài.
+   Cho phép ngắt giữa chuỗi khi không còn chỗ. Bảng giữ nguyên vì đã cuộn ngang được. */
+#app main,
+#modal {
+  overflow-wrap: anywhere;
+}
+:where(#app main, #modal) :where(.badge:not(.gray), .pill, table, .sr-only) {
+  overflow-wrap: normal;
+}
+/* Nhãn xám chứa tên bộ từ và tên chủ đề, dài quá thì xuống dòng. */
+#app main .badge.gray {
+  max-width: 100%;
+  white-space: normal;
+}
+#app .demo-select {
+  max-width: 220px;
+  text-overflow: ellipsis;
+}
+#app .demo-login .btn {
+  white-space: normal;
+}
+:is(#app main, #modal) fieldset {
+  min-width: 0;
+}
+:is(#app main, #modal) legend {
+  max-width: 100%;
+}
+#app .channel-pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .profile-greeting {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
