@@ -96,7 +96,7 @@ async function boot(){
   });
   $("#json").onscroll=e=>$("#numbers").scrollTop=e.target.scrollTop;
   $("#json").oninput=()=>{
-    revision++;clearTimeout(timer);lines();$("#publish").disabled=true;preview=null;
+    revision++;clearTimeout(timer);lines();$("#outcome").textContent="";$("#publish").disabled=true;preview=null;
     timer=setTimeout(check,240);
   };
   for(const id of ["context","width","pose","size","still"])$("#"+id).onchange=draw;
