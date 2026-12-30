@@ -276,6 +276,8 @@ export function pronunciation({ api, user, cleanup }) {
       stateEl.textContent = `${labels[snapshot.state] || "Sẵn sàng"} · ${Math.min(30, Math.floor(snapshot.elapsedMs / 1000))}/30 giây${snapshot.error ? ` · ${snapshot.error.message}` : ""}`;
       orb.classList.toggle("is-recording", snapshot.state === "recording");
       $("[data-record]", host).disabled = busyState;
+      // Giọng mẫu phát lúc đang thu sẽ lẫn vào bản thu của người học.
+      $$("[data-say-word],[data-say-sentence]", host).forEach((b) => (b.disabled = busyState));
       $("[data-record]", host).innerHTML =
         snapshot.url ? `${icon("mic")} Thu lại` : `${icon("mic")} Thu âm`;
       $("[data-stop]", host).disabled = !["requesting", "recording"].includes(
