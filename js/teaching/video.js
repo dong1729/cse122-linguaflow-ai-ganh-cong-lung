@@ -7,6 +7,7 @@ import {
   field,
   textarea,
   select,
+  topicChoices,
   options,
   empty,
   toast,
@@ -120,7 +121,7 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
         `<div class="grid two">${select("level", "Cấp độ", ["A2", "B1", "B2", "C1"], row.level || "A2")}${select(
           "topicId",
           "Chủ đề",
-          db.topics.filter((t) => t.status === "active"),
+          topicChoices(db.topics, row.topicId),
           row.topicId,
           "required",
         )}${select(
@@ -160,7 +161,7 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
               "Bài đã thay đổi ở tab khác. Đóng và mở lại trước khi lưu.",
             );
           put("videoLessons", {
-            ...validateVideo(value, current),
+            ...validateVideo(value, current, old?.topicId),
             id: row.id,
             ownerId: user.id,
           });
@@ -282,7 +283,7 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
     };
     $("#preview-video").onclick = () => {
       try {
-        const value = validateVideo(read(form), api.snapshot());
+        const value = validateVideo(read(form), api.snapshot(), row.topicId);
         preview?.dispose();
         preview = mountVideoPlayer($("#teacher-video-preview"), value);
         $("#video-preview-note").textContent =

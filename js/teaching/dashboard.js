@@ -46,7 +46,7 @@ export function teacherDashboard({ api, user }) {
           ? pendingQueue
               .map(
                 ({ sub, assignment, student }) =>
-                  `<a class="task" href="${href("teacher-grading")}?submission=${sub.id}"><div class="task-main"><div class="row between"><h3>${esc(student.name)}</h3>${isLate(sub, assignment) ? '<span class="badge amber">Nộp muộn</span>' : ""}</div><p>${esc(assignment.title)} · ${SKILLS[assignment.type]}</p><small>Nộp ${new Date(sub.submittedAt).toLocaleString("vi-VN")}</small></div></a>`,
+                  `<a class="task" href="${href("teacher-grading")}?submission=${sub.id}"><div class="task-main"><div class="row between"><h3>${esc(student.name)}</h3>${isLate(sub, sub.brief || assignment) ? '<span class="badge amber">Nộp muộn</span>' : ""}</div><p>${esc(assignment.title)} · ${SKILLS[assignment.type]}</p><small>Nộp ${new Date(sub.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}</small></div></a>`,
               )
               .join("")
           : empty(

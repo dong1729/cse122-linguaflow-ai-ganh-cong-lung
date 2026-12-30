@@ -121,7 +121,7 @@ export function dashboard({ api, user }) {
                 at = new Date(
                   sub.gradedAt || sub.submittedAt,
                 ).toLocaleDateString("vi-VN");
-              return `<a class="task" href="${href("student-submission")}?assignment=${assignment.id}"><span class="task-icon">${icon("clipboard")}</span><div class="task-main"><div class="row between"><h3>${esc(assignment.title)}</h3>${badge(sub.status)}</div><p>${graded ? `Điểm chính thức <strong>${sub.score}/10</strong> · ${at}` : `Đã nộp ${at} · chờ giảng viên chấm`}${isLate(sub, assignment) ? ' <span class="badge amber">Nộp muộn</span>' : ""}</p>${graded && preview ? `<p class="small muted">“${esc(preview)}”</p>` : ""}</div></a>`;
+              return `<a class="task" href="${href("student-submission")}?assignment=${assignment.id}"><span class="task-icon">${icon("clipboard")}</span><div class="task-main"><div class="row between"><h3>${esc(assignment.title)}</h3>${badge(sub.status)}</div><p>${graded ? `Điểm chính thức <strong>${sub.score}/10</strong> · ${at}` : `Đã nộp ${at} · chờ giảng viên chấm`}${isLate(sub, sub.brief || assignment) ? ' <span class="badge amber">Nộp muộn</span>' : ""}</p>${graded && preview ? `<p class="small muted">“${esc(preview)}”</p>` : ""}</div></a>`;
             })
             .join("")
         : empty(
