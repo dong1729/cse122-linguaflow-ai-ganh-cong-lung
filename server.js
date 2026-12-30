@@ -60,7 +60,7 @@ function updateVideoState(userId, mutate) {
     const next = structuredClone(state);
     mutate(next);
     const temp = `${dataFile}.tmp`;
-    await writeFile(temp, JSON.stringify(next, null, 2), "utf8");
+    await writeFile(temp, JSON.stringify(next), "utf8"); // Compact: each second watched is one number.
     await rename(temp, dataFile);
     state = next;
     return currentFor(userId);
@@ -545,6 +545,8 @@ for (const signal of ["SIGTERM","SIGINT"]) process.once(signal,()=>{
   server.close();
   server.closeIdleConnections();
 });
+// The studio page waits six minutes for a 100 MB upload. Node would cut it off after five.
+server.requestTimeout = 370000;
 state = await loadState();
 const host = process.env.HOST || "127.0.0.1";
 server.listen(port, host, () => console.log(`LinguaFlow: http://${host}:${server.address().port}`));

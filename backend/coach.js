@@ -32,6 +32,7 @@ export function checkResponse(task,data,result){
   fail("Bài gợi ý không nằm trong danh sách được phép.");
 }
 const calls=new Map();
+setInterval(()=>{for(const [id,times] of calls)if(times.at(-1)<=Date.now()-60000)calls.delete(id);},300000).unref();
 export async function coach(user,body,signal){
   const {task,text,accepted,ids}=body||{};
   if(!Object.hasOwn(instructions,task)||typeof task!=="string"||accepted!==true||!clean(text,2400))fail("Hãy kiểm tra nội dung và xác nhận gửi.");
