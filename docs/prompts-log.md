@@ -235,3 +235,11 @@
 - Cách hiểu — Bỏ dòng đồng tác giả Claude ở commit của Phú, commit chỉ đứng tên luuphamxuanphu-dotcom. Phần khai báo dùng AI trong tài liệu vẫn giữ.
 - AI (Claude) đã làm — Tạo lại 6 commit của PR 23 trên nhánh feature/sv2-teacher-fixes với cùng nội dung mã, bỏ dòng đồng tác giả, và cập nhật mã commit ở Prompt 157. Không force push. 17 commit đã nằm trong dev và main còn dòng này vì cần viết lại lịch sử chung.
 - Nhóm kiểm chứng — Phú và SV1 quyết định có viết lại lịch sử dev và main hay không.
+
+<a id="prompt-159"></a>
+## Prompt 159 · 30/12/2026 09:20:01 +0700 (thời điểm ghi) · Rà soát định kỳ · PR 24
+
+- Nguồn — Lượt rà soát tự động theo lịch Phú đã đặt ở Prompt 156, không phải prompt gõ trực tiếp.
+- AI (Claude) đã làm — Kiểm tra dev và PR 24, tái hiện rồi sửa 3 lỗi: Tổng quan sinh viên gắn nhãn nộp muộn sai sau khi giảng viên rút hạn (d8f2da0); sửa bộ từ làm đổi chủ đề khi chủ đề đã lưu trữ (2cc39b7); sửa bài video bị lỗi tương tự (ac6cf30). Thêm 1 kiểm thử Node và 3 kiểm tra trình duyệt.
+- Kết quả — Windows, Node 26: npm test 297/297 đạt; teacher-edits.cjs 8/8 đạt, trên mã cũ có 3 kiểm tra mới thất bại; shared-coursework.cjs đạt. 7 màn giảng viên và sinh viên ở 390 và 1440 px, sáng và tối: không tràn ngang, không lỗi JavaScript.
+- Nhóm kiểm chứng — Admin lưu trữ một chủ đề, giảng viên sửa bộ từ và video thuộc chủ đề đó; rút hạn một bài đã nộp rồi xem Tổng quan sinh viên. Phú giải thích topicChoices() và sub.brief. Chưa thử trên điện thoại thật.
