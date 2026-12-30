@@ -36,8 +36,11 @@ function onsetOf(card) {
 export function pronunciation({ api, user, cleanup }) {
   const root = $("#content");
   const db = api.snapshot();
+  // Thẻ giảng viên tự thêm không có cấp độ riêng: lấy theo bộ từ chứa thẻ.
+  const setLevels = new Map((db.vocabSets || []).map((set) => [set.id, set.level]));
   const words = (db.flashcards || [])
     .filter((card) => (card.publicationStatus || "active") === "active")
+    .map((card) => (card.level ? card : { ...card, level: setLevels.get(card.setId) || "B1" }))
     .sort((a, b) => a.level.localeCompare(b.level) || a.word.localeCompare(b.word));
   const wordIds=new Set(words.map(w=>w.id));
   const wordLogs=()=>api.snapshot().progressLogs.filter(l=>l.studentId===user.id&&l.kind==="pronunciation");

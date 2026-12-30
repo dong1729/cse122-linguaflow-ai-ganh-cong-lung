@@ -5,13 +5,24 @@ export const mailNames={test:"Hộp thư thử",unconfigured:"Chưa gửi đư�
 export const skillNames={language:"Ngôn ngữ",reading:"Đọc hiểu",listening:"Nghe hiểu"};
 export const labels={name:"Họ và tên",phone:"Điện thoại",email:"Email"};
 export const flow=$("#flow");
-$("#mode").onclick=()=>{document.documentElement.dataset.surface=document.documentElement.dataset.surface==="dark"?"light":"dark"};
+const mode=$("#mode");
+const isDark=()=>document.documentElement.dataset.surface==="dark";
+const drawMode=()=>{mode.innerHTML=icon(isDark()?"sun":"moon")};
+drawMode();
+window.addEventListener("lf-surface",drawMode);
+// Lưu lựa chọn sáng/tối như các trang khác thay vì chỉ đổi tạm trên trang này.
+mode.onclick=()=>LFSession.apply(undefined,isDark()?"light":"dark");
 export function show(html){
   flow.innerHTML=html;
   $("#problem").textContent="";
   flow.focus({preventScroll:true});scrollTo(0,0);
 }
 export const problem=e=>{
+  if(e.status===401){
+    show(`<section class="panel stack"><h1>Đăng nhập để tiếp tục</h1><p>Trang này cần tài khoản LinguaFlow.</p>
+      <div class="row"><a class="button primary" href="../index.html?login=1">Đăng nhập</a><a class="button" href="../index.html">Về trang chủ</a></div></section>`);
+    return;
+  }
   $("#problem").textContent=e.message||"Chưa lưu được. Hãy tải lại trang để thử tiếp.";
   $("#problem").focus();
 };
@@ -30,7 +41,7 @@ export async function api(path,data,method=data?"POST":"GET"){
   const res=await fetch(new URL("../../api/"+path,import.meta.url),{method,cache:"no-store",
     ...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
   const value=await res.json();
-  if(!res.ok)throw Error(value.error);
+  if(!res.ok)throw Object.assign(Error(value.error),{status:res.status});
   return value;
 }
 export function score(r){

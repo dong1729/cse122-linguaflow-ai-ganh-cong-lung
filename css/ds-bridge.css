@@ -21,10 +21,10 @@ body:not(.dark) {
   --line: var(--ds-line);
   --line-strong: #cfd8e6;
   --primary: var(--ds-primary);
-  --primary-ink: var(--ds-ink-mint);
+  --primary-ink: var(--ds-ink-blue);
   --primary-deep: var(--ds-primary-strong);
-  --primary-soft: var(--ds-tint-mint);
-  --soft: var(--ds-tint-mint);
+  --primary-soft: var(--ds-tint-blue);
+  --soft: var(--ds-tint-blue);
   --sun-soft: var(--ds-tint-sun);
   --sun-ink: var(--ds-ink-sun);
   --violet-soft: var(--ds-tint-violet);
@@ -33,7 +33,7 @@ body:not(.dark) {
   --accent-ink: var(--ds-ink-coral);
   --bg-pattern:
     radial-gradient(800px 480px at 100% -10%, rgba(41, 99, 204, 0.06), transparent 60%),
-    radial-gradient(700px 420px at 0% 0%, rgba(14, 147, 119, 0.05), transparent 60%);
+    radial-gradient(700px 420px at 0% 0%, rgba(41, 99, 204, 0.05), transparent 60%);
 }
 
 body.dark {

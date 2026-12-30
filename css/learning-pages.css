@@ -1,7 +1,7 @@
 /* Shared home palette. Profile, store and practice keep their own interaction layouts. */
 body:is([data-role],[data-view]){
  --flow-navy:#0a1644;--flow-blue:#235fdb;--flow-bg:#ebf2ff;--flow-ice:#f4f8ff;--flow-edge:#d6e2f7;
- --flow-label:#caff49;--flow-panel:#fff;--flow-muted:#465f87
+ --flow-action:#2458df;--flow-action-strong:#1b46b8;--flow-label:#caff49;--flow-panel:#fff;--flow-muted:#465f87
 }
 html[data-surface=dark] body:is([data-role],[data-view]),body.dark:is([data-role],[data-view]){
  --flow-navy:#f1f6ff;--flow-blue:#95c6ff;--flow-bg:#162746;--flow-ice:#0e1930;--flow-edge:#33496f;
@@ -32,9 +32,8 @@ html[data-surface=dark] body #app .lumi-banner:before,body.dark #app .lumi-banne
 }
 html[data-surface=dark] #app .lumi-banner,body.dark #app .lumi-banner{border-color:var(--flow-edge)}
 html[data-surface=dark] #app .lumi-banner :is(h1,h2,p:not(.eyebrow,.lumi-note)),body.dark #app .lumi-banner :is(h1,h2,p:not(.eyebrow,.lumi-note)){color:#e5f0ff}
-body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main,.btn.btn-primary){border-radius:28px;background:#0b1a4d;color:#fff;box-shadow:0 3px 0 #0e24572b;border-color:transparent}
-body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main):hover:not(:disabled){background:#235fdb;color:white}
-html[data-surface=dark] body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main),body.dark #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main){background:#2e5dda}
+body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main,.btn.btn-primary){border-radius:28px;background:var(--flow-action);color:#fff;box-shadow:0 3px 0 var(--flow-action-strong);border-color:transparent}
+body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main):hover:not(:disabled){background:var(--flow-action-strong);color:white}
 #app :is(#view,#content) :is(.card,.practice-card,.exam-card,.deck-card,.lf-panel,.scenario-card){border-color:var(--flow-edge);box-shadow:0 5px 18px #163e8707}
 #app :is(#view,#content) :is(h2,h3,.section-title,.card-head){text-wrap:pretty;letter-spacing:-.028em}
 #app :is(#view,#content) :is(.toolbar,.study-filters) :is(input,select){border-radius:14px;min-height:44px}
@@ -72,7 +71,8 @@ body[data-view=path] #app .unit-head{border-radius:17px;background:var(--flow-bg
 #app :is(.study-item,.gram-point,.ipa-card,.exam-card,.talk-card,.deck-card,.video-tile){border-radius:17px}
 #app .study-item[aria-pressed=true],#app .study-item.active{background:var(--flow-bg);border-color:var(--flow-blue)}
 #app .gram-formula{border-left:4px solid var(--flow-blue);border-radius:10px}
-#app .timer-card{border:1px solid var(--flow-edge);background:linear-gradient(145deg,var(--flow-panel),var(--flow-bg))}
+/* Chữ và nút trong đồng hồ là màu trắng nên nền phải đậm ở cả nền sáng và nền tối. */
+#app .timer-card{border:1px solid var(--flow-edge);background:linear-gradient(150deg,#0a1644,#1d4fc4)}
 #app .timer-display{font-variant-numeric:tabular-nums}
 #app .video-thumb.lumi-thumb:before{display:none}
 #app .video-thumb.lumi-thumb img{inset:0;width:100%;height:100%;position:absolute;object-fit:cover}
@@ -86,10 +86,15 @@ body:is([data-role=teacher],[data-role=admin]) #app .table-wrap tbody tr:hover{b
 body:is([data-role=teacher],[data-role=admin]) #app .lf-operations{border-radius:24px}
 body:is([data-role=teacher],[data-role=admin]) #app .toolbar{row-gap:12px;align-items:center}
 body:is([data-role=teacher],[data-role=admin]) #app :is(.tabs,.toolbar) :is(.active,[aria-selected=true]){border-radius:24px}
+#app .lf-more-stats>summary h2{display:inline;font-size:inherit}
+#app .lf-more-stats .dashboard-grid{margin-top:14px}
+/* Menu bên trái đã có đủ các mục này; chỉ màn hẹp mới cần thêm lối tắt. */
+@media(min-width:1025px){#app .lf-practice{display:none}#app .onboarding-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#app .onboarding-steps li{flex-wrap:wrap;row-gap:8px}#app .onboarding-steps .onboarding-text{flex:1 1 calc(100% - 42px)}#app .onboarding-steps .btn{margin-left:42px}#app .onboarding-steps li{align-items:flex-start;border-top:0}}
 @media(min-width:1060px){#app .lf-profile-info{position:sticky;top:98px}}
 @media(max-width:660px){
  #app .lumi-banner :is(.eyebrow,.vs-label,.sky-kicker){font-size:11px;padding:5px 14px}
  #app .lumi-banner.lumi-brief h2{font-size:23px}
+ #app .lumi-banner.lumi-brief p{max-width:64%;font-size:13px}
  #app .lf-store .lf-mission{padding-block:12px}
  #app .lf-plan-day .lf-block{padding:12px}
  #app .lf-settings-title{padding:16px}

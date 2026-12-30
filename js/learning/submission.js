@@ -13,6 +13,9 @@ import {
   busy,
   celebrate,
   showFormError,
+  isWide,
+  showDetail,
+  dateTime,
 } from "../ui.js";
 import { analyzeDraft, isLate, words } from "../domain/assessment.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
@@ -25,7 +28,7 @@ import { refreshGamify } from "../components/gamify.js";
 export function submissions(ctx) {
   const { api, user, cleanup } = ctx,
     root = $("#content");
-  const when = date => new Date(date).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+  const when = date => dateTime(date);
   // Validate again on the server. A device with a fast clock should still let
   // the learner open and submit an assignment that is accepting responses.
   const stamp=Number(document.querySelector('meta[name="lf-clock"]')?.content);
@@ -71,7 +74,11 @@ export function submissions(ctx) {
             .toLowerCase()
             .includes($("#sub-search").value.toLowerCase()) &&
           (!$("#sub-skill").value || a.type === $("#sub-skill").value),
-      );
+      )
+      // Bài còn phải làm đứng trước, bài gần hạn nhất ở trên cùng.
+      .map((a) => ({ a, todo: ["new", "draft"].includes(state(a.id)) }))
+      .sort((x, y) => y.todo - x.todo || (Date.parse(x.a.dueAt) - Date.parse(y.a.dueAt)) * (x.todo ? 1 : -1))
+      .map(({ a }) => a);
     $("#assignment-list").innerHTML = rows.length
       ? rows
           .map((a) => {
@@ -84,7 +91,10 @@ export function submissions(ctx) {
       : db.assignments.some(visible)?empty("Chưa có bài phù hợp")
         : empty("Hồ sơ này chưa được giao bài")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
     $$("[data-assignment]").forEach(
-      (b) => (b.onclick = () => open(Number(b.dataset.assignment))),
+      (b) => (b.onclick = () => {
+        open(Number(b.dataset.assignment));
+        showDetail($("#submission-detail"));
+      }),
     );
   }
   function stopRecording() {
@@ -124,7 +134,7 @@ export function submissions(ctx) {
     $("#submission-detail").innerHTML =
       `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(brief.title)}</h2><details open><summary>Đề bài và tiêu chí · Hạn ${when(brief.dueAt)}</summary><p>${esc(brief.description)}</p>
       <p class="small">Mục tiêu khoảng ${brief.targetWords || 80} từ · Từ khóa <strong>${esc((brief.keywords || []).join(", ") || "Không bắt buộc")}</strong></p>
-      <p class="small">Đáp ứng đề 3 · Tổ chức 2 · Ngôn ngữ 3 · Từ vựng 2</p></details><p class="note">${archived?"Đã lưu trữ. Chỉ xem lại bài nộp và phản hồi.":unopened?"Mở bài lúc "+new Date(a.opensAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):past ? (a.allowLate ? "Đã quá hạn, giảng viên cho phép nộp muộn." : "Đã hết hạn nhận bài.") : "Đang nhận bài."} ${graded ? "Bài đã được chấm nên không thể sửa." : !locked?"Có thể nộp lại tới khi bài đóng hoặc được chấm.":""}</p>${a.resourceId ? `<a class="btn" href="${href(a.type === "listening" ? "student-listening" : "student-flashcard")}?${a.type === "listening" ? "lesson" : "set"}=${a.resourceId}">Mở học liệu được giao</a>` : ""}${sub?.status === "graded" ? `<div class="correct mt"><strong>Điểm chính thức: ${sub.score}/10</strong><p style="white-space:pre-wrap;color:inherit">${esc(sub.feedback)}</p><p>Công bố ${when(sub.gradedAt)}${sub.reason?" · "+esc(sub.reason):""}</p><a class="btn" href="${freeWrite}">Luyện lại riêng</a></div>` : ""}${sub?`<p class="note" role="status">Biên nhận #${sub.id} · Lần nộp ${sub.attempt||1} · ${new Date(sub.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} · ${new Date(sub.submittedAt)>new Date(submitted.dueAt)?"Nộp muộn":"Đúng hạn"}</p>`:""}<form id="submission-form">${textarea("text", a.type === "speaking" ? "Kịch bản / ghi chú bài nói" : "Nội dung bài làm", graded || archived ? sub.text : draft?.text ?? sub?.text ?? "", 'maxlength="10000" rows="7"')}<div id="draft-count" aria-live="polite"></div>${a.type === "speaking" ? sharedBackend?recordingBox(audioMeta,locked):`<div class="record-box"><h3>Audio mô phỏng</h3><p class="small muted">Ghi âm giả lập chỉ đo thời lượng, không mở micro. Tải tệp chỉ lưu metadata; dùng kịch bản để phát bản đọc mô phỏng.</p><div class="row"><button type="button" class="btn" id="record">● Bắt đầu ghi mô phỏng</button><button type="button" class="btn" id="record-stop" disabled>Dừng ghi</button><span id="record-time">0 giây</span></div><label class="mt">Chọn tệp audio (tối đa 10 MB)<input id="audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"></label><p id="audio-meta" class="small muted">${esc(audioMeta?.name || sub?.fileName || "Chưa chọn tệp")}</p><button class="btn" type="button" id="preview-speaking">Nghe bản đọc từ kịch bản</button><div id="speaking-player"></div></div>` : ""}<div class="row mt"><button type="button" class="btn" id="save-draft">Lưu nháp</button><button class="btn primary" type="submit" ${locked ? "disabled" : ""}>${sub ? "Cập nhật bài nộp" : "Nộp bài tập"}</button></div><small data-draft-state role="status">${draft&&!locked?"Đã lưu nháp lúc "+when(draft.updatedAt):""}</small><p class="form-error" role="alert"></p></form><div class="mt" id="draft-ai"></div>`;
+      <p class="small">Đáp ứng đề 3 · Tổ chức 2 · Ngôn ngữ 3 · Từ vựng 2</p></details><p class="note">${archived?"Đã lưu trữ. Chỉ xem lại bài nộp và phản hồi.":unopened?"Mở bài lúc "+dateTime(a.opensAt):past ? (a.allowLate ? "Đã quá hạn, giảng viên cho phép nộp muộn." : "Đã hết hạn nhận bài.") : "Đang nhận bài."} ${graded ? "Bài đã được chấm nên không thể sửa." : !locked?"Có thể nộp lại tới khi bài đóng hoặc được chấm.":""}</p>${a.resourceId ? `<a class="btn" href="${href(a.type === "listening" ? "student-listening" : "student-flashcard")}?${a.type === "listening" ? "lesson" : "set"}=${a.resourceId}">Mở học liệu được giao</a>` : ""}${sub?.status === "graded" ? `<div class="correct mt"><strong>Điểm chính thức: ${sub.score}/10</strong><p style="white-space:pre-wrap;color:inherit">${esc(sub.feedback)}</p><p>Công bố ${when(sub.gradedAt)}${sub.reason?" · "+esc(sub.reason):""}</p><a class="btn" href="${freeWrite}">Luyện lại riêng</a></div>` : ""}${sub?`<p class="note" role="status">Biên nhận #${sub.id} · Lần nộp ${sub.attempt||1} · ${dateTime(sub.submittedAt)} · ${new Date(sub.submittedAt)>new Date(submitted.dueAt)?"Nộp muộn":"Đúng hạn"}</p>`:""}<form id="submission-form">${textarea("text", a.type === "speaking" ? "Kịch bản / ghi chú bài nói" : "Nội dung bài làm", graded || archived ? sub.text : draft?.text ?? sub?.text ?? "", 'maxlength="10000" rows="7"')}<div id="draft-count" aria-live="polite"></div>${a.type === "speaking" ? sharedBackend?recordingBox(audioMeta,locked):`<div class="record-box"><h3>Audio mô phỏng</h3><p class="small muted">Ghi âm giả lập chỉ đo thời lượng, không mở micro. Tải tệp chỉ lưu metadata; dùng kịch bản để phát bản đọc mô phỏng.</p><div class="row"><button type="button" class="btn" id="record">● Bắt đầu ghi mô phỏng</button><button type="button" class="btn" id="record-stop" disabled>Dừng ghi</button><span id="record-time">0 giây</span></div><label class="mt">Chọn tệp audio (tối đa 10 MB)<input id="audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"></label><p id="audio-meta" class="small muted">${esc(audioMeta?.name || sub?.fileName || "Chưa chọn tệp")}</p><button class="btn" type="button" id="preview-speaking">Nghe bản đọc từ kịch bản</button><div id="speaking-player"></div></div>` : ""}<div class="row mt"><button type="button" class="btn" id="save-draft">Lưu nháp</button><button class="btn primary" type="submit" ${locked ? "disabled" : ""}>${sub ? "Cập nhật bài nộp" : "Nộp bài tập"}</button></div><small data-draft-state role="status">${draft&&!locked?"Đã lưu nháp lúc "+when(draft.updatedAt):""}</small><p class="form-error" role="alert"></p></form><div class="mt" id="draft-ai"></div>`;
     const form = $("#submission-form"),
       text = $("[name=text]", form);
     function count() {
@@ -377,4 +387,9 @@ export function submissions(ctx) {
       )
   )
     open(id);
+  // Màn rộng có sẵn cột chi tiết: mở luôn bài cần làm gần hạn nhất.
+  else if (isWide()) {
+    const first = $("[data-assignment]");
+    if (first) open(Number(first.dataset.assignment));
+  }
 }

@@ -16,6 +16,7 @@ import {
   textarea,
   icon,
   celebrate,
+  dateTime,
 } from "../ui.js";
 import { studentOverview, makePlan, startingChecklist } from "../domain/analytics.js";
 import { isLate } from "../domain/assessment.js";
@@ -79,6 +80,7 @@ export function dashboard({ api, user }) {
     wallet?.goods.find(g=>g.id==="scarf_sunrise"&&!wallet.owned.includes(g.id))||wallet?.goods.filter(g=>!wallet.owned.includes(g.id)).sort((a,b)=>a.price-b.price)[0];
   const minutes=LFSession.minutes(user.id);
   const task=wallet?.missions.find(m=>m.key==="cards");
+  const steps=startingChecklist(db,user.id);
   root.innerHTML =
     `<div class="lf-today mb"><section class="card learning-today">
       <div><p class="eyebrow">Chào ${esc(user.name.trim().split(/\s+/).at(-1).replace(/^Bạn$/,"bạn"))} · ${tag?tag:finished?"TỪ VỰNG":"LUYỆN NGHE"}</p>
@@ -89,7 +91,7 @@ export function dashboard({ api, user }) {
     </section>
     <aside class="card lf-coming"><a class="lf-goal-link" href="student-personal-learning.html#/profile">${minutes} phút · ${2*minutes} XP/ngày</a>
       <h2>${upcoming?esc(upcoming.title):"Ôn từ mỗi ngày"}</h2>
-      <a href="${upcoming?href("student-submission")+"?assignment="+upcoming.id:href("student-flashcard")}">${upcoming?"Hạn "+new Date(upcoming.dueAt).toLocaleString("vi-VN"):task?"Đã ôn "+task.value+"/"+task.goal+" thẻ":dueCount+" thẻ mới hoặc đến hạn"} →</a>
+      <a href="${upcoming?href("student-submission")+"?assignment="+upcoming.id:href("student-flashcard")}">${upcoming?"Hạn "+dateTime(upcoming.dueAt):task?"Đã ôn "+task.value+"/"+task.goal+" thẻ":dueCount+" thẻ mới hoặc đến hạn"} →</a>
       ${target?`<div><small>MỤC TIÊU · ${wallet.balance} XU</small><b>${target.title}</b>
        <progress max="${target.price}" value="${wallet.balance}" aria-label="Tiến độ đổi quà"></progress>
        <a href="student-personal-learning.html#/rewards?tab=shop&item=${target.id}">${wallet.balance>=target.price?"Đủ xu":"Thiếu "+(target.price-wallet.balance)+" xu"} · <span style="white-space:nowrap">Thử đồ →</span></a></div>`:""}
@@ -104,11 +106,24 @@ export function dashboard({ api, user }) {
     <nav class="lf-actions lf-practice mb" aria-label="Luyện tập thêm">
     ${[["Bài được giao","submission"],["Phát âm","pronunciation"],["Đọc hiểu","reading"],["Hội thoại","talk"],["Ngữ pháp","grammar"],["Nói theo mẫu","#/speak"],["Luyện đề","#/exams"],["Phòng tự học","#/focus"],["Lộ trình","#/path"],["Lịch học","#/planner"]].map(([label,dest])=>`<a class="lf-btn" href="student-${dest.startsWith("#")?"personal-learning.html"+dest:dest+".html"}">${label}</a>`).join("")}
     </nav>` +
-    renderChecklist(startingChecklist(db, user.id)) +
-    `<div class="grid two mb">
-      <section class="card shortcut-card"><p class="eyebrow">Học qua video</p><h2>Nghe từng câu, tra từ ngay trong ngữ cảnh</h2><p>Dùng video của bạn hoặc chọn bài sẵn có. Luyện nghe, chép lời và lưu từ mới theo câu.</p><a class="btn primary" href="${href("student-video")}">Mở thư viện video</a></section>
-      <section class="card plan-nudge"><p class="eyebrow">10 phút mỗi ngày</p><h2>Một gói ôn nhỏ, một bước tiến rõ ràng</h2><p>Ôn từ khó, sửa câu sai và viết lại bằng lời của bạn.</p><a class="btn" href="#today-plan">Xây dựng gói ôn hôm nay</a></section>
-    </div><div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb"><div class="card-head"><h2>Bài đã nộp & phản hồi</h2><a class="btn sm" href="${href("student-submission")}">Mở trang bài tập</a></div>${
+    (steps.every((step) => step.done) ? "" : renderChecklist(steps)) +
+    `<div class="grid two mb"><section class="card"><h2>Việc cần làm</h2>${
+      db.assignments
+        .filter(
+          (a) =>
+            a.status === "active" &&
+            a.studentIds.includes(user.id) &&
+            !db.submissions.some(
+              (s) => s.studentId === user.id && s.assignmentId === a.id,
+            ),
+        )
+        .slice(0, 4)
+        .map(
+          (a) =>
+            `<a class="task" href="${href("student-submission")}?assignment=${a.id}"><span class="task-icon">${icon("clipboard")}</span><div><h3>${esc(a.title)}</h3><p>Hạn ${dateTime(a.dueAt)}</p></div></a>`,
+        )
+        .join("") || empty("Không có bài chưa nộp")
+    }</section><section class="card"><div class="card-head"><h2>Bài đã nộp & phản hồi</h2><a class="btn sm" href="${href("student-submission")}">Mở trang bài tập</a></div>${
       mySubmissions.length
         ? mySubmissions
             .map(({ sub, assignment }) => {
@@ -128,7 +143,10 @@ export function dashboard({ api, user }) {
             "Chưa có bài đã nộp",
             "Bài nộp và phản hồi của giảng viên sẽ xuất hiện tại đây.",
           )
-    }</section><div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
+    }</section></div>
+    <div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section>
+    <details class="card mb lf-more-stats"><summary><h2>Biểu đồ và hồ sơ kỹ năng</h2></summary>
+    <div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
       ${s.quizWeeks.some(w => w.count)
         ? barChart(s.quizWeeks, "Điểm trung bình trên 10 theo tuần", 10)
         : empty("Chưa làm quiz trong 28 ngày gần đây")}
@@ -144,23 +162,7 @@ export function dashboard({ api, user }) {
             10,
           )
         : empty("Chưa có lượt quiz")
-    }</section><section class="card" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section></div><aside class="stack"><section class="card"><h2>Hồ sơ kỹ năng</h2>${skillBars(s.skills)}<hr class="divider"><h3>Phân bổ lượt thực hành</h3>${barChart(s.activity, "Số lượt thực hành theo kỹ năng")}<p class="small muted">Nghe: bài luyện có điểm. Từ vựng: quiz/bài từ vựng. Nói, viết: điểm giảng viên. Chưa có lượt được ghi rõ thay vì gán điểm 0.</p></section><section class="card"><h2>Nhịp học trong tuần</h2>${chart(s.logs)}</section><section class="card"><h2>Việc cần làm</h2>${
-      db.assignments
-        .filter(
-          (a) =>
-            a.status === "active" &&
-            a.studentIds.includes(user.id) &&
-            !db.submissions.some(
-              (s) => s.studentId === user.id && s.assignmentId === a.id,
-            ),
-        )
-        .slice(0, 4)
-        .map(
-          (a) =>
-            `<a class="task" href="${href("student-submission")}?assignment=${a.id}"><span class="task-icon">${icon("clipboard")}</span><div><h3>${esc(a.title)}</h3><p>Hạn ${new Date(a.dueAt).toLocaleString("vi-VN")}</p></div></a>`,
-        )
-        .join("") || empty("Không có bài chưa nộp")
-    }</section></aside></div>`;
+    }</section></div><aside class="stack"><section class="card"><h2>Hồ sơ kỹ năng</h2>${skillBars(s.skills)}<hr class="divider"><h3>Phân bổ lượt thực hành</h3>${barChart(s.activity, "Số lượt thực hành theo kỹ năng")}<p class="small muted">Nghe: bài luyện có điểm. Từ vựng: quiz/bài từ vựng. Nói, viết: điểm giảng viên. Chưa có lượt được ghi rõ thay vì gán điểm 0.</p></section><section class="card"><h2>Nhịp học trong tuần</h2>${chart(s.logs)}</section></aside></div></details>`;
   root.insertAdjacentHTML("beforeend",referenceShelf());
   if(location.hash==="#cambridge")$("#cambridge").scrollIntoView();
   practice($("#today-plan"),user,db,s.logs);

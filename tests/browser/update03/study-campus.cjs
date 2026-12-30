@@ -21,7 +21,6 @@ module.exports=async({p,ctx,base,visit,q,click,errors})=>{
   console.log("PASS dictionary and flashcard");
   await visit("student-quiz");
   await click("[data-quiz]");
-  await click("#start-exam");
   const items=p.locator("#quiz-form fieldset");
   await items.first().waitFor();
   for(let i=0;i<await items.count();i++){

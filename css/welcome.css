@@ -33,10 +33,10 @@ body.dark[data-page="index"]{--ink:#f2f7ff;--blue:#86bcff;--frost:#101b38}
 .lf-panorama .lf-copy h1{font-size:clamp(44px,min(4.06vw,7.6svh),84px);font-weight:800;letter-spacing:-.047em;line-height:1.15;margin:clamp(21px,3.2svh,42px) 0}
 .lf-copy em{color:var(--blue);font-style:normal}
 .lf-panorama .lf-copy>p{color:inherit;font-size:clamp(17px,1.28vw,25px);line-height:1.57;font-weight:600;max-width:29em;margin:0 4% clamp(25px,4.6svh,50px) 0;text-wrap:pretty}
-.lf-landing .lf-begin{display:inline-flex;align-items:center;gap:1.4em;line-height:1.4;font-size:clamp(16px,1.1vw,22px);padding:.48em .48em .48em 1.7em;color:white;border-radius:99px;background:#07123d;box-shadow:0 0 0 4px #12345830;font-weight:800;transition:transform .3s,background .3s}
+.lf-landing .lf-begin{display:inline-flex;align-items:center;gap:1.4em;line-height:1.4;font-size:clamp(16px,1.1vw,22px);padding:.48em .48em .48em 1.7em;color:white;border-radius:99px;background:#2458df;box-shadow:0 0 0 4px #12345830;font-weight:800;transition:transform .3s,background .3s}
 .lf-begin:after{content:"↗";background:white;color:#ff752a;font:1.45em Arial;border-radius:50%;width:1.95em;height:1.95em;display:grid;place-items:center;transition:rotate .3s}
 .lf-begin svg{display:none}
-.lf-landing .lf-begin:hover,.dark .lf-landing .lf-begin{background:#205bdb;transform:translateY(-2px)}
+.lf-landing .lf-begin:hover{background:#1b46b8;transform:translateY(-2px)}
 .lf-begin:hover:after{rotate:45deg}
 .lf-perks{display:flex;align-items:center;gap:1.4vw;font-size:clamp(13px,1vw,19px);font-weight:700;margin-top:clamp(20px,3.6svh,35px);color:#203962}
 .dark .lf-perks{color:white}

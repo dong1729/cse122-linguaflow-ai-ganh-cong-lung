@@ -80,13 +80,13 @@ export function listening({ api, user, cleanup }) {
         <select id="listen-level" aria-label="Cấp độ bài nghe"><option value="">Tất cả cấp độ</option>${options(["A2", "B1", "B2", "C1"])}</select>
       </div>
       <div class="channel-pills mb" id="listen-topics" role="group" aria-label="Lọc theo chủ đề"></div>
-      <p class="listen-note small muted">Giọng đọc được tổng hợp bằng Web Speech của trình duyệt. Thời lượng và mốc câu là ước tính theo 130 từ/phút, không phải bản thu đã thu sẵn.</p>
       <div class="listen-hub">
         <button class="btn sm" id="listen-random">Chọn bài ngẫu nhiên</button>
         <button class="btn sm" id="listen-weak">Ôn câu hay sai</button>
         <button class="btn sm" id="listen-view" aria-pressed="false">Dạng danh sách</button>
         <span id="listen-count" class="small muted" role="status"></span></div>
-      <div class="lesson-catalog" id="listen-list"></div></div>
+      <div class="lesson-catalog" id="listen-list"></div>
+      <p class="listen-note small muted">Giọng đọc được tổng hợp bằng Web Speech của trình duyệt. Thời lượng và mốc câu là ước tính theo 130 từ/phút, không phải bản thu đã thu sẵn.</p></div>
     </div>
     <section class="card listen-work dictation-studio" id="listen-work" hidden></section>`;
 
@@ -170,22 +170,21 @@ export function listening({ api, user, cleanup }) {
     const latest = logs.find((log) =>
       lessons.some((item) => item.id === log.resourceId),
     );
-    const target = latest
-      ? lessons.find((item) => item.id === latest.resourceId)
-      : lessons[0];
-    $("#listen-resume").innerHTML = target
-      ? `<div class="listen-resume-main">
+    // Chưa luyện bài nào thì banner đã có nút bắt đầu, không lặp lại thêm một thẻ gợi ý khác.
+    $("#listen-resume").hidden = !latest;
+    if (!latest) return;
+    const target = lessons.find((item) => item.id === latest.resourceId);
+    $("#listen-resume").innerHTML =
+      `<div class="listen-resume-main">
           <span class="listen-resume-icon">${icon("headphones")}</span>
           <div>
-            <p class="eyebrow">${latest ? "Bài luyện gần nhất" : "Bắt đầu luyện nghe"}</p>
+            <p class="eyebrow">Bài luyện gần nhất</p>
             <h2>${esc(target.title)}</h2>
-            <p class="small muted">${latest ? `${esc(target.level)} · lần luyện ${esc(latest.date)}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}` : `${esc(target.level)} · chưa có lượt luyện nào được lưu`}</p>
+            <p class="small muted">${esc(target.level)} · lần luyện ${esc(latest.date)}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}</p>
           </div>
         </div>
-        <button class="btn primary" type="button" data-resume="${target.id}">${latest ? "Mở lại bài" : "Bắt đầu bài đầu tiên"}</button>`
-      : empty("Chưa có bài nghe hoạt động", "Kiểm tra lại dữ liệu bài nghe.");
-    const resume = $("[data-resume]", $("#listen-resume"));
-    if (resume) resume.onclick = () => open(Number(resume.dataset.resume));
+        <button class="btn primary" type="button" data-resume="${target.id}">Mở lại bài</button>`;
+    $("[data-resume]", $("#listen-resume")).onclick = () => open(target.id);
   }
 
   function list() {

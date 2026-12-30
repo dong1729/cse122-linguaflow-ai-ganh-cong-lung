@@ -12,6 +12,9 @@ import {
   badge,
   toast,
   busy,
+  isWide,
+  showDetail,
+  dateTime,
 } from "../ui.js";
 import { SKILLS, studentName } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
@@ -64,7 +67,10 @@ export function teacherGrading({ api, user, cleanup }) {
         list,
       );
     $$("[data-submission]").forEach(
-      (b) => (b.onclick = () => open(Number(b.dataset.submission))),
+      (b) => (b.onclick = () => {
+        open(Number(b.dataset.submission));
+        showDetail($("#grade-detail"));
+      }),
     );
   }
   function open(id) {
@@ -78,7 +84,7 @@ export function teacherGrading({ api, user, cleanup }) {
       return;
     }
     const a={keywords:[],targetWords:80,...current,...sub.brief};
-    const when=value=>new Date(value).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+    const when=value=>dateTime(value);
     $("#grade-detail").innerHTML =
       `<span class="badge">${SKILLS[a.type]} · ${esc(a.level)}</span><h2 class="mt">${esc(a.title)}</h2><p>${esc(studentName(db, sub.studentId))}</p><details><summary>Đề bài lúc nộp · phiên bản ${Number(a.revision)||1}</summary><p>${esc(a.description||a.title)}</p>
       <p>Hạn ${when(a.dueAt)} · ${isLate(sub,a)?"Nộp muộn":"Đúng hạn"}</p>
@@ -219,4 +225,8 @@ export function teacherGrading({ api, user, cleanup }) {
   list();
   const id = Number(new URLSearchParams(location.search).get("submission"));
   if (id) open(id);
+  else if (isWide()) {
+    const first = $("[data-submission]");
+    if (first) open(Number(first.dataset.submission));
+  }
 }

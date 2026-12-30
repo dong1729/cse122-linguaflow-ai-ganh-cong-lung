@@ -375,7 +375,7 @@
 }
 
 /* Luyện nghe */
-.srs-summary { padding: 18px; }
+.srs-summary { margin: 12px 0 16px; }
 .srs-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .srs-metric { display: grid; gap: 3px; padding: 12px 14px; border-radius: 12px; background: var(--bg); }
 .srs-metric strong { font-size: 1.25rem; color: var(--primary); }

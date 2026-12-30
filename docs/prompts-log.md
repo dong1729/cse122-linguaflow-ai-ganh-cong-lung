@@ -201,6 +201,14 @@
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
 
+<a id="prompt-161"></a>
+## Prompt 161 · 30/12/2026 09:53:53 +0700 (thời điểm ghi) · Đồng bộ giao diện, rút gọn thao tác
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — phần frontend kiểm tra lại toàn bộ web để các trang có chủ đề đồng bộ, dễ nhìn để học, người học dễ thao tác giảm bớt các thao tác rườm ra, tối ưu
+- AI đã làm — Mở 41 trang ở 1440 px, 390 px và nền tối. Sửa trang Phát âm bị lỗi khi thẻ không có cấp độ, đồng hồ Phòng tự học khó đọc, hình Lumi đè chữ. Dùng một màu nút chính #2458df. Trắc nghiệm mở bằng một lần bấm, bài cần làm và cần chấm mở sẵn, thẻ từ vựng lên đầu trang.
+- Kết quả — npm test 293/293. Đạt các kịch bản shared-coursework, acceptance, grammar-cms, arrival, study-campus, sidebar, classroom, learn, goal. Kịch bản entry báo 400 thay vì 403 ở dòng 70, giống hệt trên dev trước khi sửa.
+- Nhóm kiểm chứng — Phú tự đi qua một đề trắc nghiệm, một lượt thẻ và một bài nộp trên điện thoại thật, giải thích isWide() và showDetail() trong js/ui.js.
+
 <a id="prompt-155"></a>
 ## Prompt 155 · 28/12/2026 20:31:58 +0700 (thời điểm ghi) · LF-M2-02 · T01–T05
 

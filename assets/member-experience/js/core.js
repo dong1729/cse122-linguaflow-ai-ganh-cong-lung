@@ -1008,7 +1008,6 @@ LF.router = (function () {
           <p>${route.sub || ""}</p>
         </div>
         <div class="top-actions">
-          <a class="btn btn-ghost btn-sm" href="student-dashboard.html" aria-label="Về hệ thống chính">← Tổng quan</a>
           <button class="btn-icon icon-only top-icon" data-theme-toggle aria-label="${surface === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}" title="Sáng / Tối">
             ${LF.icon(surface === "dark" ? "sun" : "moon")}
           </button>
