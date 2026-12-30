@@ -3,7 +3,6 @@ import {
   $,
   $$,
   esc,
-  date,
   dateTime,
   badge,
   empty,
@@ -24,6 +23,7 @@ import {
   confirmAction,
 } from "../ui.js";
 import {mountStatus} from "./system-status.js";
+import {auditLabel} from "../domain/audit-labels.js";
 import { contentSources } from "./content-sources.js";
 import { request,sharedBackend } from "../services/shared-backend.js";
 const roles = [
@@ -90,7 +90,7 @@ export async function renderAdmin(page, ctx) {
         target.textContent="Đang tải…";
         try{
           const {entries}=await request("admin/audit?limit=12");
-          target.innerHTML=entries.map(e=>`<p>${new Date(e.at).toLocaleString("vi-VN")} · ${esc(e.action)} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
+          target.innerHTML=entries.map(e=>`<p>${new Date(e.at).toLocaleString("vi-VN")} · ${esc(auditLabel(e.action))} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
         }catch(e){target.textContent=e.message}
       };
     }
@@ -254,7 +254,7 @@ export async function renderAdmin(page, ctx) {
           const response=await fetch("/api/admin/audit?limit=100");
           if(!response.ok)throw Error();
           const events=(await response.json()).entries.filter(e=>e.targetId===uid);
-          log.textContent=events.length?events.map(e=>`${date(e.at)} · Quản trị viên #${e.actorId} · ${e.action}`).join(" | "):"Chưa có thay đổi trong 100 mục gần nhất.";
+          log.textContent=events.length?events.map(e=>`${dateTime(e.at)} · Quản trị viên #${e.actorId} · ${auditLabel(e.action)}`).join(" | "):"Chưa có thay đổi trong 100 mục gần nhất.";
         } catch {log.textContent="Không đọc được lịch sử. Kiểm tra phiên và thử lại."}
       });
       $$("[data-edit]").forEach(
