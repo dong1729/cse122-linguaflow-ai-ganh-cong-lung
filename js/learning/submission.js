@@ -15,6 +15,7 @@ import {
   showFormError,
   isWide,
   showDetail,
+  searchable,
   dateTime,
 } from "../ui.js";
 import { acceptsWork, analyzeDraft, isLate, words } from "../domain/assessment.js";
@@ -70,9 +71,8 @@ export function submissions(ctx) {
       rows = db.assignments.filter(
         (a) =>
           visible(a) &&
-          (!tab||tab===state(a.id)) && a.title
-            .toLowerCase()
-            .includes($("#sub-search").value.toLowerCase()) &&
+          (!tab||tab===state(a.id)) &&
+          searchable(a.title).includes(searchable($("#sub-search").value)) &&
           (!$("#sub-skill").value || a.type === $("#sub-skill").value),
       )
       // Bài còn làm được đứng trước, bài gần hạn nhất ở trên cùng. Bài đã khóa xếp sau.
