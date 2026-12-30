@@ -480,7 +480,7 @@ LF.views.dashboard = (function () {
           <p class="vocab-example">“${esc(v.example)}”</p>
           <div class="flex gap-8 mt-16">
             <button class="btn btn-soft btn-sm" id="vmSpeak">${LF.icon("volume")} Nghe phát âm</button>
-            <span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>
+            ${(LF.store.getProgress().savedWords || []).includes(v.word) ? `<span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>` : ""}
           </div>
         </div>`,
       actions: [
