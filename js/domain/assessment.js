@@ -1,7 +1,8 @@
 export const words = (text) =>
   String(text || "")
     .toLowerCase()
-    .match(/[a-z]+(?:['’-][a-z]+)*/g) || [];
+    .replace(/[‘’]/g, "'") // Bàn phím điện thoại gõ don’t, học liệu ghi don't.
+    .match(/[a-z]+(?:['-][a-z]+)*/g) || [];
 export const normalize = (text) => words(text).join(" ");
 export function keywordsFrom(text) {
   return [
