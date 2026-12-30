@@ -218,7 +218,8 @@ export async function renderAdmin(page, ctx) {
               !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?")) return;
           await api.save("users", { id: row.id, ...data, expectedRevision:row.accountRevision });
           toast("Đã lưu người dùng.");
-          // Tài khoản mới có thể không khớp bộ lọc, nên hiện lại toàn bộ danh sách.
+          // Tài khoản mới có thể không khớp bộ lọc, nên bỏ lọc và xếp mới nhất lên đầu.
+          if (!row.id) keptUsers = {filters:[["#user-sort","id"]], page:1};
           await (row.id ? refreshUsers() : refresh());
         },
       );
