@@ -154,6 +154,74 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
       }
     });
 
+    await check('hộp thoại có tên, báo đang xử lý và trả tiêu điểm về dòng vừa sửa',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.fill('#search','loc7@');
+      const editButton=p.locator('#users-table [data-edit]');
+      const id=await editButton.getAttribute('data-edit');
+      await editButton.click();
+      assert.equal(await p.locator('#modal').getAttribute('aria-label'),'Chỉnh sửa người dùng');
+      await p.evaluate(()=>{const b=document.querySelector('#modal [type=submit]');window.labels=[];new MutationObserver(()=>window.labels.push(b.textContent)).observe(b,{childList:true})});
+      await save(p,'Đã lưu người dùng.');
+      assert.ok((await p.evaluate(()=>window.labels)).includes('Đang xử lý…'));
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.edit),id);
+      await p.goto(base+'admin-config.html?tab=topics');
+      const topic=p.locator('#config-table [data-edit]').nth(1),topicId=await topic.getAttribute('data-edit');
+      await topic.click();
+      await save(p,'Đã lưu danh mục.');
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.edit),topicId);
+    });
+
+    await check('tài khoản vừa tạo đứng đầu danh sách',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.selectOption('#role-filter','teacher');
+      await p.locator('#create').click();
+      await p.fill('#modal [name=name]','Zzz Vừa Tạo');
+      await p.fill('#modal [name=email]','vuatao@example.test');
+      await save(p,'Đã lưu người dùng.');
+      assert.match(await p.locator('#users-table tbody tr').first().textContent(),/Zzz Vừa Tạo/);
+      assert.deepEqual(await values(p,['#role-filter','#user-sort']),['','id']);
+    });
+
+    await check('Tổng quan dẫn tới đúng nhóm người dùng',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.goto(base+'admin-dashboard.html');
+      const link=p.locator('a[href="admin-user-management.html?role=student"]');
+      const total=await link.locator('strong').textContent();
+      await link.click();
+      await p.locator('#users-pager').waitFor();
+      assert.equal(await p.locator('#role-filter').inputValue(),'student');
+      assert.equal(await p.locator('#users-count').textContent(),total+' tài khoản phù hợp');
+      await p.goto(base+'admin-user-management.html?role=sai');
+      await p.locator('#users-pager').waitFor();
+      assert.equal(await p.locator('#role-filter').inputValue(),'');
+    });
+
+    await check('chi tiết số liệu ghi tên học viên và bảng Tổng quan không cuộn ngang',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.goto(base+'admin-dashboard.html');
+      const button=p.locator('[data-count="1"]');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      const row=await p.locator('#metric-details p').first().textContent();
+      assert.equal(row.split(' · ').length,4);
+      assert.ok(!row.includes('Không rõ học viên')&&!row.includes('undefined'));
+      assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.dashboard-grid .table-wrap')].every(e=>e.scrollWidth<=e.clientWidth+1)),'bảng cuộn ngang');
+      await overflow(p);
+    });
+
+    await check('màn Cấu hình đếm mục, đánh dấu tab và hộp Nơi sử dụng có một nút',async()=>{
+      const p=await open('admin-config.html?tab=topics');
+      assert.equal(await p.locator('.tabs [aria-current=page]').textContent(),'Chủ đề');
+      const all=await p.locator('#config-table tbody tr').count();
+      assert.equal(await p.locator('#config-count').textContent(),`${all}/${all} mục`);
+      await p.fill('#search','zzz không có');
+      assert.equal(await p.locator('#config-count').textContent(),`0/${all} mục`);
+      await p.fill('#search','');
+      await p.locator('#config-table [data-refs]').first().click();
+      assert.deepEqual(await p.locator('#modal .modal-actions button').allTextContents(),['Đóng']);
+    });
+
     await check('không có lỗi JavaScript',async()=>assert.deepEqual(errors,[]));
   }
   await browser.close();
