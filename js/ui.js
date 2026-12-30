@@ -129,6 +129,17 @@ export function showEmpty(box, filters, { noMatch, title, text }, render) {
     $(filters[0]).focus();
   };
 }
+// Giờ Việt Nam, không kèm giây: "09:41 6/1/2027".
+export const dateTime = (date) =>
+  new Date(date).toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric", year: "numeric",
+  });
+// Danh sách và chi tiết nằm cạnh nhau ở màn rộng, xếp chồng ở màn hẹp.
+export const isWide = () => matchMedia("(min-width: 1025px)").matches;
+// Màn hẹp: chọn một mục thì đưa phần chi tiết lên trước mắt, khỏi phải tự cuộn qua danh sách.
+export const showDetail = (el) => {
+  if (!isWide()) el.scrollIntoView({ block: "start" });
+};
 export const link = (slug, text, primary = false) =>
   `<a class="btn ${primary ? "primary" : ""}" href="${href(slug)}">${text}</a>`;
 export const heading = (title, subtitle, action = "", eyebrow = "") =>
@@ -144,6 +155,14 @@ export const options = (rows, selected) =>
         `<option value="${esc(row.id ?? row)}" ${String(row.id ?? row) === String(selected) ? "selected" : ""}>${esc(row.name ?? row.title ?? row)}</option>`,
     )
     .join("");
+// Máy chủ có thể không gửi chủ đề đã lưu trữ cho giảng viên. Vẫn phải có lựa chọn
+// cho chủ đề hiện tại, nếu không form sẽ tự chuyển sang chủ đề đầu danh sách.
+export const topicChoices = (topics, currentId) => {
+  const rows = topics.filter((t) => t.status === "active" || t.id === currentId);
+  return !currentId || rows.some((t) => t.id === currentId)
+    ? rows
+    : [{ id: currentId, name: "Chủ đề hiện tại (đã lưu trữ)" }, ...rows];
+};
 export const field = (name, label, value = "", type = "text", extra = "") =>
   `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 export const select = (name, label, rows, value, extra = "") =>

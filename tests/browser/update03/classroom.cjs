@@ -27,7 +27,7 @@ module.exports=async({p,ctx,base,b,teachers,invite,errors,outfile})=>{
     await t.check('[name="student-'+a.id+'"]');
     await t.click("#editor [type=submit]");
     await t.locator("#assignments h2").filter({hasText:title}).waitFor();
-    const expected=new Date(due+":00+07:00").toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+    const expected=new Date(due+":00+07:00").toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric",year:"numeric"});
     assert.ok((await t.locator("#assignments").innerText()).includes(expected),"Deadline must use Vietnam time across time zones");
     assert.equal((await snapshot(peer)).assignments.length,0);
     assert.equal((await snapshot(other)).assignments.length,0);

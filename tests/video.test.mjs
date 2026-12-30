@@ -224,3 +224,10 @@ test("YouTube adapter emits the playback clock, seeks and handles blocked embeds
     delete globalThis.document;
   }
 });
+test("Editing a video keeps its archived topic but cannot pick another archived one", () => {
+  const db = { topics: [{ id: 1, status: "active" }, { id: 2, status: "archived" }, { id: 3, status: "archived" }] };
+  const lesson = { ...VIDEO_CATALOG[0], topicId: 2 };
+  assert.equal(validateVideo(lesson, db, 2).topicId, 2);
+  assert.throws(() => validateVideo(lesson, db), /chủ đề/);
+  assert.throws(() => validateVideo({ ...lesson, topicId: 3 }, db, 2), /chủ đề/);
+});

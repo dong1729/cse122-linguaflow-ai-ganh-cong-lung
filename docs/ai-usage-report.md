@@ -85,6 +85,16 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
 
+- [Prompt 161](prompts-log.md#prompt-161) · 30/12/2026 09:53:53 +0700 · AI rà soát giao diện 41 trang, thống nhất màu và bớt bước ở các màn học. Phú cần tự thử trên điện thoại và giải thích mã.
+
 - [Prompt 155](prompts-log.md#prompt-155) · 28/12/2026 20:31:58 +0700 · Claude kiểm tra T01–T05 theo hướng dẫn SV2, sửa tìm kiếm không dấu, liên kết Xem bài nộp và trạng thái trống ở commit fab99c3. Phú cần tự lặp lại, giải thích mã và quay OBS.
 
 - [Prompt 156](prompts-log.md#prompt-156) · 28/12/2026 20:59:03 +0700 · Claude sửa thông báo lỗi tràn ngang ở 390 px (commit 13c6796), thêm kiểm thử và đặt lịch rà soát 8 tiếng. Phú cần tự lặp lại và giải thích.
+
+- [Prompt 157](prompts-log.md#prompt-157) · 29/12/2026 23:11:03 +0700 · Claude sửa 4 lỗi ở màn giảng viên (nộp muộn, thẻ và bài giao dùng bộ từ đã lưu trữ, sinh viên bị khóa), thêm kiểm thử. Phú cần tự lặp lại và giải thích.
+
+- [Prompt 158](prompts-log.md#prompt-158) · 30/12/2026 09:11:53 +0700 · Claude bỏ dòng đồng tác giả Claude ở 6 commit chưa gộp theo yêu cầu của Phú; mã không đổi. Việc dùng AI vẫn được khai báo trong báo cáo này.
+
+- [Prompt 159](prompts-log.md#prompt-159) · 30/12/2026 09:20:01 +0700 · Rà soát định kỳ: Claude sửa nhãn nộp muộn ở Tổng quan sinh viên và lỗi đổi chủ đề khi sửa bộ từ, video; thêm kiểm thử. Phú cần tự lặp lại và giải thích.
+
+- [Prompt 160](prompts-log.md#prompt-160) · 30/12/2026 09:52:04 +0700 · Claude rà soát backend trước khi đưa lên máy chủ: giảm dung lượng tải, sửa giới hạn đăng nhập, tải video, dữ liệu sai dạng và nhật ký lỗi; thêm 7 kiểm thử. Phú cần tự lặp lại và giải thích.

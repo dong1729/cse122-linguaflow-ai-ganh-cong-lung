@@ -4,7 +4,8 @@ import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
 import {ai} from "./backend/ai-provider.js";
-import {headers,secure,measure,allowed,gated,ready,diagnostics} from "./backend/operations.js";
+import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter,report} from "./backend/operations.js";
+import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
@@ -24,8 +25,19 @@ let state;
 let writes = Promise.resolve();
 
 const json = (res, status, value) => {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(JSON.stringify(value));
+  const head = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Accept-Encoding" };
+  const payload = Buffer.from(JSON.stringify(value) ?? "");
+  const encoding = payload.length > 1400 ? encodingFor(res.req.headers["accept-encoding"]) : null;
+  if (!encoding) {
+    res.writeHead(status, head);
+    return res.end(payload);
+  }
+  // Callers do not wait for this step, so it has to deal with its own failure.
+  return compress(payload, encoding).then(packed => {
+    if (res.destroyed) return;
+    res.writeHead(status, { ...head, "Content-Encoding": encoding });
+    res.end(packed);
+  }).catch(() => res.destroy());
 };
 
 async function loadState() {
@@ -48,7 +60,7 @@ function updateVideoState(userId, mutate) {
     const next = structuredClone(state);
     mutate(next);
     const temp = `${dataFile}.tmp`;
-    await writeFile(temp, JSON.stringify(next, null, 2), "utf8");
+    await writeFile(temp, JSON.stringify(next), "utf8"); // Compact: each second watched is one number.
     await rename(temp, dataFile);
     state = next;
     return currentFor(userId);
@@ -64,8 +76,11 @@ async function body(req) {
     text += part;
     if (text.length > 1_000_000) throw Object.assign(new Error("Nội dung gửi lên vượt quá giới hạn 1 MB."), { status: 413 });
   }
-  try { return JSON.parse(text || "{}"); }
-  catch { throw Object.assign(new Error("Dữ liệu JSON không hợp lệ."), { status: 400 }); }
+  let value;
+  try { value = JSON.parse(text || "{}"); } catch { /* Reported below with the other invalid shapes. */ }
+  // Every endpoint takes an object. Without this, a bare null fails later as a server error.
+  if (!value || typeof value !== "object") throw Object.assign(new Error("Dữ liệu JSON không hợp lệ."), { status: 400 });
+  return value;
 }
 
 function validUser(value) {
@@ -108,6 +123,7 @@ function validateProgress(row, userId) {
 
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".woff2":"font/woff2", ".wav":"audio/wav", ".gz":"application/gzip", ".mp4": "video/mp4", ".webm": "video/webm" };
 
+const files = staticFiles(root, { fixed: hosted, mime });
 const shared = sharedStore(dataDir);
 // Chỉ launcher của nhóm có tệp mật khẩu demo. Kho tài khoản và phiên vẫn xác thực như bình thường.
 function localTeam(req) {
@@ -123,12 +139,10 @@ const studio = createStudio(dataDir,{body,json,
   })
 });
 const cookieName = "lf_session";
-// Limit failed password attempts per connection address over a short window.
-const attempts = new Map();
+// A class often shares one school address: limit guesses per account, with a wider cap per address.
+const attempts = limiter();
 const attemptWindow = 10 * 60 * 1000;
-setInterval(() => {
-  for (const [key, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(key);
-}, attemptWindow).unref();
+setInterval(attempts.prune, attemptWindow).unref();
 const cookie = (token, seconds) => `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}${secure ? "; Secure" : ""}`;
 async function discover(channel) {
   if (typeof channel !== "string" || !channel.trim() || channel.length > 300) fail(400,"Thông tin kênh không hợp lệ.");
@@ -143,7 +157,8 @@ async function discover(channel) {
 const server = http.createServer(async (req, res) => {
   headers(res);
   try {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    if (!URL.canParse(req.url, "http://localhost")) fail(400,"Liên kết không hợp lệ.");
+    const url = new URL(req.url, "http://localhost");
     if(url.pathname.startsWith("/lingflow/"))url.pathname=url.pathname.slice(9);
     if (url.pathname.startsWith("/api/")) {
       measure(req,res,url.pathname);
@@ -166,7 +181,7 @@ const server = http.createServer(async (req, res) => {
         if (!user) fail(401,"Hãy đăng nhập để tiếp tục.");
         if (!roles.includes(user.role)) fail(403,"Tài khoản không có quyền thao tác.");
       }
-      if (req.method !== "GET" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)
+      if (req.method !== "GET" && req.headers.origin && (!URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host))
         fail(403,"Nguồn yêu cầu không hợp lệ.");
       if(req.method==="POST" && url.pathname==="/api/pronunciation/recognize"){
         requireRole("student");
@@ -194,6 +209,8 @@ const server = http.createServer(async (req, res) => {
       const trialProvider=()=>process.env.LF_TRIAL_AI==="1"&&ai.credential()?ai.label:null;
       if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
         if(!trialProvider())fail(503,"AI học thử đang tắt. Bạn vẫn có thể luyện với bài mẫu.");
+        // Clearing cookies makes a new guest, so the paid AI quota is also limited per address.
+        if(!attempts.take("trial:"+clientAddress(req),30,3600000))fail(429,"Đã dùng hết lượt thử AI trong giờ này. Hãy thử lại sau.");
         const guest=guestKey(req,res),d=await body(req);
         const {coach}=await import("./backend/coach.js");
         const control=new AbortController();
@@ -268,15 +285,13 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && ["/api/auth/login","/api/auth/register"].includes(url.pathname)) {
         const data = await body(req);
         if (!data || typeof data !== "object") fail(400,"Thông tin tài khoản không hợp lệ.");
-        const key = req.socket.remoteAddress + url.pathname;
-        let limit = attempts.get(key);
-        if (!limit || limit.until <= Date.now()) {
-          limit = {count:0,until:Date.now()+attemptWindow};
-          attempts.set(key,limit);
-        }
-        if (limit.count >= 25) fail(429,"Đã thử quá nhiều lần. Vui lòng thử lại sau.");
-        limit.count++;
         const signingIn = url.pathname.endsWith("/login");
+        const address = clientAddress(req);
+        const limits = signingIn ?
+          [["login:"+address,150],["login:"+address+":"+String(data.email).trim().toLowerCase().slice(0,120),10]] :
+          [["register:"+address,25]];
+        for (const [key,max] of limits)
+          if (!attempts.take(key,max,attemptWindow)) fail(429,"Đã thử quá nhiều lần. Vui lòng thử lại sau 10 phút.");
         if(!signingIn && approval)fail(403,"Hoàn tất kiểm tra trình độ và gửi hồ sơ trước.");
         if(!signingIn && !allowed(data.invite))fail(403,"Mã mời không chính xác. Hãy hỏi người tổ chức.");
         const demo = signingIn && localTeam(req) && data.email === "admin" && data.password === "admin";
@@ -286,7 +301,8 @@ const server = http.createServer(async (req, res) => {
           throw error;
         });
         if (demo && account.role !== "admin") fail(403,"Tài khoản demo đã thay đổi vai trò.");
-        if (signingIn) limit.count--;
+        // Classmates who join together with a valid invitation do not use up each other's attempts.
+        if (signingIn || gated) for (const [key] of limits) attempts.refund(key);
         shared.end(token);
         res.setHeader("Set-Cookie",cookie(shared.start(account.id),28800));
         return json(res,200,{user:account});
@@ -435,6 +451,12 @@ const server = http.createServer(async (req, res) => {
     const relative = path.relative(root,file).split(path.sep).join("/");
     if(["js/domain/exam-bank.js","js/domain/placement-bank.js"].includes(relative.toLowerCase()))return json(res,404,{error:"Không tìm thấy tệp."});
     const permitted=/^(index\.html|404\.html|db\.json|(?:css|assets|js|pages)\/.+)$/.test(relative);
+    const lower=relative.toLowerCase();
+    const isSeed=["db.json","assets/data/db.json"].includes(lower);
+    const isCourse=["js/domain/grammar-course.js","js/domain/grammar-scenes.js"].includes(lower);
+    if(permitted&&!isSeed&&!isCourse&&!lower.endsWith(".html"))try{
+      return await files.sendFile(req,res,relative,url.searchParams.get("v"));
+    }catch(e){if(!["ENOTDIR","ENOENT","EISDIR"].includes(e.code))throw e;}
     let contents,code=200;
     if(permitted)try{contents=await readFile(file);}
     catch(e){if(!["ENOTDIR","ENOENT","EISDIR"].includes(e.code))throw e;}
@@ -445,7 +467,7 @@ const server = http.createServer(async (req, res) => {
       contents=await readFile(file);
     }
     // Keep the full seed inside the service. Public pages need only sample material.
-    if(["db.json","assets/data/db.json"].includes(relative.toLowerCase())){
+    if(isSeed&&code===200){
       const token=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
       const seed=JSON.parse(contents.toString());
       for(const k of ["users","assignments","submissions","quizResults","progressLogs","cardReviews","reviewPlans","personalWords","drafts","videoProgress"])seed[k]=[];
@@ -462,20 +484,24 @@ const server = http.createServer(async (req, res) => {
         delete item.ownerId;delete item.teacherId;
       }
       if(!member||member.role==="student")visibleCoursework(seed,shared.journey.caps(member));
-      contents=JSON.stringify(seed);
+      return await files.sendGenerated(req,res,JSON.stringify(seed),mime[".json"]);
     }
-    if(["js/domain/grammar-course.js","js/domain/grammar-scenes.js"].includes(relative.toLowerCase())){
+    if(isCourse&&code===200){
       const session=(req.headers.cookie||"").match(/(?:^|; *)lf_session=([a-f0-9]{64})(?:;|$)/)?.[1]||"";
       const member=shared.user(session);
       if(!member||member.role==="student"&&["off","maintenance"].includes(shared.journey.caps(member).grammar?.mode)){
         const open=!member&&!["off","maintenance"].includes(shared.journey.caps(null).grammar.mode);
         const samples=JSON.stringify(open?course.filter(item=>trialLessons.includes(item.id)):[]);
-        contents=relative.toLowerCase().endsWith("course.js")?
+        contents=lower.endsWith("course.js")?
           `export const course=${samples};export const trialLessons=${JSON.stringify(trialLessons)};`:
           `export const lessons=${samples};export const days=${JSON.stringify(days)};export ${timeline.toString()}`;
       }
+      return await files.sendGenerated(req,res,contents,mime[".js"]);
     }
+    let head="";
     if (file.endsWith(".html")) {
+      const base=req.url.startsWith("/lingflow/")?"/lingflow":"";
+      ({html:contents,head}=await files.versionPage(contents.toString(),path.relative(root,file).split(path.sep).join("/"),base));
       if(process.env.LF_LIVE_PREVIEW==="1"&&process.env.LF_HOSTED!=="1"&&process.env.HOST==="127.0.0.1"&&req.socket.remoteAddress==="127.0.0.1"){
         contents=contents.toString().replace("<head>",'<head><script defer src="/js/live-preview.js"></script>');
       }
@@ -502,13 +528,12 @@ const server = http.createServer(async (req, res) => {
       contents=contents.toString().replace("<head>", `<head><meta name="lf-clock" content="${Date.now()}"><meta name="lf-member" content="${profile}">`);
       }
     }
-    if (file.endsWith(".html")) contents = contents.toString().replace("<head>", '<head><meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
-
-    res.writeHead(code, { "Cache-Control": "no-store", "Content-Type": mime[path.extname(file)] || "application/octet-stream", "X-Content-Type-Options": "nosniff" });
-    res.end(req.method === "HEAD" ? undefined : contents);
+    contents=contents.toString().replace("<head>",()=>'<head>'+head+'<meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
+    await files.sendPage(req,res,contents,code);
   } catch (error) {
     if(res.headersSent||res.destroyed)return res.destroy();
     const status=error.status || (error.code==="ENOENT"?404:error instanceof URIError?400:500);
+    if(status>=500&&!error.status)report(error,res);
     json(res,status,{error:error.status?error.message:status===404?"Không tìm thấy tệp.":status===400?"Liên kết không hợp lệ.":"Máy chủ đang bận. Vui lòng thử lại."});
   }
 });
@@ -520,6 +545,8 @@ for (const signal of ["SIGTERM","SIGINT"]) process.once(signal,()=>{
   server.close();
   server.closeIdleConnections();
 });
+// The studio page waits six minutes for a 100 MB upload. Node would cut it off after five.
+server.requestTimeout = 370000;
 state = await loadState();
 const host = process.env.HOST || "127.0.0.1";
 server.listen(port, host, () => console.log(`LinguaFlow: http://${host}:${server.address().port}`));

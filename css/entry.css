@@ -9,6 +9,7 @@ html[data-surface=dark] body.entry{--fg:#ecf4ff;--ink:#bacde6;--paper:#162640;--
 .entry :is(button,input,select,textarea,.button){font:inherit;font-weight:650;border-radius:14px;border:1px solid var(--edge);background:var(--paper);color:var(--fg);padding:11px 18px;min-height:46px;max-width:100%;box-shadow:none;white-space:normal}
 .entry :is(button,a){cursor:pointer;text-decoration:none;transition:box-shadow .2s,transform .2s}
 .entry a{color:var(--accent);font-weight:750}
+.entry #mode{display:grid;place-items:center;width:46px;padding:0}
 .entry :is(button,.button):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 16px var(--shade);border-color:var(--accent)}
 .entry :is(button,.button).primary{background:#2155d7;border-color:#2155d7;color:white;box-shadow:0 4px 0 #123998}
 .entry :disabled{opacity:.58;cursor:default}
@@ -16,7 +17,7 @@ html[data-surface=dark] body.entry{--fg:#ecf4ff;--ink:#bacde6;--paper:#162640;--
 .entry main:focus,#problem:focus{outline:0}
 .entry :is(p,small){color:var(--ink)}
 .entry h1,.entry h2,.entry h3{color:var(--fg);line-height:1.25;letter-spacing:-.035em;margin:.7em 0 .5em;font-weight:800}
-.entry h1{font-size:clamp(1.8rem,3.9vw,3.45rem)}
+.entry h1{font-size:clamp(1.7rem,2.9vw,2.6rem)}
 .entry h2{font-size:clamp(1.3rem,2.3vw,1.75rem)}
 .entry .panel{border:1px solid var(--edge);border-radius:28px;padding:clamp(18px,3.2vw,42px);background:var(--paper);box-shadow:0 15px 40px -24px var(--shade)}
 .entry .stage{display:grid;align-items:center;grid-template-columns:1.3fr 1fr;gap:28px;padding:clamp(22px,5vw,64px)}
@@ -166,9 +167,8 @@ html:not([data-surface=dark]) body.entry{
 .entry #report .between{gap:18px}
 .entry header #back,.entry :is(button,.button).primary{border-radius:32px}
 .entry #back{padding:8px 16px;background:var(--paper);border:1px solid var(--edge)}
-.entry :is(button,.button).primary{background:#0c1b4c;box-shadow:0 0 0 3px #10225015}
-.entry :is(button,.button).primary:hover:not(:disabled){background:#235fda}
-html[data-surface=dark] .entry :is(button,.button).primary{background:#244fc7}
+.entry :is(button,.button).primary{background:#2458df;border-color:#2458df;box-shadow:0 3px 0 #1b46b8}
+.entry :is(button,.button).primary:hover:not(:disabled){background:#1b46b8}
 @media(max-width:480px){.entry header #back{padding:7px 10px}.entry header{gap:8px}.entry nav{margin-left:auto}}
 
 .entry .reader-sky{padding:24px clamp(20px,4vw,54px);background:#eaf2ff url(../assets/images/home/azure-wave.svg) center/100% 100% no-repeat;border:1px solid #cdddfc;border-radius:28px;color:#091848}
@@ -185,7 +185,7 @@ html[data-surface=dark] .entry :is(button,.button).primary{background:#244fc7}
   padding:clamp(22px,3vw,40px);border:1px solid #c6daf9;border-radius:28px;
   color:#0a1846;background:linear-gradient(100deg,#eaf2fffa 8%,#eaf2ffd9 47%,#eaf2ff12 83%),url(../assets/images/home/azure-wave.svg) center/100% 100% no-repeat,#eaf2ff
 }
-.entry :is(.entry-banner,.reader-sky,.trial-front,.stage.panel) h1{color:#0a1846;line-height:1.15;font-size:clamp(30px,4.1vw,54px);letter-spacing:-.045em;margin:10px 0}
+.entry :is(.entry-banner,.reader-sky,.trial-front,.stage.panel) h1{color:#0a1846;line-height:1.15;font-size:clamp(26px,2.9vw,42px);letter-spacing:-.045em;margin:10px 0}
 .entry :is(.entry-banner,.trial-front,.reader-sky,.stage.panel) .pill{background:#c9ff4c;color:#0a1846;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);padding:6px 20px;border-radius:0;font-weight:800}
 .entry :is(.entry-banner,.reader-sky,.trial-front,.stage.panel) :is(p,small,a:not(.button)){color:#1c3b76}
 .entry .entry-banner{margin-bottom:12px}

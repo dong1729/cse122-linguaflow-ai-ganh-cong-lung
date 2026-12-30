@@ -167,8 +167,11 @@ export function coursework(db) {
               if(value.opensAt&&!(Date.parse(value.opensAt)<Date.parse(value.dueAt)))error("Giờ mở phải trước hạn nộp.");
               if(old&&s.submissions.some(r=>r.assignmentId===old.id)&&old.type!==value.type)error("Không đổi kỹ năng khi đã có bài nộp.");
               if(!old&&s.assignments.some(r=>r.teacherId===user.id&&r.title===value.title&&r.dueAt===value.dueAt&&r.status==="active"&&r.studentIds.some(id=>value.studentIds.includes(id))))error("Đã giao bài này cho người học cùng thời hạn.");
-              for(const id of value.studentIds) if(!db.prepare("SELECT id FROM accounts WHERE id=? AND role='student' AND COALESCE(status,'active')='active'").get(id)) error("Sinh viên không tồn tại.");
-              if(value.resourceId&&!s[value.resourceType]?.some(r=>r.id===value.resourceId&&r.status==="active")) error("Học liệu không khả dụng.");
+              // Sinh viên đã được giao rồi mới bị khóa thì giữ lại, để giảng viên còn sửa được bài.
+              for(const id of value.studentIds) if(!old?.studentIds.includes(id)&&!db.prepare("SELECT id FROM accounts WHERE id=? AND role='student' AND COALESCE(status,'active')='active'").get(id)) error("Sinh viên không tồn tại.");
+              // Học liệu lưu trữ sau khi giao thì vẫn giữ được, chỉ cấm gắn mới.
+              const sameResource=old&&old.resourceId===value.resourceId&&old.resourceType===value.resourceType;
+              if(value.resourceId&&!sameResource&&!s[value.resourceType]?.some(r=>r.id===value.resourceId&&r.status==="active")) error("Học liệu không khả dụng.");
               if(s.submissions.some(r=>r.assignmentId===old?.id&&!value.studentIds.includes(r.studentId))) error("Không bỏ sinh viên đã nộp.");
               value.teacherId=old?.teacherId||user.id;
             } else value.ownerId=old?.ownerId||user.id;

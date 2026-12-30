@@ -5,6 +5,9 @@ export const SKILLS = {
   speaking: "Nói",
   writing: "Viết",
 };
+// Máy chủ không gửi tài khoản đã khóa cho giảng viên, nên tên có thể không còn.
+export const studentName = (db, id) =>
+  db.users.find((u) => u.id === id)?.name || `Tài khoản đã khóa #${id}`;
 export const mean = (values) =>
   values.length
     ? Math.round((values.reduce((s, n) => s + n, 0) / values.length) * 10) / 10
@@ -61,11 +64,9 @@ export function classOverview(db, teacherId, now = new Date()) {
     const missing = own.filter(
       (a) => !submitted.some((s) => s.assignmentId === a.id),
     );
+    // Hạn lúc nộp nằm trong brief: giảng viên sửa hạn sau đó không đổi nhãn nộp muộn.
     const late = submitted.filter((s) =>
-      isLate(
-        s,
-        own.find((a) => a.id === s.assignmentId),
-      ),
+      isLate(s, s.brief || own.find((a) => a.id === s.assignmentId)),
     );
     const skills = skillsFor(db, student.id, teacherId),
       weak = skills.filter((s) => s.score !== null && s.score < 5);

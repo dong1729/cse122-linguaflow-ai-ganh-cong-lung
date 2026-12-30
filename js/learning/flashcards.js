@@ -8,6 +8,8 @@ import {
   busy,
   textarea,
   celebrate,
+  icon,
+  dateTime,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
 import { flashcardFace } from "../components/learning-views.js";
@@ -92,9 +94,8 @@ export function flashcards(ctx) {
         description: "Chọn bộ từ, lật thẻ và đánh giá mức ghi nhớ để lên lịch ôn tiếp.",
         detail: "Space để lật thẻ · Phím 1–4 để đánh giá",
       }) +
-      `<section class="srs-summary card mb" id="fc-srs-bar" aria-live="polite"></section>
-      <div class="srs-deck-pills mb" id="fc-decks" role="group" aria-label="Chọn nhanh bộ từ"></div>
-      <div class="toolbar">
+      // Thẻ học đứng ngay dưới bộ lọc; số liệu và danh sách bộ từ xem sau.
+      `<div class="toolbar">
         <input id="fc-search" aria-label="Tìm từ" placeholder="Tìm từ hoặc nghĩa…">
         <select id="fc-set" aria-label="Bộ từ">
           <option value="">Tất cả bộ từ</option>
@@ -108,7 +109,14 @@ export function flashcards(ctx) {
         </select>
       </div>
       <div class="study-layout">
-        <section class="card" id="fc-study"></section>
+        <div class="stack">
+          <section class="card" id="fc-study"></section>
+          <section class="card" aria-labelledby="fc-decks-title">
+            <h2 id="fc-decks-title">Tiến độ và bộ từ</h2>
+            <div class="srs-summary" id="fc-srs-bar" aria-live="polite"></div>
+            <div class="srs-deck-pills" id="fc-decks" role="group" aria-label="Chọn nhanh bộ từ"></div>
+          </section>
+        </div>
         <aside class="stack">
           <section class="card">
             <h2>Nghe phát âm</h2>
@@ -224,6 +232,7 @@ export function flashcards(ctx) {
         currentId = null;
         resetCardExercise();
         show();
+        $(".toolbar", root).scrollIntoView({ block: "start" });
       };
     });
 
@@ -340,11 +349,11 @@ export function flashcards(ctx) {
 
     return `<div class="row between">
         <div class="row">${sourceBadge}<span class="badge ${tag.tone}">${esc(tag.label)}</span><span class="badge gray">${cards.length} thẻ trong lượt</span></div>
-        <span class="small muted">${review?.nextReviewAt ? `Ôn tiếp: ${new Date(review.nextReviewAt).toLocaleString("vi-VN")}` : "Từ mới"}</span>
+        ${studyMode === "type" && !typeResult ? "" : `<button type="button" class="btn sm" id="fc-speak">${icon("volume")} Nghe</button>`}
       </div>
       ${modeTabs}
       ${stage}
-      <p class="center small muted">Chọn mức ghi nhớ để cập nhật lịch ôn SRS. Đây là bộ lập lịch quy tắc đơn giản.</p>
+      <p class="center small muted">${studyMode === "flip" && !back ? "Lật thẻ, rồi chọn mức ghi nhớ để lên lịch ôn." : "Bạn nhớ từ này đến mức nào?"}${review?.nextReviewAt ? ` Lịch hiện tại: ${dateTime(review.nextReviewAt)}.` : ""}</p>
       <div class="rating-grid">${RATINGS.map((r, i) => {
         const next = schedule(review || {}, r);
         return `<button class="btn rating ${r}" data-rating="${r}" ${studyMode==="flip"&&!back?"disabled":""}><strong>${i + 1} · ${["Quên","Khó","Nhớ","Dễ"][i]}</strong><small>${r === "again" ? "10 phút" : `${next.intervalDays} ngày`}</small></button>`;
@@ -367,7 +376,7 @@ export function flashcards(ctx) {
       currentId=null;
       const upcoming=[...db.cardReviews.map(r=>({...db.flashcards.find(c=>c.id===r.cardId),...r})),...db.personalWords]
         .filter(r=>round.has(sense(r))&&r.nextReviewAt).map(r=>Date.parse(r.nextReviewAt)).filter(Number.isFinite);
-      const date=upcoming.length?new Date(Math.min(...upcoming)).toLocaleString("vi-VN"):"Đang cập nhật";
+      const date=upcoming.length?dateTime(Math.min(...upcoming)):"Đang cập nhật";
       const learned=[...round.values()].filter(x=>x==="good"||x==="easy").length;
       $("#fc-study").innerHTML=`<section class="card" tabindex="-1" id="round-recap"><p class="eyebrow">Tổng kết lượt ôn</p><h2>Đã ôn ${round.size} thẻ</h2><p>${learned} thẻ đã nhớ · ${round.size-learned} thẻ cần luyện thêm</p><p>Ôn tiếp sớm nhất · ${esc(date)}</p><button class="btn primary" id="round-next">Tiếp tục ôn</button> <a class="btn" href="student-dashboard.html">Hôm nay</a></section>`;
       $("#fc-player").replaceChildren();
@@ -500,6 +509,8 @@ export function flashcards(ctx) {
       label: card.word,
     });
 
+    if ($("#fc-speak")) $("#fc-speak").onclick = () => player.play();
+
     mountAI($("#fc-ai"), {
       title: "AI-1 · Từ vựng theo ngữ cảnh",
       getInput: () => ({
@@ -587,7 +598,7 @@ export function flashcards(ctx) {
       ? rows
           .map(
             (w) =>
-              `<div class="task"><div class="task-main"><div class="row between"><strong>${esc(w.word)}</strong><button type="button" class="btn sm" data-focus-personal="${w.id}">Ôn thẻ</button></div><p>${esc(w.meaning)}</p><small>${w.nextReviewAt ? `Ôn tiếp: ${new Date(w.nextReviewAt).toLocaleString("vi-VN")}` : "Cần ôn"}</small></div></div>`,
+              `<div class="task"><div class="task-main"><div class="row between"><strong>${esc(w.word)}</strong><button type="button" class="btn sm" data-focus-personal="${w.id}">Ôn thẻ</button></div><p>${esc(w.meaning)}</p><small>${w.nextReviewAt ? `Ôn tiếp: ${dateTime(w.nextReviewAt)}` : "Cần ôn"}</small></div></div>`,
           )
           .join("")
       : empty(

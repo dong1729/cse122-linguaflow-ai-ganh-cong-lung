@@ -201,6 +201,14 @@
 - Figma — Share hiển thị Anyone can view. [Prototype](https://www.figma.com/proto/k4KVjsjVuRT9DmhxkHLfgc/LinguaFlow?page-id=21-2&node-id=122-2&starting-point-node-id=122%3A2&scaling=scale-down) dùng bản sao 16 màn mobile, 4 vai trò và 72 liên kết điều hướng đã đối chiếu đích. Đã mở màn chọn vai trò, cập nhật mốc 1 trên LMS.
 - Nhóm kiểm chứng — Đây là review có AI hỗ trợ theo yêu cầu SV1. Thử cảm ứng trên điện thoại thật, đối chiếu ảnh và bổ sung OBS riêng. Không ghi nhận phê duyệt cá nhân thay sinh viên.
 
+<a id="prompt-161"></a>
+## Prompt 161 · 30/12/2026 09:53:53 +0700 (thời điểm ghi) · Đồng bộ giao diện, rút gọn thao tác
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — phần frontend kiểm tra lại toàn bộ web để các trang có chủ đề đồng bộ, dễ nhìn để học, người học dễ thao tác giảm bớt các thao tác rườm ra, tối ưu
+- AI đã làm — Mở 41 trang ở 1440 px, 390 px và nền tối. Sửa trang Phát âm bị lỗi khi thẻ không có cấp độ, đồng hồ Phòng tự học khó đọc, hình Lumi đè chữ. Dùng một màu nút chính #2458df. Trắc nghiệm mở bằng một lần bấm, bài cần làm và cần chấm mở sẵn, thẻ từ vựng lên đầu trang.
+- Kết quả — npm test 293/293. Đạt các kịch bản shared-coursework, acceptance, grammar-cms, arrival, study-campus, sidebar, classroom, learn, goal. Kịch bản entry báo 400 thay vì 403 ở dòng 70, giống hệt trên dev trước khi sửa.
+- Nhóm kiểm chứng — Phú tự đi qua một đề trắc nghiệm, một lượt thẻ và một bài nộp trên điện thoại thật, giải thích isWide() và showDetail() trong js/ui.js.
+
 <a id="prompt-155"></a>
 ## Prompt 155 · 28/12/2026 20:31:58 +0700 (thời điểm ghi) · LF-M2-02 · T01–T05
 
@@ -218,3 +226,37 @@
 - AI (Claude) đã làm — Đặt lịch rà soát 06:00, 14:00, 22:00 trên máy của Phú. Tìm nguyên nhân lỗi tràn ngang lúc có lúc không ở màn báo lỗi 390 px: địa chỉ tệp dài trong .error-note không xuống dòng. Sửa ở commit 13c6796, kiểm thử tách commit riêng. Gộp thử dev vào nhánh PR 6 trên máy, chưa đẩy được vì GitHub yêu cầu quyền workflow.
 - Kết quả — Kịch bản shared-coursework thất bại trên CSS cũ, đạt 6 lần liên tiếp trên CSS mới.
 - Nhóm kiểm chứng — Chặn tải js/modules/teacher.js trong DevTools ở 390 px rồi xem thông báo lỗi; giải thích overflow-wrap.
+
+<a id="prompt-157"></a>
+## Prompt 157 · 29/12/2026 23:11:03 +0700 (thời điểm ghi) · Màn giảng viên T01, T02, T04, T05
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — cập nhật tiếp commit với các thứ cho tôi
+- Cách hiểu — Rà soát tiếp từ dev mới nhất (sau khi PR 6 và PR 17 đã gộp), sửa lỗi thật, mỗi lỗi một commit, đẩy lên feature/sv2-teacher.
+- AI (Claude) đã làm — Sửa 4 lỗi đã tái hiện: nhãn nộp muộn ở Tổng quan tính sai sau khi sửa hạn (96baa5a); sửa thẻ làm thẻ rời bộ từ đã lưu trữ (b107f2f); gia hạn bài giao làm mất học liệu đã lưu trữ (4fd29b0); không lưu được bài giao khi sinh viên đã nộp bị khóa tài khoản, tên bị để trống (f050b2b). Thêm 3 kiểm thử Node và kịch bản tests/browser/teacher-edits.cjs.
+- Kết quả — Windows, Node 26: npm test 296/296 đạt; teacher-edits.cjs đạt 5/5 trên mã mới, trên dev cũ có 4 kiểm tra thất bại; shared-coursework.cjs đạt. Kịch bản mới chưa chạy trong CI vì chưa thêm vào workflow. Nhãn nộp muộn chỉ kiểm bằng kiểm thử Node.
+- Nhóm kiểm chứng — Phú lưu trữ một bộ từ rồi sửa thẻ, gia hạn bài giao có bộ từ đó; giải thích vì sao dùng brief.dueAt và vì sao máy chủ chỉ nới điều kiện cho sinh viên, học liệu đã có sẵn trong bài. SV1 review PR.
+
+<a id="prompt-158"></a>
+## Prompt 158 · 30/12/2026 09:11:53 +0700 (thời điểm ghi) · Thông tin tác giả commit
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — “hãy xóa tên m đi tất  cả tên của m 1 là để tên tao 2 là m xóa tên m đi”; “đổi tên claude thành tên t”
+- Cách hiểu — Bỏ dòng đồng tác giả Claude ở commit của Phú, commit chỉ đứng tên luuphamxuanphu-dotcom. Phần khai báo dùng AI trong tài liệu vẫn giữ.
+- AI (Claude) đã làm — Tạo lại 6 commit của PR 23 trên nhánh feature/sv2-teacher-fixes với cùng nội dung mã, bỏ dòng đồng tác giả, và cập nhật mã commit ở Prompt 157. Không force push. 17 commit đã nằm trong dev và main còn dòng này vì cần viết lại lịch sử chung.
+- Nhóm kiểm chứng — Phú và SV1 quyết định có viết lại lịch sử dev và main hay không.
+
+<a id="prompt-159"></a>
+## Prompt 159 · 30/12/2026 09:20:01 +0700 (thời điểm ghi) · Rà soát định kỳ · PR 24
+
+- Nguồn — Lượt rà soát tự động theo lịch Phú đã đặt ở Prompt 156, không phải prompt gõ trực tiếp.
+- AI (Claude) đã làm — Kiểm tra dev và PR 24, tái hiện rồi sửa 3 lỗi: Tổng quan sinh viên gắn nhãn nộp muộn sai sau khi giảng viên rút hạn (d8f2da0); sửa bộ từ làm đổi chủ đề khi chủ đề đã lưu trữ (2cc39b7); sửa bài video bị lỗi tương tự (ac6cf30). Thêm 1 kiểm thử Node và 3 kiểm tra trình duyệt.
+- Kết quả — Windows, Node 26: npm test 297/297 đạt; teacher-edits.cjs 8/8 đạt, trên mã cũ có 3 kiểm tra mới thất bại; shared-coursework.cjs đạt. 7 màn giảng viên và sinh viên ở 390 và 1440 px, sáng và tối: không tràn ngang, không lỗi JavaScript.
+- Nhóm kiểm chứng — Admin lưu trữ một chủ đề, giảng viên sửa bộ từ và video thuộc chủ đề đó; rút hạn một bài đã nộp rồi xem Tổng quan sinh viên. Phú giải thích topicChoices() và sub.brief. Chưa thử trên điện thoại thật.
+
+<a id="prompt-160"></a>
+## Prompt 160 · 30/12/2026 09:52:04 +0700 (thời điểm ghi) · Rà soát backend trước khi đưa lên máy chủ
+
+- Người dùng (PHAM XUAN PHU) · Nguyên văn — kiểm tra lại toàn bộ backend, chuẩn bị kiểm tra lại tất cả lỗi trước khi đẩy lên sever hoàn thiện lại cho dự án vẫn chạy tốt nhưng tối ưu về dung lượng tải web, update thêm các phần bạn cho là nên sửa, chưa được tốt
+- AI (Claude) đã làm — Đọc toàn bộ backend. Thêm nén, ETag và địa chỉ có mã nội dung (backend/static-files.js); nén lại 8 ảnh. Sửa: giới hạn đăng nhập gộp cả lớp khi đứng sau HTTPS; dữ liệu null hoặc Origin sai gây lỗi 500; tải video chậm giữ chỗ xử lý của người khác; AI học thử và gợi ý chưa giới hạn; lỗi máy chủ không có nhật ký; video mẫu không hỗ trợ khoảng byte cho Safari.
+- Kết quả — Linux, Node 22: npm test 304/304 đạt. 30 màn theo 4 vai trò không có lỗi JavaScript hoặc HTTP. Tổng quan sinh viên lần đầu từ 1857 KB còn 753 KB, lần sau từ 1772 KB còn 41 KB. 40 học viên mở cùng lúc trên máy thử: không có lỗi.
+- Chưa kiểm — Docker đầy đủ, Whisper, dịch Anh–Việt, YouTube, AI thật và gửi email thật; Safari thật; máy Arm của Oracle.
+- Nhóm kiểm chứng — Phú mở DevTools, thẻ Network, tải một trang hai lần và so dung lượng; giải thích ETag, import map và vì sao db.json phải là private. SV1 review PR.
