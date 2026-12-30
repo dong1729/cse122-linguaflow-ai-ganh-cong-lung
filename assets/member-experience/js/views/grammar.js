@@ -262,7 +262,7 @@ LF.views.grammar = (function () {
             note: point.quiz.explain,
             route: "grammar"
           });
-          LF.ui.sfx("bad");
+          LF.ui.sfx("wrong");
         }
         paint();
         return;
