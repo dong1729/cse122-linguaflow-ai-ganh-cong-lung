@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {activity,describe} from "../js/domain/admin-metrics.js";
+import {activity,contentCounts,describe} from "../js/domain/admin-metrics.js";
 
 const now=Date.parse("2026-12-31T00:00:00Z"),ago=days=>new Date(now-days*86400000).toISOString();
 const db={
@@ -28,4 +28,10 @@ test("Hoạt động mới nhất đứng đầu và không đổi thứ tự d�
   assert.deepEqual(quiz.rows.map(r=>r.id),[2,1]);
   assert.deepEqual(submitted.rows.map(r=>r.id),[4,3]);
   assert.deepEqual(db.quizResults.map(r=>r.id),[1,2]);
+});
+
+test("Thẻ từ đang học vẫn tính là hoạt động", () => {
+  const rows=["new","review","remembered","archived"].map(status=>({status}));
+  assert.deepEqual(contentCounts("flashcards",rows),{total:4,active:3,archived:1});
+  assert.deepEqual(contentCounts("quizzes",[{status:"active"},{status:"draft"},{status:"archived"}]),{total:3,active:1,archived:1});
 });
