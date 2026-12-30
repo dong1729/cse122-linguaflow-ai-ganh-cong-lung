@@ -256,7 +256,9 @@ LF.views.speaking = (function () {
     draw(root);
   }
 
+  let stopTimer;
   function startRecording(root) {
+    clearTimeout(stopTimer);
     LF.speech.stop();
     if (!LF.speech.recognitionAvailable()) {
       return manual(root, "Thiết bị chưa hỗ trợ nhận giọng. Hãy tự đọc rồi gõ câu vừa nói.");
@@ -295,7 +297,7 @@ LF.views.speaking = (function () {
     if (state.rec) {
       try { state.rec.stop(); } catch (e) {}
       state.rec = null;
-      setTimeout(() => { if (state.phase === "recording") scoreSentence(root, state.interim || ""); }, 400);
+      stopTimer = setTimeout(() => { if (state.phase === "recording") scoreSentence(root, state.interim || ""); }, 1500);
     } else if (state.phase === "recording") {
       scoreSentence(root, state.interim || "");
     }

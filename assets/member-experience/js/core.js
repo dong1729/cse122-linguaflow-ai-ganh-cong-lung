@@ -864,7 +864,8 @@ LF.speech = (function () {
           if (e.results[i].isFinal) finalText += t + " ";
           else interim += t;
         }
-        if (opts.onInterim) opts.onInterim(interim);
+        // Gửi cả phần đã chốt, nếu không chữ vừa nhận sẽ biến mất khỏi màn hình.
+        if (opts.onInterim) opts.onInterim((finalText + interim).trim());
       };
       const session=recog;
       recog.onerror = (e) => {
