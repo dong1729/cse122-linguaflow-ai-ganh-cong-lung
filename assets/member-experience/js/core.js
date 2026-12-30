@@ -174,9 +174,9 @@ LF.store = (function () {
     if (!p) return;
     const today = LF.util.todayKey();
     if (p.today !== today) {
+      const gap = Math.round((Date.parse(today) - Date.parse(p.today)) / 864e5);
       p.today = today;
       // Phần tử cuối là hôm nay: dời trái đúng số ngày đã qua, kể cả những ngày không mở web.
-      const gap = Math.round((Date.parse(today) - Date.parse(p.today)) / 864e5);
       const shift = LF.util.clamp(gap || 1, 1, 7);
       p.week = (p.week || []).concat(Array(shift).fill(0)).slice(-7);
       p.dailyXp = 0;
