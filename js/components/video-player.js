@@ -136,11 +136,11 @@ export function transcriptMarkup(lesson) {
       (s, i) => {
         let wordIndex = 0;
         return (
-        `<article class="video-cue" data-cue="${i}"><button class="cue-time" data-seek="${i}" aria-label="Nghe câu ${i + 1}">${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}</button><div><p lang="en">${s.text
+        `<article class="video-cue" data-cue="${i}"><button type="button" class="cue-time" data-seek="${i}" aria-label="Nghe câu ${i + 1}">${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}</button><div><p lang="en">${s.text
           .split(/([A-Za-z]+(?:['’-][A-Za-z]+)*)/g)
           .map((w) =>
             transcriptWords(w).length && w === transcriptWords(w)[0]
-              ? `<button class="transcript-word" data-video-word="${esc(w)}" data-word-index="${wordIndex++}">${esc(w)}</button>`
+              ? `<button type="button" class="transcript-word" data-video-word="${esc(w)}" data-word-index="${wordIndex++}">${esc(w)}</button>`
               : esc(w),
           )
           .join(
