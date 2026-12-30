@@ -348,6 +348,7 @@ function mountAISettings(root){
     const buttons=panel.querySelectorAll("button,select,input");
     const error=find("[data-error]");
     error.textContent="";
+    const pressed=document.activeElement;
     const payload=action==="refresh"?undefined:action==="enable"?{action,vendor:select.value,key:key.value.trim()}:{action};
     key.value="";
     buttons.forEach(b=>b.disabled=true);
@@ -359,6 +360,8 @@ function mountAISettings(root){
     }finally{
       buttons.forEach(b=>b.disabled=false);
       find("[data-action=remove]").disabled=!saved?.managed;
+      // Các ô bị khóa lúc chờ nên mất tiêu điểm. Chỉ trả lại nếu người dùng chưa chuyển sang chỗ khác.
+      if(panel.contains(pressed)&&document.activeElement===document.body)(pressed.disabled?find("[data-action=enable]"):pressed).focus();
     }
   }
   panel.querySelectorAll("button").forEach(b=>b.onclick=()=>act(b.dataset.action));
