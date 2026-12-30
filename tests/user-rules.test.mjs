@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {checkAccess,hasHistory} from "../js/domain/user-rules.js";
+import {checkAccess,cleanUser,hasHistory} from "../js/domain/user-rules.js";
 
 const user=(id,role,status="active")=>({id,name:"Người "+id,email:`u${id}@example.test`,role,status});
 const data=(extra={})=>({users:[user(1,"admin"),user(2,"teacher"),user(3,"student"),user(4,"student")],
@@ -31,4 +31,13 @@ test("Có lịch sử thì không đổi vai trò, chưa có thì đổi đượ
   assert.doesNotThrow(()=>checkAccess(db,1,db.users[3],{...db.users[3],role:"teacher"}));
   assert.doesNotThrow(()=>checkAccess(db,1,db.users[2],{...db.users[2],status:"disabled"}));
   assert.doesNotThrow(()=>checkAccess(db,1,{},{role:"teacher",status:"active"}));
+});
+
+test("Tên và email được chuẩn hóa, lỗi nêu đúng ô", () => {
+  const {users}=data();
+  assert.deepEqual(cleanUser(users,null,{name:"  An  ",email:" An@Example.TEST ",role:"student"}),{name:"An",email:"an@example.test",role:"student"});
+  assert.throws(()=>cleanUser(users,null,{name:" A ",email:"an@example.test"}),{field:"name"});
+  assert.throws(()=>cleanUser(users,null,{name:"An",email:"U2@example.test"}),{field:"email",message:/đã tồn tại/});
+  assert.throws(()=>cleanUser(users,null,{name:"An",email:"a@b"}),{field:"email",message:/tên miền/});
+  assert.doesNotThrow(()=>cleanUser(users,2,{name:"An",email:"u2@example.test"}));
 });
