@@ -64,6 +64,15 @@ function replace(pack){
 function lines(){
   $("#numbers").textContent=$("#json").value.split("\n").map((_,i)=>i+1).join("\n");
 }
+// Trang mở qua http trong mạng lớp không có navigator.clipboard, nên có cách sao chép dự phòng.
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return}catch{/* Dùng cách bên dưới. */}
+  const box=document.createElement("textarea");
+  box.value=text;document.body.append(box);box.select();
+  const done=document.execCommand("copy");
+  box.remove();
+  if(!done)throw Error("Trình duyệt chưa cho sao chép. Hãy cấp quyền bộ nhớ tạm rồi thử lại.");
+}
 async function boot(){
   await call("list");
   show(`<div class="stack"><div class="entry-banner"><span class="pill">Xưởng Lumi · Nhập từ AI</span><h1>Thiết kế bộ sưu tập</h1><p>Chỉ dùng hình gốc có sẵn. Xem thử không trừ xu.</p></div>
@@ -86,7 +95,7 @@ async function boot(){
   on("#example",()=>replace(example));
   on("#format",()=>fill(parse($("#json").value)));
   on("#copy",async el=>{
-    await navigator.clipboard.writeText(`Hãy tạo một gói LinguaFlow theo ý tưởng ${$("#idea").value} cho linh vật Lumi. Chỉ trả về một JSON hợp lệ, không kèm Markdown. Tuân thủ schema được đính kèm. Chỉ dùng assetId, điểm neo, màu, lớp và hiệu ứng đã hỗ trợ. Giữ mặt, mắt, tai nghe và cánh rõ ràng. Đảm bảo chữ tiếng Việt đọc được ở sáng và tối. Ưu tiên mode lắp ghép để dán là xem được. Không bịa tài nguyên. Nếu cần thêm hình, trả danh sách tài nguyên còn thiếu theo mẫu yêu cầu tệp trước khi tạo gói cuối.\n${json({schema,assets})}`);
+    await copyText(`Hãy tạo một gói LinguaFlow theo ý tưởng ${$("#idea").value} cho linh vật Lumi. Chỉ trả về một JSON hợp lệ, không kèm Markdown. Tuân thủ schema được đính kèm. Chỉ dùng assetId, điểm neo, màu, lớp và hiệu ứng đã hỗ trợ. Giữ mặt, mắt, tai nghe và cánh rõ ràng. Đảm bảo chữ tiếng Việt đọc được ở sáng và tối. Ưu tiên mode lắp ghép để dán là xem được. Không bịa tài nguyên. Nếu cần thêm hình, trả danh sách tài nguyên còn thiếu theo mẫu yêu cầu tệp trước khi tạo gói cuối.\n${json({schema,assets})}`);
     el.textContent="Đã sao chép";
   });
   on("#export",()=>{
