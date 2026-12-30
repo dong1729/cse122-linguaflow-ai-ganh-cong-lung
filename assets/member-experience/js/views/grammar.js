@@ -148,7 +148,7 @@ LF.views.grammar = (function () {
         </div>
         <div class="result-actions">
           <button class="btn btn-primary" data-review-know>${LF.icon("check")} Nhớ rồi — gỡ khỏi sổ</button>
-          <button class="btn btn-ghost" data-review-next>${LF.icon("clock")} Ôn lại sau</button>
+          <button class="btn btn-ghost" data-review-next>${LF.icon("clock")} Ôn lại ngày mai</button>
         </div>
       </div>`;
   }
@@ -189,6 +189,7 @@ LF.views.grammar = (function () {
     const r = state.review;
     if (!r) return;
     if (done) LF.store.removeMistake(r.queue[r.i]);
+    else LF.store.deferMistake(r.queue[r.i], 1);
     r.i += 1;
     r.revealed = false;
     if (r.i >= r.queue.length) {
