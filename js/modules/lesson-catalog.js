@@ -226,6 +226,8 @@ export function mountLessonCatalog(host, { db }) {
     else if(remove||target.hasAttribute("data-reset"))searchInput.focus({preventScroll:true});
   });
   let composing=false;
+  // Nút × của ô tìm chỉ phát sự kiện "search", không gửi biểu mẫu.
+  searchInput.addEventListener("search",()=>{if(!searchInput.value&&filters.query)searchInput.form.requestSubmit()});
   searchInput.oncompositionstart=()=>{composing=true};
   searchInput.oncompositionend=()=>{composing=false};
   host.querySelector("[data-search]").addEventListener("submit", (event) => {

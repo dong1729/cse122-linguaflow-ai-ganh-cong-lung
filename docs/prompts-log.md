@@ -309,6 +309,6 @@
 ## Prompt 172 · 30/12/2026 23:04 +0700 (ghi nhận) · Mốc 4 · Rà soát khu tự học
 
 - Nguyên văn — "commit tài khoản tôi tiếp đi", sau đó "làm sao chạy cho tôi càng nhiều commit từ giờ đến 11h10".
-- AI (Claude) — Đọc khu tự học của sinh viên và sửa lỗi trên nhánh `feature/sv2-luyen-tap-3012` nối tiếp PR 34, mỗi lỗi một commit. Nhóm lỗi chính: biểu đồ tuần dời sai chiều, thưởng tuần nhận lại mỗi ngày, mốc ngày theo múi giờ của máy, mất phần đã nhận giọng, nháp viết bị ghi đè, thông báo nêu số liệu mẫu, tên bộ thẻ bị dựng thành HTML. Bản sửa đầu của biểu đồ tuần tính sai số ngày nghỉ, kịch bản trình duyệt phát hiện và đã sửa ở commit sau. Thêm `tests/browser/practice-tools.cjs`.
+- AI (Claude) — Đọc khu tự học của sinh viên và sửa lỗi trên nhánh `feature/sv2-luyen-tap-3012` nối tiếp PR 34, mỗi lỗi một commit. Nhóm lỗi chính: biểu đồ tuần dời sai chiều, thưởng tuần nhận lại mỗi ngày, mốc ngày theo múi giờ của máy, mất phần đã nhận giọng, nháp viết bị ghi đè, thông báo nêu số liệu mẫu, tên bộ thẻ bị dựng thành HTML. Ở danh mục bài học, xóa ô tìm bằng nút × nay bỏ luôn bộ lọc. Bản sửa đầu của biểu đồ tuần tính sai số ngày nghỉ, kịch bản trình duyệt phát hiện và đã sửa ở commit sau. Thêm `tests/browser/practice-tools.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `practice-tools.cjs` đạt 50/50 bước ở 390 và 1440 px với micro giả; 46 bước đầu đều hỏng trên dev cũ, 4 bước thêm sau chưa chạy trên dev cũ.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại với micro thật và giải thích được trước khi gộp.
