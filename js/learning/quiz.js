@@ -98,6 +98,7 @@ export function quizzes({ api, user, cleanup }) {
   const draftKeyOf = (quiz) =>
     `lf.quiz.2.${LFSession.scope}.${user.id}.${planId ? "plan" + planId : quiz.id}`;
   function hasDraft(quiz) {
+    if (planId) return false;
     try {
       return Boolean(JSON.parse(localStorage.getItem(draftKeyOf(quiz)))?.answers?.some(Number.isInteger));
     } catch {

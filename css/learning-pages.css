@@ -86,6 +86,10 @@ body:is([data-role=teacher],[data-role=admin]) #app .table-wrap tbody tr:hover{b
 body:is([data-role=teacher],[data-role=admin]) #app .lf-operations{border-radius:24px}
 body:is([data-role=teacher],[data-role=admin]) #app .toolbar{row-gap:12px;align-items:center}
 body:is([data-role=teacher],[data-role=admin]) #app :is(.tabs,.toolbar) :is(.active,[aria-selected=true]){border-radius:24px}
+#app .lf-more-stats>summary h2{display:inline;font-size:inherit}
+#app .lf-more-stats .dashboard-grid{margin-top:14px}
+/* Menu bên trái đã có đủ các mục này; chỉ màn hẹp mới cần thêm lối tắt. */
+@media(min-width:1025px){#app .lf-practice{display:none}#app .onboarding-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media(min-width:1060px){#app .lf-profile-info{position:sticky;top:98px}}
 @media(max-width:660px){
  #app .lumi-banner :is(.eyebrow,.vs-label,.sky-kicker){font-size:11px;padding:5px 14px}
