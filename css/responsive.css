@@ -140,3 +140,11 @@ body :is(#app, #modal) input:is([type="radio"], [type="checkbox"]) {
 body :is(#app, #modal) .option {
   align-items: center;
 }
+
+/* Nút ở đầu thẻ và trong bảng giữ chữ trên một dòng, tiêu đề bên cạnh tự xuống dòng. */
+@media (max-width: 760px) {
+  :is(.card-head, .table-wrap td, td) > .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+}
