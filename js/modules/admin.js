@@ -206,7 +206,8 @@ export async function renderAdmin(page, ctx) {
           validateAdmin(row, data);
           if (!sharedBackend) delete data.password;
           if(row.id && (data.role!==row.role || data.status!==row.status) &&
-              !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?")) return;
+              !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?"))
+            throw Error("Chưa lưu. Kiểm tra lại vai trò và trạng thái rồi bấm lưu khi sẵn sàng.");
           await api.save("users", { id: row.id, ...data, expectedRevision:row.accountRevision });
           toast("Đã lưu người dùng.");
           await refresh();
