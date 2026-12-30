@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {
   $,
   $$,
@@ -410,7 +411,7 @@ export function listening({ api, user, cleanup }) {
             ? `<p lang="en"><b>${esc(lesson.check.choices[lesson.check.answer])}</b> · “${esc(lesson.check.evidence)}”</p>`
             : `<ol lang="en">${segs.map((seg,i)=>`<li>${picks[i]===i?"✓":"✗"} ${esc(seg.text)}</li>`).join("")}</ol>`;
           await api.save("progressLogs",{studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-            date:new Date().toLocaleDateString("en-CA"),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
+            date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
           if(!button.isConnected)return;
           completed=true;
           started=Date.now();
@@ -430,7 +431,7 @@ export function listening({ api, user, cleanup }) {
         }
         const accuracy=Math.round(gap?100*correct/total:result.accuracy);
         const log={studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-          date:new Date().toLocaleDateString("en-CA"),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"};
+          date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"};
         if(step) {
           const prev=segmentRecord(seg);
           await saveStepState(seg,{draft,lastResult:{correct,total,accuracy,operations:result.operations},

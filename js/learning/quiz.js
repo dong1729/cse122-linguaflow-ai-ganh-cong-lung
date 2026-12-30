@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {coachPanel} from "../services/coach.js";
 import {
   $,
@@ -212,7 +213,7 @@ export function quizzes({ api, user, cleanup }) {
           kind: "quiz", attemptId,eventId:"quiz:"+attemptId,
           resourceId: current.id,
           minutes: Math.max(1, Math.round((Date.now() - started) / 60000)),
-          date: new Date().toLocaleDateString("en-CA"),
+          date: dayKey(Date.now()),
           status: "completed",
         });
       });

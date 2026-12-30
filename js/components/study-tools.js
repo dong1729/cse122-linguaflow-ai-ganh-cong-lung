@@ -1,10 +1,11 @@
+import { dayKey } from "../domain/week.js";
 import { esc, href } from "../ui.js";
 
 const tasks = ["Ôn từ đến hạn", "Làm một bài nghe", "Viết hoặc làm quiz"];
 
 export function mountStudyTools(user) {
   const key = `linguaflow.tools:${user.id}`;
-  const day = new Date().toLocaleDateString("en-CA");
+  const day = dayKey(Date.now());
   let state = {};
   try { state = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
   const save = () => {

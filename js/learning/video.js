@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {sources} from "../domain/youtube-sources.js";
 import {sourceCover} from "../components/video-cover.js";
 import { normalize } from "../domain/lesson-catalog.js";
@@ -389,7 +390,7 @@ export function videos({ api, user, cleanup, sharedLibrary }) {
           watchedSeconds: snapshot,
           position: pos,
           exercise: result,
-          day: new Date().toLocaleDateString("en-CA"),
+          day: dayKey(Date.now()),
         }),
       )
       .then(() => syncVideoBackend(api, user).catch(() => false))

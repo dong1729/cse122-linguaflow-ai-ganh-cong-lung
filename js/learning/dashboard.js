@@ -1,3 +1,4 @@
+import { dayKey } from "../domain/week.js";
 import {referenceShelf} from "../components/cambridge.js";
 import { resumeActivity } from "./resume.js";
 import {practice} from "./bridge.js";
@@ -204,7 +205,7 @@ export function dashboard({ api, user }) {
               kind: "review-plan",
               resourceId: p.id,
               minutes: 2,
-              date: new Date().toLocaleDateString("en-CA"),
+              date: dayKey(Date.now()),
               status: "completed",
             });
           });
@@ -241,7 +242,7 @@ export function dashboard({ api, user }) {
         steps: r.steps,
         note: $("[name=planNote]", state).value.trim(),
         status: "active",
-        date: new Date().toLocaleDateString("en-CA"),
+        date: dayKey(Date.now()),
       });
       toast("Đã lưu gói ôn cá nhân.");
       renderSaved();
