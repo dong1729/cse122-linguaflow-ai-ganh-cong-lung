@@ -324,7 +324,8 @@ LF.views.path = (function () {
     const map = root.querySelector(".sky-map");
     const depth = root.querySelector("[data-depth]");
     const update=value=>{
-      document.documentElement.dataset.motion=value?"on":"off";
+      // Nút 3D chỉ đổi bản đồ, không bật lại chuyển động người học đã tắt trong Hồ sơ.
+      document.documentElement.dataset.motion=value&&LF.store.getProgress()?.motion!==false?"on":"off";
       map.classList.toggle("flat",!value);
       depth.setAttribute("aria-pressed",String(value));
       depth.textContent=value?"3D ✓":"Bật 3D";
