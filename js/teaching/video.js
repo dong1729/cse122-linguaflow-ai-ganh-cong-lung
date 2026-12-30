@@ -177,6 +177,11 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
       try {
         if (file.size > 500000) throw Error("Tệp tối đa 500 KB.");
         const cues = parseSubtitles(await file.text(), Number(form.elements.duration_sec.value));
+        const typed = $$("[data-en],[data-vi]", $("#video-segment-editors")).some((el) => el.value.trim());
+        if (typed && !confirm("Thay các câu và bản dịch đang có bằng tệp này?")) {
+          event.target.value = "";
+          return;
+        }
         $("#video-segment-editors").replaceChildren();
         cues.forEach(segment);
         live();
