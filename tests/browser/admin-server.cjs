@@ -90,6 +90,18 @@ const {once}=require('node:events');
     assert.equal(await title.inputValue(),'Bản mới hơn');
     console.log('PASS đếm ký tự, bỏ thay đổi và xung đột khi hai người cùng sửa thông báo');
 
+    // Không có khóa nên máy chủ từ chối trước khi gọi nhà cung cấp nào.
+    const key=p.locator('#ai-settings input');
+    const sent=p.waitForRequest(r=>r.url().endsWith('/api/admin/ai')&&r.method()==='POST');
+    await key.focus();
+    await p.keyboard.press('Enter');
+    assert.equal(JSON.parse((await sent).postData()).action,'enable');
+    await p.locator('#ai-settings [data-error]').filter({hasText:/./}).waitFor();
+    await p.waitForFunction(()=>document.activeElement.matches('#ai-settings input'));
+    await p.locator('#ai-settings [data-action=refresh]').click();
+    await p.waitForFunction(()=>document.activeElement.dataset.action==='refresh');
+    console.log('PASS Enter ở ô khóa AI gửi kiểm tra và tiêu điểm không mất');
+
     // Thêm tình huống mới phía trên dòng này.
     assert.deepEqual(errors,[]);
   } finally {
