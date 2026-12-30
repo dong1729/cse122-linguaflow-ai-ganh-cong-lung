@@ -260,3 +260,17 @@
 - Kết quả — Linux, Node 22: npm test 304/304 đạt. 30 màn theo 4 vai trò không có lỗi JavaScript hoặc HTTP. Tổng quan sinh viên lần đầu từ 1857 KB còn 753 KB, lần sau từ 1772 KB còn 41 KB. 40 học viên mở cùng lúc trên máy thử: không có lỗi.
 - Chưa kiểm — Docker đầy đủ, Whisper, dịch Anh–Việt, YouTube, AI thật và gửi email thật; Safari thật; máy Arm của Oracle.
 - Nhóm kiểm chứng — Phú mở DevTools, thẻ Network, tải một trang hai lần và so dung lượng; giải thích ETag, import map và vì sao db.json phải là private. SV1 review PR.
+
+<a id="prompt-166"></a>
+## Prompt 166 · 30/12/2026 14:08 +0700 (ghi nhận) · Mốc 4 · Render
+
+- Ý chính — Kiểm tra Render, triển khai main nếu cũ, thử giao, nộp và chấm bài. Ghi nhận đóng góp SV1 qua các commit có nội dung thực.
+- Codex — Render từ 8db9542 sang df4b762 (PR #27, Live). Trên lớp demo, giao bài viết B1 [QA df4b762] A study routine. Lưu nháp 84 từ và tải lại đúng nội dung. Nộp lúc 14:03:46 ngày 30/12/2026, giảng viên nhận đúng bài, công bố 9/10 và nhận xét thử. Sinh viên đăng nhập lại và tải lại thấy đủ điểm, phản hồi và bài đã khóa. Bổ sung kiểm thử trình duyệt trong PR #28.
+- Nhóm kiểm chứng — Đây là dữ liệu thử trên Render Free có thể mất khi khởi động lại. SV1 tự giải thích và chạy lại kiểm thử, giữ nguyên tác giả các đóng góp trước.
+
+<a id="prompt-167"></a>
+## Prompt 167 · 30/12/2026 14:08 +0700 (ghi nhận) · Mốc 4 · AI và bài nói
+
+- Ý chính — Kiểm tra AI và khả năng nghe giọng đọc của sinh viên.
+- Codex — Đối chiếu cấu hình Render và backend/ai-provider.js. Chưa cấu hình mô hình bên ngoài. Gợi ý chấm đọc văn bản/kịch bản. Thêm tests/speaking-playback.test.mjs dùng word-routine.wav. Chạy cục bộ cùng tests/ai-routes.test.mjs đạt 3/3, kiểm tra giảng viên chỉ nghe sau khi nộp, sinh viên khác không nghe được và dữ liệu khi tua khớp.
+- Nhóm kiểm chứng — Thử micro thật và phát lại trên Render. Kiểm thử cục bộ không xác nhận AI nghe và chấm phát âm.
