@@ -126,7 +126,7 @@ export async function renderAdmin(page, ctx) {
         `<button class="btn primary" id="create">+ Thêm người dùng</button>`,
       ) +
       toolbar(
-        `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
+        `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option>${sharedBackend?'<option value="pending_activation">Chờ kích hoạt</option>':""}</select>`,
         levels,
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
@@ -232,8 +232,12 @@ export async function renderAdmin(page, ctx) {
         <button class="btn sm" id="user-next" ${currentPage>=pages?"disabled":""}>Sau</button>`;
       $("#user-prev").onclick=()=>{currentPage--;list()};
       $("#user-next").onclick=()=>{currentPage++;list()};
+      // Máy chủ chỉ cho kích hoạt qua liên kết trong hồ sơ đầu vào, nên không hiện nút sẽ bị từ chối.
+      const userActions = (u) => u.status === "pending_activation"
+        ? `<a class="btn sm" href="reviews.html">Xem hồ sơ đầu vào</a>`
+        : `<button class="btn sm" data-edit="${u.id}">Sửa</button><button class="btn sm" data-status="${u.id}" data-next="${u.status === "active" ? "disabled" : "active"}" ${u.id === user.id ? "disabled" : ""}>${u.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button><button class="btn sm danger" data-archive="${u.id}" ${u.id === user.id || u.status === "archived" ? "disabled" : ""}>Lưu trữ</button>`;
       $("#users-table").innerHTML = rows.length
-        ? `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u) => `<tr><td><button type="button" class="btn sm" data-user-log="${u.id}">${esc(u.name)}</button><small>${esc(u.email)}</small></td><td>${roles.find((r) => r.id === u.role)?.name}</td><td>${esc(u.level)}</td><td>${badge(u.status)}</td><td><div class="row"><button class="btn sm" data-edit="${u.id}">Sửa</button><button class="btn sm" data-status="${u.id}" data-next="${u.status === "active" ? "disabled" : "active"}" ${u.id === user.id ? "disabled" : ""}>${u.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button><button class="btn sm danger" data-archive="${u.id}" ${u.id === user.id || u.status === "archived" ? "disabled" : ""}>Lưu trữ</button></div></td></tr>`).join("")}</tbody></table><p class="note">Xóa logic bằng “Lưu trữ” để bảo toàn bài nộp và lịch sử học tập.</p>`
+        ? `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u) => `<tr><td><button type="button" class="btn sm" data-user-log="${u.id}">${esc(u.name)}</button><small>${esc(u.email)}</small></td><td>${roles.find((r) => r.id === u.role)?.name}</td><td>${esc(u.level)}</td><td>${badge(u.status)}</td><td><div class="row">${userActions(u)}</div></td></tr>`).join("")}</tbody></table><p class="note">Xóa logic bằng “Lưu trữ” để bảo toàn bài nộp và lịch sử học tập.</p>`
         : empty("Không có người dùng phù hợp");
       $$("[data-user-log]").forEach(b=>b.onclick=async()=>{
         const log=$("#user-audit"),uid=Number(b.dataset.userLog);

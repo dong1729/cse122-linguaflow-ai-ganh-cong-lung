@@ -95,6 +95,7 @@ export const statusNames = {
   graded: "Đã chấm",
   completed: "Hoàn thành",
   disabled: "Vô hiệu hóa",
+  pending_activation: "Chờ kích hoạt",
   archived: "Lưu trữ",
   submitted: "Đã nộp",
   notSubmitted: "Chưa nộp",
@@ -103,7 +104,7 @@ export const statusNames = {
   remembered: "Ghi nhớ",
 };
 export const badge = (status) =>
-  `<span class="badge ${["graded", "completed", "active", "remembered", "published"].includes(status) ? "green" : ["pending", "draft", "review"].includes(status) ? "amber" : ["disabled"].includes(status) ? "red" : "gray"}">${esc(statusNames[status] || status)}</span>`;
+  `<span class="badge ${["graded", "completed", "active", "remembered", "published"].includes(status) ? "green" : ["pending", "draft", "review", "pending_activation"].includes(status) ? "amber" : ["disabled"].includes(status) ? "red" : "gray"}">${esc(statusNames[status] || status)}</span>`;
 export const empty = (
   title = "Chưa có dữ liệu",
   text = "Thử thay đổi bộ lọc hoặc tạo bản ghi đầu tiên.",
