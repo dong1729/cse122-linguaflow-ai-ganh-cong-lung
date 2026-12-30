@@ -282,6 +282,12 @@ export async function renderAdmin(page, ctx) {
     bindFilters(list);
     $("#user-sort").onchange=list;
     $("#role-filter").onchange = list;
+    // Chuyển trang vẽ lại hai nút, nên đặt lại tiêu điểm cho người dùng bàn phím.
+    $("#users-pager").addEventListener("click", (event) => {
+      if (!event.target.id) return;
+      const button = $("#" + event.target.id);
+      (button.disabled ? $("#users-pager button:not(:disabled)") : button)?.focus();
+    });
     applyFilters(keptUsers?.filters);
     currentPage = keptUsers?.page ?? 1;
     keptUsers = null;
