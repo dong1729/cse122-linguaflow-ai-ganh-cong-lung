@@ -1,4 +1,5 @@
 import {mountTaxonomy} from "./taxonomy.js";
+import {checkAccess} from "../domain/user-rules.js";
 import {
   $,
   $$,
@@ -141,36 +142,6 @@ export async function renderAdmin(page, ctx) {
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
       <section class="card table-wrap" id="users-table"></section><p id="users-count" class="sr-only" role="status"></p><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
-    function validateAdmin(row, data) {
-      if (
-        row.id === user.id &&
-        (data.role !== "admin" || data.status !== "active")
-      )
-        throw Error(
-          "Không thể tự thu hồi quyền hoặc khóa tài khoản đang sử dụng.",
-        );
-      if (
-        row.role === "admin" &&
-        row.status === "active" &&
-        (data.role !== "admin" || data.status !== "active") &&
-        db.users.filter((u) => u.role === "admin" && u.status === "active")
-          .length <= 1
-      )
-        throw Error("Hệ thống cần ít nhất một quản trị viên hoạt động.");
-      if (
-        row.id &&
-        data.role !== row.role &&
-        (db.assignments.some(
-          (a) => a.teacherId === row.id || a.studentIds.includes(row.id),
-        ) ||
-          db.submissions.some((s) => s.studentId === row.id) ||
-          db.quizResults.some((r) => r.studentId === row.id) ||
-          db.vocabSets.some((s) => s.ownerId === row.id))
-      )
-        throw Error(
-          "Tài khoản có lịch sử học tập hoặc sở hữu học liệu. Hãy tạo tài khoản mới cho vai trò khác.",
-        );
-    }
     async function refreshUsers(id) {
       keptUsers = {filters:readFilters(userFilters), page:currentPage};
       await refresh();
@@ -219,7 +190,7 @@ export async function renderAdmin(page, ctx) {
             )
           )
             throw Error("Email này đã tồn tại.");
-          validateAdmin(row, data);
+          checkAccess(db, user.id, row, data);
           if (!sharedBackend) delete data.password;
           if(row.id && (data.role!==row.role || data.status!==row.status) &&
               !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?")) return;
@@ -281,7 +252,7 @@ export async function renderAdmin(page, ctx) {
               "Cập nhật quyền truy cập?",
               `${row.name}: ${status === "active" ? "kích hoạt lại" : status === "disabled" ? "vô hiệu hóa" : "lưu trữ"} tài khoản. Khi bị khóa, các phiên sẽ kết thúc. Lịch sử học vẫn được giữ.`,
               async () => {
-                validateAdmin(row, { ...row, status });
+                checkAccess(db, user.id, row, { ...row, status });
                 await api.save("users", { id, status, expectedRevision:row.accountRevision });
                 toast("Đã cập nhật tài khoản.");
                 await refreshUsers(id);
