@@ -73,3 +73,14 @@ test("xóa bộ từ không bị chặn nhầm bởi bài giao gắn bài nghe t
   assert.equal(api.snapshot().vocabSets.some((s) => s.id === 9001), false);
   await assert.rejects(api.remove("vocabSets", 9002), /đang được sử dụng/);
 });
+
+test("học tiếp mở video dở còn lại khi video gần nhất đã gỡ", () => {
+  const video = (id, status) => ({ id, status, title: "V" + id, segments: [] });
+  const seen = (lessonId, updatedAt) => ({ studentId: 1, lessonId, status: "in_progress", position: 5, updatedAt });
+  const db = {
+    listeningLessons: [], listeningProgress: [], submissions: [], assignments: [],
+    videoLessons: [video(1, "active"), video(2, "archived")],
+    videoProgress: [seen(1, "2026-12-28"), seen(2, "2026-12-29")],
+  };
+  assert.equal(resumeActivity(db, { id: 1 }, NOW).title, "V1");
+});
