@@ -345,6 +345,7 @@ export function quizzes({ api, user, cleanup }) {
   const requested=Number(new URLSearchParams(location.search).get("quiz"));
   const active=requested&&api.snapshot().quizzes.find(q=>q.id===requested&&q.status==="active");
   if(!planId && active)open(active);
+  else if(!planId && requested)toast("Đề này không còn mở. Hãy chọn đề khác trong danh sách.");
   if (planId) {
     const plan = api
       .snapshot()

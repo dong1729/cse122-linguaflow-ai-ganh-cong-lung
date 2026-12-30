@@ -722,4 +722,5 @@ export function listening({ api, user, cleanup }) {
       .listeningLessons.some((l) => l.id === requested && l.status === "active")
   )
     open(requested);
+  else if (requested) toast("Bài nghe này không còn mở. Hãy chọn bài khác trong danh sách.");
 }
