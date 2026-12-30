@@ -149,7 +149,7 @@ body #app :is(button, select, textarea, input, h1, h2, h3, h4, .btn, .topbar, .s
   transform: translateX(2px);
 }
 #app .sidebar :is(.nav-link, .nav-item).active {
-  background: linear-gradient(118deg, #3268f8, #4557e8);
+  background: #2458df;
   color: white;
   box-shadow:
     0 3px 0 #1b40b4,
@@ -247,9 +247,9 @@ body #app :is(button, select, textarea, input, h1, h2, h3, h4, .btn, .topbar, .s
 #app .tools-launch {
   color: #fff;
   border-color: transparent;
-  background: linear-gradient(120deg, #3266f4, #4057e6);
+  background: #2458df;
   box-shadow:
-    0 3px 0 #1a3da9,
+    0 3px 0 #1b46b8,
     0 7px 12px #163a9810;
 }
 #app .btn:is(.primary, .btn-primary):hover,
@@ -519,7 +519,7 @@ html body .study-tools .tools-launch {
   min-height: 264px;
 }
 #app .lumi-banner.learning-today h1 {
-  font-size: clamp(36px, 3.65vw, 52px);
+  font-size: clamp(30px, 2.9vw, 42px);
   color: #2958da;
   margin-block: 6px 8px;
 }
@@ -1064,7 +1064,7 @@ body #app #content > .lumi-banner.page-heading:first-child .btn:not(.primary) {
   border-color: #ecf2ff;
 }
 body #app #content > .lumi-banner.page-heading:first-child .btn.primary {
-  background: linear-gradient(120deg, #3266f4, #4057e6);
+  background: #2458df;
   color: white;
 }
 body #app #content > .lumi-banner.page-heading:first-child:after {
@@ -1253,9 +1253,9 @@ body #app #content > .lumi-banner.page-heading:first-child .eyebrow {
 #app .lumi-banner .eyebrow{color:#205bcb}
 #app .lumi-banner .lumi-hint{backdrop-filter:blur(10px)}
 body #app .lumi-banner :is(.btn.primary,.sky-continue,.vs-start){
- border-radius:999px;background:#0a1644;color:white;border:1px solid #0a1644;box-shadow:0 0 0 3px #10225015;
+ border-radius:999px;background:#2458df;color:white;border:1px solid #2458df;box-shadow:0 3px 0 #1b46b8;
 }
-body #app .lumi-banner :is(.btn.primary,.sky-continue,.vs-start):hover{background:#245bd9;color:white}
+body #app .lumi-banner :is(.btn.primary,.sky-continue,.vs-start):hover{background:#1b46b8;color:white}
 @media(max-width:920px){
  body.focus-mode #app .main-wrap .topbar:has(.lf-open-nav){display:flex}
  #app .lf-nav-dialog .sidebar .side-nav{overscroll-behavior:contain}
@@ -1273,7 +1273,7 @@ body #app .lumi-banner :is(.btn.primary,.sky-continue,.vs-start):hover{backgroun
 body[data-view] dialog.lf-guide{position:fixed;inset:0;max-height:72dvh;overflow:auto;width:min(94vw,430px);padding:22px;border:1px solid #c9dcff;border-radius:24px;color:#091840;background:white;box-shadow:0 18px 48px #07114838;font:500 15px/1.6 "Plus Jakarta Sans Variable",system-ui}
 body[data-view] dialog.lf-guide .row{display:flex;gap:10px;margin:15px auto;flex-wrap:wrap}
 body[data-view] dialog.lf-guide .btn{height:auto;min-height:40px;white-space:normal;padding:8px 14px;border-radius:22px;font-weight:700;background:#edf3ff;color:#173575}
-body[data-view] dialog.lf-guide .btn.primary{background:#0a1a4d;color:white}
+body[data-view] dialog.lf-guide .btn.primary{background:#2458df;color:white}
 body[data-view] dialog.lf-guide h2{margin:8px 0;color:inherit;font-size:23px}
 body[data-view] .lf-highlight{outline:4px solid #fcb640;outline-offset:3px;box-shadow:0 0 0 100vmax #07193e55!important;border-radius:12px;position:relative;z-index:20}
 body[data-view] dialog.lf-guide::backdrop{background:#06153914}

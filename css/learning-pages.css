@@ -1,7 +1,7 @@
 /* Shared home palette. Profile, store and practice keep their own interaction layouts. */
 body:is([data-role],[data-view]){
  --flow-navy:#0a1644;--flow-blue:#235fdb;--flow-bg:#ebf2ff;--flow-ice:#f4f8ff;--flow-edge:#d6e2f7;
- --flow-label:#caff49;--flow-panel:#fff;--flow-muted:#465f87
+ --flow-action:#2458df;--flow-action-strong:#1b46b8;--flow-label:#caff49;--flow-panel:#fff;--flow-muted:#465f87
 }
 html[data-surface=dark] body:is([data-role],[data-view]),body.dark:is([data-role],[data-view]){
  --flow-navy:#f1f6ff;--flow-blue:#95c6ff;--flow-bg:#162746;--flow-ice:#0e1930;--flow-edge:#33496f;
@@ -32,9 +32,8 @@ html[data-surface=dark] body #app .lumi-banner:before,body.dark #app .lumi-banne
 }
 html[data-surface=dark] #app .lumi-banner,body.dark #app .lumi-banner{border-color:var(--flow-edge)}
 html[data-surface=dark] #app .lumi-banner :is(h1,h2,p:not(.eyebrow,.lumi-note)),body.dark #app .lumi-banner :is(h1,h2,p:not(.eyebrow,.lumi-note)){color:#e5f0ff}
-body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main,.btn.btn-primary){border-radius:28px;background:#0b1a4d;color:#fff;box-shadow:0 3px 0 #0e24572b;border-color:transparent}
-body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main):hover:not(:disabled){background:#235fdb;color:white}
-html[data-surface=dark] body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main),body.dark #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main){background:#2e5dda}
+body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main,.btn.btn-primary){border-radius:28px;background:var(--flow-action);color:#fff;box-shadow:0 3px 0 var(--flow-action-strong);border-color:transparent}
+body #app :is(#content,#view) :is(.btn.primary,.btn-primary,.lf-main):hover:not(:disabled){background:var(--flow-action-strong);color:white}
 #app :is(#view,#content) :is(.card,.practice-card,.exam-card,.deck-card,.lf-panel,.scenario-card){border-color:var(--flow-edge);box-shadow:0 5px 18px #163e8707}
 #app :is(#view,#content) :is(h2,h3,.section-title,.card-head){text-wrap:pretty;letter-spacing:-.028em}
 #app :is(#view,#content) :is(.toolbar,.study-filters) :is(input,select){border-radius:14px;min-height:44px}
