@@ -47,6 +47,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
   }
   function list() {
     const visible=rows.filter(r=>matches(r,[r.name,r.description,r.id].join(" ")));
+    $("#config-count").textContent=visible.length+"/"+rows.length+" mục";
     $("#config-table").innerHTML=visible.length?`<table><thead><tr><th>Mã · Thứ tự</th><th>Nhãn</th><th>Trạng thái</th><th>Đang dùng</th><th>Thao tác</th></tr></thead>
       <tbody>${visible.map(r=>`<tr data-code="${r.id}"><td><strong>${topics?"#"+r.id:esc(r.name)}</strong><small>Thứ tự ${r.order??r.id}</small></td>
       <td>${esc(label(r))}<small>${esc(r.level||groups.find(g=>g.id===r.category)?.name)} · v${r.revision||0}</small></td><td>${badge(r.status)}</td>
@@ -64,6 +65,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
         ()=>save(row,{status:row.status==="active"?"archived":"active"}),button.textContent);
     });
   }
+  $("#config-table").insertAdjacentHTML("beforebegin",'<p id="config-count" class="small" role="status"></p>');
   $(".tabs .active",root).setAttribute("aria-current","page");
   $("#create").onclick=()=>edit();
   $("#search").placeholder=topics?"Tìm theo tên, mô tả hoặc mã số…":"Tìm theo mã hoặc nhãn…";
