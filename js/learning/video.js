@@ -81,7 +81,7 @@ export function videos({ api, user, cleanup, sharedLibrary }) {
   let channel = "";
   root.innerHTML =
     `<div id="video-library-view" class="video-library-view">` +
-    (sharedBackend ? '<section id="studio" aria-label="Tạo bài học từ video"></section>' : skillBanner({
+    (sharedBackend ? '<h1 class="sr-only">Học qua video</h1><section id="studio" aria-label="Tạo bài học từ video"></section>' : skillBanner({
       skill: "video",
       label: "Thư viện video",
       title: "Nghe từng câu, nói theo Lumi",

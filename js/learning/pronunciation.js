@@ -60,6 +60,7 @@ export function pronunciation({ api, user, cleanup }) {
       skill: "pronunciation",
       label: "Luyện phát âm",
       title: "Kho từ theo cấp độ",
+      section: true, // Trang đã có tiêu đề "Luyện phát âm" ở trên.
       description: "Nghe mẫu, xem IPA, thu giọng và tự đối chiếu.",
       detail: `${words.length} từ có IPA`,
     }) +
