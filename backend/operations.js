@@ -91,7 +91,7 @@ let pending;
 export async function diagnostics(dir,shared,studio){
   if(pending)return pending;
   const tools=process.env.LF_VIDEO_TOOLS||join(dir,"video-tools");
-  const python=join(tools,"bin/python");
+  const python=join(tools,process.platform==="win32"?"Scripts/python.exe":"bin/python");
   pending=Promise.all([
     ready(dir,shared,studio),statfs(dir).catch(()=>null),probe("ffmpeg",["-version"]),
     probe("ffprobe",["-version"]),probe(python,["-c","from pywhispercpp.model import Model"]),
