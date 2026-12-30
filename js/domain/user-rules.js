@@ -1,6 +1,14 @@
 // Quy tắc của màn Người dùng, tách khỏi giao diện để kiểm thử được. Máy chủ vẫn kiểm tra lại.
 const fail = (message, field) => { throw Object.assign(Error(message), { field }); };
 
+// Trả về tên và email đã chuẩn hóa, hoặc báo lỗi kèm tên ô để giao diện đưa tiêu điểm về đó.
+export function cleanUser(users, id, data) {
+  const name = data.name.trim(), email = data.email.trim().toLowerCase();
+  if (name.length < 2) fail("Tên cần ít nhất 2 ký tự.", "name");
+  if (users.some((u) => u.id !== id && u.email.toLowerCase() === email)) fail("Email này đã tồn tại.", "email");
+  return { ...data, name, email };
+}
+
 // Tài khoản đã có bài giao, bài nộp, lượt quiz hoặc bộ từ thì không đổi vai trò.
 export function hasHistory(db, id) {
   return db.assignments.some((a) => a.teacherId === id || a.studentIds.includes(id)) ||

@@ -1,5 +1,5 @@
 import {mountTaxonomy} from "./taxonomy.js";
-import {checkAccess} from "../domain/user-rules.js";
+import {checkAccess,cleanUser} from "../domain/user-rules.js";
 import {
   $,
   $$,
@@ -181,15 +181,7 @@ export async function renderAdmin(page, ctx) {
             row.status || "active",
           ),
         async (data) => {
-          data.name = data.name.trim();
-          data.email = data.email.trim().toLowerCase();
-          if (data.name.length < 2) throw Error("Tên cần ít nhất 2 ký tự.");
-          if (
-            db.users.some(
-              (u) => u.id !== row.id && u.email.toLowerCase() === data.email,
-            )
-          )
-            throw Error("Email này đã tồn tại.");
+          data = cleanUser(db.users, row.id, data);
           checkAccess(db, user.id, row, data);
           if (!sharedBackend) delete data.password;
           if(row.id && (data.role!==row.role || data.status!==row.status) &&
