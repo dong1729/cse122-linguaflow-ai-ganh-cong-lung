@@ -635,7 +635,11 @@ LF.ui = (function () {
       </div>`;
     document.body.appendChild(overlay);
 
+    // Hộp thoại mờ dần trong 160 ms; bấm đúp không được chạy thao tác lần hai.
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
       document.removeEventListener("keydown", onKey);
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
@@ -647,6 +651,7 @@ LF.ui = (function () {
     (opts.actions || []).forEach((a, i) => {
       const btn = overlay.querySelector(`[data-action="${i}"]`);
       if (btn) btn.addEventListener("click", () => {
+        if (closed) return;
         if (a.onClick) {
           const keep = a.onClick(close);
           if (keep !== false) close();
