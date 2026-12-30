@@ -27,7 +27,7 @@ function buildScenarios(db) {
       )
       .slice(0, 3);
   const featuredCards = cardsOf(
-    db.vocabSets.find((set) => set.topicId === 101)?.id,
+    db.vocabSets.find((set) => set.topicId === 101 && set.status === "active")?.id,
   );
   const featured = {
     id: "demo-neighbor",
