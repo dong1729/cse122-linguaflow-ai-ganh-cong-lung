@@ -218,6 +218,7 @@ const desktopQuery = window.matchMedia("(min-width: 1025px)");
 desktopQuery.addEventListener("change", (event) => {
   if (event.matches) setNavOpen(false);
 });
+let syncTheme;
 export function bindTheme() {
   const b = $("#theme");
   if (!b) return;
@@ -227,7 +228,9 @@ export function bindTheme() {
     b.innerHTML = icon(dark ? "sun" : "moon");
   };
   sync();
-  window.addEventListener("lf-surface",sync);
+  // Mỗi lần lưu sẽ vẽ lại trang. Gỡ hàm của nút cũ để không cộng dồn.
+  window.removeEventListener("lf-surface",syncTheme);
+  window.addEventListener("lf-surface",syncTheme=sync);
   b.onclick = () => {
     LFSession.apply(undefined,document.body.classList.contains("dark")?"light":"dark");
     sync();
