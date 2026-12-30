@@ -781,7 +781,10 @@ LF.views.writing = (function () {
               label: "Xóa",
               class: "btn-danger",
               onClick: () => {
-                LF.store.deleteWritingAttempt(state.prompt, attemptId);
+                // Lịch sử có thể đang hiện mọi đề: đồng bộ đúng đề của lượt vừa xóa.
+                const item = LF.store.getWritingHistory().find((row) => row.id === attemptId);
+                LF.store.deleteWritingAttempt(LF.data.writingPrompts?.[item?.promptId] || state.prompt, attemptId);
+                if (state.savedAttemptId === attemptId) state.savedAttemptId = null;
                 draw(root);
                 LF.ui.toast("Đã xóa khỏi lịch sử luyện viết.", { icon: "trash" });
               },
