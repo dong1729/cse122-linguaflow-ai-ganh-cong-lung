@@ -271,6 +271,33 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
       assert.equal(lines[20],'Hiện 20 mục mới nhất trong 25 mục.');
     });
 
+    await check('Tổng quan dẫn tới tài khoản đang khóa',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.fill('#search','loc7@');
+      await p.locator('#users-table [data-next=disabled]').click();
+      await save(p,'Đã cập nhật tài khoản.');
+      await p.goto(base+'admin-dashboard.html');
+      const link=p.locator('a[href="admin-user-management.html?status=disabled"]');
+      assert.equal(await link.locator('strong').textContent(),'1');
+      await link.click();
+      await p.locator('#users-pager').waitFor();
+      assert.equal(await p.locator('#status-filter').inputValue(),'disabled');
+      assert.equal(await p.locator('#users-table tbody tr').count(),1);
+      await p.goto(base+'admin-user-management.html?status=sai');
+      await p.locator('#users-pager').waitFor();
+      assert.equal(await p.locator('#status-filter').inputValue(),'');
+    });
+
+    await check('phân trang có tên và dòng của mình ghi rõ lý do',async()=>{
+      const p=await open('admin-user-management.html');
+      await p.getByRole('button',{name:'Trang sau'}).click();
+      await p.getByRole('button',{name:'Trang trước'}).click();
+      await p.selectOption('#role-filter','admin');
+      assert.match(await p.locator('[data-self]').textContent(),/không thể tự khóa/);
+      assert.equal(await p.locator('tr:has([data-self]) [data-next]').isDisabled(),true);
+      await overflow(p);
+    });
+
     await check('không có lỗi JavaScript',async()=>assert.deepEqual(errors,[]));
   }
   await browser.close();
