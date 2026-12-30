@@ -980,7 +980,7 @@ LF.data = (function () {
         { en: "I saw a dog. The dog was friendly.", vi: "Tôi thấy một con chó. Con chó đó thân thiện." },
         { en: "She is an engineer.", vi: "Cô ấy là kỹ sư." }
       ],
-      quiz: { prompt: "He is ___ honest person.", options: ["a", "an", "the", "—"], answer: 1, explain: "“honest” bắt đầu bằng nguyên âm → an." }
+      quiz: { prompt: "He is ___ honest person.", options: ["a", "an", "the", "—"], answer: 1, explain: "“honest” có h câm, bắt đầu bằng âm nguyên âm /ɒ/ → an." }
     },
     {
       id: "compare", title: "So sánh hơn và so sánh nhất", level: "A2 – B1", tone: "violet", icon: "chart",
