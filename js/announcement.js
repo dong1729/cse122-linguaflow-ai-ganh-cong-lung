@@ -54,8 +54,9 @@ export async function noticeEditor(root) {
   root.querySelector(".tabs").before(panel);
   const status=panel.querySelector("p"),form=panel.querySelector("form"), fields=form.elements;
   const badge=panel.querySelector("summary span");
-  let revision;
+  let revision, saved;
   function display(data) {
+    saved=data;
     revision=data.revision;
     fields.enabled.checked=data.enabled;
     fields.title.value=data.title;
@@ -67,7 +68,11 @@ export async function noticeEditor(root) {
   try {display(await request("admin/announcement"));}
   catch(error){badge.textContent="Chưa tải được";status.textContent=error.message;panel.open=true;return;}
   const draft=()=>({enabled:fields.enabled.checked,title:fields.title.value.trim(),body:fields.body.value.trim(),revision});
-  form.oninput=()=>{unsaved=draft();status.textContent="Có thay đổi chưa lưu."};
+  const changed=()=>["enabled","title","body"].some(k=>draft()[k]!==saved[k]);
+  form.oninput=()=>{
+    unsaved=changed()?draft():null;
+    status.textContent=unsaved?"Có thay đổi chưa lưu.":"";
+  };
   if(unsaved) {
     fields.enabled.checked=unsaved.enabled;
     fields.title.value=unsaved.title;
