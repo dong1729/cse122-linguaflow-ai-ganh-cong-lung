@@ -305,6 +305,9 @@ export async function renderAdmin(page, ctx) {
       const button = $("#" + event.target.id);
       (button.disabled ? $("#users-pager button:not(:disabled)") : button)?.focus();
     });
+    // Tổng quan mở màn này kèm ?role=teacher để xem đúng nhóm đã đếm.
+    const role = new URLSearchParams(location.search).get("role");
+    if (roles.some((r) => r.id === role)) $("#role-filter").value = role;
     applyFilters(keptUsers?.filters);
     currentPage = keptUsers?.page ?? 1;
     keptUsers = null;
