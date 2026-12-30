@@ -49,7 +49,8 @@ export async function noticeEditor(root) {
       <label>Nội dung<textarea name="body" maxlength="1000" rows="4"></textarea></label>
       <small>Chỉ dùng văn bản. Khi bật, mọi người đều đọc được thông báo, kể cả khách chưa đăng nhập.</small>
       <div class="row"><button class="btn primary" type="submit">Lưu thông báo</button>
-      <button type="button" class="btn" data-preview>Xem trước</button></div>
+      <button type="button" class="btn" data-preview>Xem trước</button>
+      <button type="button" class="btn" data-reset>Bỏ thay đổi</button></div>
     </form><p role="status"></p>`;
   root.querySelector(".tabs").before(panel);
   const status=panel.querySelector("p"),form=panel.querySelector("form"), fields=form.elements;
@@ -88,6 +89,14 @@ export async function noticeEditor(root) {
     return false;
   };
   form.querySelector("[data-preview]").onclick=()=>{const data=draft();if(valid(data))showNotice(data,true)};
+  // Đọc lại từ máy chủ, nên cũng dùng được khi quản trị viên khác đã lưu bản mới hơn.
+  form.querySelector("[data-reset]").onclick=async()=>{
+    try {
+      display(await request("admin/announcement"));
+      unsaved=null;
+      status.textContent="Đã trở về bản đang lưu.";
+    } catch(error){status.textContent=error.message}
+  };
   form.onsubmit=async e=>{
     e.preventDefault();
     const data=draft();
