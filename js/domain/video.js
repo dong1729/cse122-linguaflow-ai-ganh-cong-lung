@@ -54,7 +54,8 @@ export function mediaUrl(value) {
     );
   return raw;
 }
-export function validateVideo(input, db) {
+// currentTopicId: chủ đề bài đang dùng, được giữ lại dù đã lưu trữ; chỉ cấm chọn mới.
+export function validateVideo(input, db, currentTopicId) {
   const lesson = structuredClone(input);
   lesson.title = String(lesson.title || "").trim();
   if (!lesson.title || lesson.title.length > 120)
@@ -64,6 +65,7 @@ export function validateVideo(input, db) {
   if (!["active", "draft", "archived"].includes(lesson.status))
     throw Error("Trạng thái không hợp lệ.");
   if (
+    !(currentTopicId && Number(lesson.topicId) === currentTopicId) &&
     !db.topics.some(
       (t) => t.id === Number(lesson.topicId) && t.status === "active",
     )
