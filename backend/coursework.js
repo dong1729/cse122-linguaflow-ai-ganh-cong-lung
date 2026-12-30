@@ -114,7 +114,7 @@ export function coursework(db) {
             throw Object.assign(Error("Phiên bản đã thay đổi. Giữ lại nội dung và tải lại trang."),{status:409});
           let value;
           // Tính lại câu, chỗ trống và giải thích đi kèm, nếu không sinh viên vẫn thấy nội dung trước khi sửa.
-          try { value={...old,...withDerivedFields(entity,v)}; }
+          try { value={...old,...withDerivedFields(entity,v,old)}; }
           catch { throw Object.assign(Error("Nội dung học liệu chưa hợp lệ."),{status:400}); }
           delete value.expectedRevision;
           if(entity==="config" || entity==="topics") {
