@@ -12,7 +12,9 @@ drawMode();
 window.addEventListener("lf-surface",drawMode);
 // Lưu lựa chọn sáng/tối như các trang khác thay vì chỉ đổi tạm trên trang này.
 mode.onclick=()=>LFSession.apply(undefined,isDark()?"light":"dark");
+let opened=false;
 export function show(html){
+  opened=true;
   flow.innerHTML=html;
   $("#problem").textContent="";
   flow.focus({preventScroll:true});scrollTo(0,0);
@@ -22,6 +24,12 @@ export const problem=e=>{
     show(`<section class="panel stack"><h1>Đăng nhập để tiếp tục</h1><p>Trang này cần tài khoản LinguaFlow.</p>
       <div class="row"><a class="button primary" href="../index.html?login=1">Đăng nhập</a><a class="button" href="../index.html">Về trang chủ</a></div></section>`);
     return;
+  }
+  // Trang chưa dựng được gì thì thay dòng "Đang mở…", nếu không người dùng chờ mãi.
+  if(!opened){
+    show(`<section class="panel stack"><h1>Chưa mở được trang này</h1>
+      <div class="row"><button type="button" class="button primary" id="reopen">Thử lại</button><a class="button" href="../index.html">Về trang chủ</a></div></section>`);
+    $("#reopen").onclick=()=>location.reload();
   }
   $("#problem").textContent=e.message||"Chưa lưu được. Hãy tải lại trang để thử tiếp.";
   $("#problem").focus();
