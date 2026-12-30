@@ -22,7 +22,7 @@ LF.views.reading = (function () {
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>Luyện đọc · ${a.level} · ${topic.label}</span>
-          <h2>Đọc chủ đề bạn thích, nhớ từ lâu hơn</h2>
+          <h2 role="heading" aria-level="1">Đọc chủ đề bạn thích, nhớ từ lâu hơn</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} +25 XP</span>

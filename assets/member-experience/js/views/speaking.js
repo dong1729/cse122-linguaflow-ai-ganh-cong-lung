@@ -26,7 +26,7 @@ LF.views.speaking = (function () {
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>Luyện nói · Phản xạ</span>
-          <h2>Nói to, nhận phản hồi tức thì</h2>
+          <h2 role="heading" aria-level="1">Nói to, nhận phản hồi tức thì</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} +20–30 XP</span>
