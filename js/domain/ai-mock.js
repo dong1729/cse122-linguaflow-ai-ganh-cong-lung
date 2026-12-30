@@ -1,4 +1,5 @@
 import { analyzeDraft, words } from "./assessment.js";
+import { splitSentences } from "./sentences.js";
 /** Tất cả đầu ra là quy tắc và từ điển cục bộ, không gọi dịch vụ AI. */
 const lexicon = {
   routine: {
@@ -168,11 +169,7 @@ export function draftVocabulary(word, level, context, db) {
 export function draftFromTranscript(text, kind) {
   if (words(text).length < 5 || text.length > 4000)
     throw Error("Transcript cần 5 từ trở lên và tối đa 4.000 ký tự.");
-  const sentences =
-    text
-      .match(/[^.!?]+[.!?]*/g)
-      ?.map((s) => s.trim())
-      .filter((s) => words(s).length >= 4) || [];
+  const sentences = splitSentences(text).filter((s) => words(s).length >= 4);
   const questions = sentences
     .slice(0, 3)
     .map((sentence, i) => {
@@ -268,10 +265,7 @@ export function evaluateWritingPractice(text, promptSpec = {}) {
   const targetMax = Number(promptSpec.targetMax) || 120;
   const keywords = Array.isArray(promptSpec.keywords) ? promptSpec.keywords : [];
   const base = analyzeDraft(raw, keywords, targetMax);
-  const sentences = raw
-    .split(/[.!?]+/)
-    .map((s) => s.trim())
-    .filter((s) => words(s).length > 0);
+  const sentences = splitSentences(raw).filter((s) => words(s).length > 0);
   const paragraphs = raw
     .split(/\n\s*\n/)
     .map((p) => p.trim())

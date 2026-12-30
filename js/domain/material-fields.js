@@ -1,5 +1,4 @@
-const sentencesOf = (text) =>
-  text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) || [];
+import { splitSentences } from "./sentences.js";
 
 /** Chia transcript thành câu. Câu cũ còn nguyên thì dùng lại; đoạn nằm giữa hai câu cũ là phần mới viết.
  * Sửa đúng một câu thì câu đó vẫn giữ mã và người nói, nên tiến độ nghe của sinh viên không lệch câu. */
@@ -11,7 +10,7 @@ function splitTranscript(transcript, old) {
   const addNew = (text) => {
     if (!text.trim()) return;
     if (missed.length === 1) out.push({ ...missed[0], text: text.trim() });
-    else out.push(...sentencesOf(text).map((text) => ({ id: ++id, text, speaker: "Speaker" })));
+    else out.push(...splitSentences(text).map((text) => ({ id: ++id, text, speaker: "Speaker" })));
   };
   for (const segment of old) {
     const at = rest.indexOf(segment.text);
