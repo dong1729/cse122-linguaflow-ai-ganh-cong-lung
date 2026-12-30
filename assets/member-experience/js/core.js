@@ -283,6 +283,17 @@ LF.store = (function () {
     }
   };
 
+  // Tab khác vừa lưu: nhận bản mới, nếu không lần lưu sau ở tab này sẽ xóa nháp và từ đã lưu bên kia.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !e.newValue || !state.profile) return;
+    try {
+      const next = JSON.parse(e.newValue);
+      if (!next?.profile || !next.progress) return;
+      state = next;
+      if (LF.shell) LF.shell.refresh();
+    } catch (err) { /* dữ liệu lạ: giữ bản đang có */ }
+  });
+
   const getProfile = () => state.profile;
   // Trang mở qua nửa đêm: sang ngày mới trước khi đọc hoặc cộng số liệu của hôm nay.
   const getProgress = () => { ensureToday(); return state.progress; };
