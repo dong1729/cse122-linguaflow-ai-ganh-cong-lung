@@ -35,15 +35,19 @@ function intro(){
   on("#start",async()=>{attempt=await paper("start");render()});
   onListen("#listen",()=>listen(true));
 }
-function silence(){stop();player?.pause()}
+let ticket=0;
+function silence(){ticket++;stop();player?.pause()}
 async function listen(test=false){
   silence();
+  const mine=ticket;
   const line=test?"The next train leaves at ten. Can you hear this announcement?":server?(await api("placement/listen")).line:lines[attempt.question.track];
+  // Người học đã bấm nghe lại hoặc sang câu khác trong lúc chờ máy chủ.
+  if(mine!==ticket)return;
   if(server){
     try{
       player=new Audio("../api/placement/audio"+(test?"?test=1":""));
       await player.play();return;
-    }catch{}
+    }catch{if(mine!==ticket)return}
   }
   if(await speakLines([line])===false)throw Error("Chưa phát được âm thanh. Kiểm tra loa hoặc chọn Chưa đo để bỏ qua phần này.");
 }
