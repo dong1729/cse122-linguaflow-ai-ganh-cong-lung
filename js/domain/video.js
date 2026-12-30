@@ -146,6 +146,7 @@ export const normalizeAnswer = (text) =>
   String(text || "")
     .trim()
     .toLowerCase()
+    .replace(/[‘’]/g, "'")
     .replace(/[.,!?;:]/g, "")
     .replace(/\s+/g, " ");
 export function gradeVideo(lesson, answers) {
