@@ -1350,8 +1350,17 @@ dialog::backdrop {
   .flashcard h2 {
     font-size: 2.3rem;
   }
+  /* Ô tìm chiếm một hàng, các bộ lọc chia đôi hàng dưới để nội dung không bị đẩy xuống xa. */
   .toolbar > :not(.sr-only) {
     width: 100% !important;
+  }
+  .toolbar > input {
+    order: -1;
+  }
+  .toolbar > select {
+    flex: 1 1 calc(50% - 8px);
+    width: auto !important;
+    min-width: 0;
   }
   .chart {
     gap: 8px;

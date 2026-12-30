@@ -192,6 +192,10 @@ html[data-member-access=allowed] :is(.icon-tile,.card-pad) {box-shadow:0 4px #80
   body[data-page=index] .guest-header>.row {gap:6px;flex-wrap:nowrap;width:auto}
   body[data-page=index] .guest-header .btn {padding:8px 10px;min-height:36px;font-size:13px;border-radius:10px}
   body[data-page=index] .guest-header #theme {display:none}
+  body[data-role=guest]:not([data-page=index]) .guest-header {flex-wrap:nowrap;padding:12px 16px;gap:8px}
+  body[data-role=guest]:not([data-page=index]) .guest-header>.row {flex-wrap:nowrap;gap:6px}
+  body[data-role=guest]:not([data-page=index]) .guest-header .brand {font-size:19px}
+  body[data-role=guest]:not([data-page=index]) .guest-header a.btn.primary {display:none}
   .campus-hero {background:#c0e7ff;min-height:0;border-radius:22px;display:block;padding-bottom:55vw}
   .campus-hero:before {top:auto;height:62vw;background:linear-gradient(#c0e7ff,transparent 22%),url(../assets/images/home/campus.webp) 95% 50%/cover no-repeat}
   .campus-copy {padding:24px 5% 0;text-align:center}
@@ -243,7 +247,7 @@ html[data-member-access=allowed] :is(.icon-tile,.card-pad) {box-shadow:0 4px #80
   .learning-today a {margin-top:8px}
 }
 @media(max-width:375px) {
-  body[data-page=index] .guest-header a.btn.primary {display:none}
+   body[data-page=index] .guest-header a.btn.primary {display:none}
   .campus-actions a {font-size:13px;padding:9px}
   .campus-actions a b {display:none}
 }
