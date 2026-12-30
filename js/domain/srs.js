@@ -2,6 +2,8 @@
  * Again: 10 phút; Hard: tối thiểu 1 ngày; Good: nhân hệ số;
  * Easy: tối thiểu 4 ngày. Tính từ thời điểm đánh giá thực tế. */
 export const RATINGS = ["again", "hard", "good", "easy"];
+// Không hẹn xa hơn một năm: bấm Dễ nhiều lần từng đẩy ngày ôn vượt giới hạn của Date.
+const MAX_DAYS = 365;
 export function schedule(previous = {}, rating, now = new Date()) {
   if (!RATINGS.includes(rating)) throw Error("Mức ghi nhớ không hợp lệ.");
   const old = Number(previous.intervalDays) || 0;
@@ -17,7 +19,7 @@ export function schedule(previous = {}, rating, now = new Date()) {
   const intervalDays =
     rating === "again"
       ? intervals.again
-      : Math.round(intervals[rating] * 10) / 10;
+      : Math.min(MAX_DAYS, Math.round(intervals[rating] * 10) / 10);
   return {
     rating,
     ease,
