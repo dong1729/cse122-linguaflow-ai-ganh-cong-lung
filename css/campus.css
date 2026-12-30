@@ -508,7 +508,7 @@ html[data-motion=off] .sky-map.flat .path-node {transform:none}
 .lf-block summary{font-size:13px;padding-block:7px;color:var(--primary-ink)}
 .lf-plan-reminder form,.lf-deadline{display:grid;gap:14px;margin-top:14px}
 .lf-deadline{background:var(--sun-soft);color:var(--sun-ink);border-radius:15px;padding:14px;overflow-wrap:anywhere}
-.lf-plan-reminder summary svg{width:20px;height:20px;vertical-align:middle}
+.lf-plan-reminder summary svg{display:inline-block;width:20px;height:20px;vertical-align:middle}
 .lf-plan-reminder input[type=time]{display:block;padding:9px;margin-top:6px;border-radius:10px;font:inherit;border:1px solid var(--line);color:inherit;background:var(--bg-soft)}
 .lf-plan-reminder [role=alert]{color:var(--sun-ink)}
 .lf-plan-reminder input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--primary)}
