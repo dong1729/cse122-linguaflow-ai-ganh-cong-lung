@@ -3,7 +3,8 @@ import {days,timeline} from "./js/domain/grammar-scenes.js";
 import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
-import {ai} from "./backend/ai-provider.js";
+import {header as wavHeader} from "./backend/recordings.js";
+import {ai,aiStatus,configureAI,loadAI,hearSpeech} from "./backend/ai-provider.js";
 import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter,report} from "./backend/operations.js";
 import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
@@ -125,6 +126,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 
 const files = staticFiles(root, { fixed: hosted, mime });
 const shared = sharedStore(dataDir);
+loadAI(dataDir);
 // Chỉ launcher của nhóm có tệp mật khẩu demo. Kho tài khoản và phiên vẫn xác thực như bình thường.
 function localTeam(req) {
   return process.env.LF_TEAM_LOGIN === "1" && process.env.LF_LOCAL_ADMIN !== "0" &&
@@ -177,6 +179,10 @@ const server = http.createServer(async (req, res) => {
         const rules=!user||user.role==="student"?shared.journey.caps(user):null;
         return json(res,200,visibleCoursework(shared.courses.publicCatalog(),rules));
       }
+      function checkProvider(label){
+        if((aiStatus().managed||label)&&label!==aiStatus().provider)
+          fail(503,"AI đã đổi hoặc tắt. Hãy dùng chế độ thủ công hoặc tải lại trang.");
+      }
       function requireRole(...roles) {
         if (!user) fail(401,"Hãy đăng nhập để tiếp tục.");
         if (!roles.includes(user.role)) fail(403,"Tài khoản không có quyền thao tác.");
@@ -186,6 +192,21 @@ const server = http.createServer(async (req, res) => {
       if(req.method==="POST" && url.pathname==="/api/pronunciation/recognize"){
         requireRole("student");
         if(!shared.journey.caps(user).pronunciation.allowed)fail(403,"Phát âm đang tạm khóa.");
+        if(req.headers["x-lf-consent"]==="cloud-once"){
+          checkProvider(req.headers["x-lf-provider"]);
+          if(!aiStatus().voice)fail(503,"AI đang tắt. Hãy nghe lại hoặc tự gõ.");
+          if(!attempts.take("voice:"+user.id,5,60000))fail(429,"Hãy đợi một phút hoặc tự đối chiếu.");
+          const size=Number(req.headers["content-length"]);
+          if(req.headers["content-type"]!=="application/octet-stream"||!Number.isInteger(size)||size%2||size<12800||size>960000)
+            fail(422,"Cần bản thu 0,4–30 giây.");
+          const chunks=[wavHeader(size)];
+          for await(const chunk of req)chunks.push(chunk);
+          const control=new AbortController();
+          res.once("close",()=>control.abort());
+          checkProvider(req.headers["x-lf-provider"]);
+          return json(res,200,await hearSpeech(Buffer.concat(chunks),control.signal));
+        }
+        if(hosted&&aiStatus().managed)fail(503,"Hãy nghe lại hoặc tự gõ.");
         return json(res,200,await studio.recognize(req,user.id));
       }
       if(req.method==="POST" && url.pathname==="/api/recordings"){
@@ -206,12 +227,21 @@ const server = http.createServer(async (req, res) => {
         requireRole("admin");
         return json(res,200,shared.announcement(user,req.method==="POST"?await body(req):undefined));
       }
-      const trialProvider=()=>process.env.LF_TRIAL_AI==="1"&&ai.credential()?ai.label:null;
+      if(url.pathname==="/api/admin/ai"){
+        requireRole("admin");
+        if(req.method==="GET")return json(res,200,aiStatus());
+        if(req.method!=="POST")fail(405,"Thao tác không hợp lệ.");
+        const data=await body(req);
+        if(data.action==="enable"&&!attempts.take("ai-settings:"+user.id,6,60000))fail(429,"Hãy thử lại sau một phút.");
+        return json(res,200,await configureAI(data));
+      }
+      const trialProvider=()=>(process.env.LF_TRIAL_AI==="1"||aiStatus().managed&&process.env.LF_TRIAL_AI!=="0")&&ai.credential()?ai.label:null;
       if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
         if(!trialProvider())fail(503,"AI học thử đang tắt. Bạn vẫn có thể luyện với bài mẫu.");
         // Clearing cookies makes a new guest, so the paid AI quota is also limited per address.
         if(!attempts.take("trial:"+clientAddress(req),30,3600000))fail(429,"Đã dùng hết lượt thử AI trong giờ này. Hãy thử lại sau.");
         const guest=guestKey(req,res),d=await body(req);
+        checkProvider(d.provider);
         const {coach}=await import("./backend/coach.js");
         const control=new AbortController();
         res.once("close",()=>control.abort());
@@ -279,6 +309,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (/^\/api\/studio(?:\/|$)/.test(url.pathname)) {
         requireRole("student");
+        if(url.pathname==="/api/studio/suggest")checkProvider(req.headers["x-lf-provider"]);
         return await studio(req,res,url,user.id);
       }
       if (req.method === "GET" && url.pathname === "/api/auth/session") return json(res,200,{user});
@@ -360,7 +391,8 @@ const server = http.createServer(async (req, res) => {
         const control=new AbortController();
         res.once("close",()=>control.abort());
         const d=await body(req);
-        if(user.role==="student"&&!shared.journey.caps(user)[d?.task==="writing"?"writing":d?.task==="pronunciation"?"pronunciation":"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
+        checkProvider(d.provider);
+        if(user.role==="student"&&!shared.journey.caps(user)[({writing:"writing",draft:"writing",pronunciation:"pronunciation",vocab:"cards",explain:"quiz",next:"planner"})[d?.task]||"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
         return json(res,200,await coach(user,d,control.signal));
       }
       if(url.pathname==="/api/grammar/curriculum"){
@@ -528,7 +560,7 @@ const server = http.createServer(async (req, res) => {
       contents=contents.toString().replace("<head>", `<head><meta name="lf-clock" content="${Date.now()}"><meta name="lf-member" content="${profile}">`);
       }
     }
-    contents=contents.toString().replace("<head>",()=>'<head>'+head+'<meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+ai.label+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
+    contents=contents.toString().replace("<head>",()=>'<head>'+head+'<meta name="linguaflow-backend" content="shared"><meta name="lf-ai" content="'+(aiStatus().provider||"")+'"><meta name="lf-voice" content="'+(aiStatus().voice?"cloud":hosted||aiStatus().managed?"manual":"local")+'">'+(approval?'<meta name="lf-approval" content="1">':"")+(gated?'<meta name="lf-invite" content="1">':""));
     await files.sendPage(req,res,contents,code);
   } catch (error) {
     if(res.headersSent||res.destroyed)return res.destroy();

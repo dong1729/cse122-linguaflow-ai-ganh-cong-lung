@@ -1,3 +1,4 @@
+import {providerName,request,sharedBackend} from "../services/shared-backend.js";
 import { $, esc, toast } from "../ui.js";
 import { simulateAI } from "../domain/ai-mock.js";
 /** Cùng một state machine cho AI-1, AI-2, AI-3 và soạn học liệu.
@@ -6,6 +7,7 @@ export function mountAI(
   host,
   {
     title,
+    remote,
     getInput,
     validate = () => {},
     generate,
@@ -16,7 +18,7 @@ export function mountAI(
     acceptedMessage = "Đã chấp nhận. Hãy kiểm tra và lưu/công bố khi sẵn sàng.",
   },
 ) {
-  host.innerHTML = `<section class="ai-panel"><div class="card-head"><div><span class="eyebrow">✦ AI MÔ PHỎNG · QUY TẮC CỤC BỘ</span><h3>${esc(title)}</h3></div><span class="badge">Cần bạn xem xét</span></div><p class="small">Nhập liệu → kiểm tra → xử lý → giải thích → xem xét. Gợi ý chưa được lưu.</p><div class="row"><button type="button" class="btn primary" data-ai-run>Tạo gợi ý</button><button type="button" class="btn" data-ai-manual>Dùng thủ công</button><label class="small inline-check"><input type="checkbox" data-ai-fail>Thử lỗi AI</label></div><div data-ai-state aria-live="polite"></div></section>`;
+  host.innerHTML = `<section class="ai-panel"><div class="card-head"><div><span class="eyebrow">${remote&&sharedBackend&&providerName?esc(providerName)+" · Có thể dùng thủ công":"Quy tắc trên máy"}</span><h3>${esc(title)}</h3></div><span class="badge">Cần bạn xem xét</span></div><p class="small">Nhập liệu → kiểm tra → xử lý → giải thích → xem xét. Gợi ý chưa được lưu.</p><div class="row"><button type="button" class="btn primary" data-ai-run>Tạo gợi ý</button><button type="button" class="btn" data-ai-manual>Dùng thủ công</button><label class="small inline-check"><input type="checkbox" data-ai-fail>Thử lỗi AI</label></div><div data-ai-state aria-live="polite"></div></section>`;
   const state = $("[data-ai-state]", host),
     run = $("[data-ai-run]", host);
   let inputKey = "",
@@ -28,6 +30,7 @@ export function mountAI(
       const input = getInput();
       validate(input);
       inputKey = JSON.stringify(input);
+      const task=remote&&sharedBackend&&providerName&&!$("[data-ai-fail]",host).checked?remote(input):null;
       run.disabled = true;
       state.innerHTML =
         '<div class="loading" aria-busy="true">Đang phân tích bằng quy tắc mô phỏng…</div>';
@@ -35,7 +38,18 @@ export function mountAI(
         fail: $("[data-ai-fail]", host).checked,
       });
       if (!host.isConnected || token !== sequence) return;
-      state.innerHTML = `<div class="ai-result">${renderResult(result)}<div class="note"><strong>Vì sao có kết quả này?</strong><br>${esc(result.explanation || "Kết quả tham khảo từ quy tắc cục bộ.")}</div><div class="row"><button type="button" class="btn primary" data-ai-accept>${esc(acceptLabel)}</button><button type="button" class="btn" data-ai-edit>Chỉnh sửa</button><button type="button" class="btn danger" data-ai-reject>Từ chối</button><button type="button" class="btn" data-ai-retry>Thử lại</button></div><p class="small muted" data-ai-feedback></p></div>`;
+      let origin="Quy tắc trên máy";
+      if(task&&task.text.length<=2400&&confirm("Gửi nội dung dưới đây tới "+providerName+" để nhận gợi ý? Chọn Hủy để dùng quy tắc trên máy.\n\n"+task.text)){
+        state.textContent="Đang nhận phản hồi từ "+providerName+"…";
+        try{
+          const reply=await request("coach",{task:task.name,text:task.text,accepted:true});
+          if(!host.isConnected||token!==sequence)return;
+          result={...result,...task.apply(reply),explanation:reply.reason};
+          origin=providerName+" · Chỉ là gợi ý";
+        }catch{origin="AI chưa sẵn sàng · Đã dùng quy tắc trên máy"}
+      }
+      if(!host.isConnected||token!==sequence)return;
+      state.innerHTML = `<div class="ai-result"><p class="small">${esc(origin)}</p>${renderResult(result)}<div class="note"><strong>Vì sao có kết quả này?</strong><br>${esc(result.explanation || "Kết quả tham khảo từ quy tắc cục bộ.")}</div><div class="row"><button type="button" class="btn primary" data-ai-accept>${esc(acceptLabel)}</button><button type="button" class="btn" data-ai-edit>Chỉnh sửa</button><button type="button" class="btn danger" data-ai-reject>Từ chối</button><button type="button" class="btn" data-ai-retry>Thử lại</button></div><p class="small muted" data-ai-feedback></p></div>`;
       $("[data-ai-edit]", host).onclick = () => {
         const first = state.querySelector("input,textarea,select");
         if (first) first.focus();

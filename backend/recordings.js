@@ -3,7 +3,7 @@ import {spawn} from "node:child_process";
 
 const limit=10*1024*1024, ttl=7*864e5, frame=32000;
 const fail=(status,message)=>{throw Object.assign(Error(message),{status})};
-function header(size){
+export function header(size){
   const h=Buffer.alloc(44);
   h.write("RIFF");h.writeUInt32LE(size+36,4);h.write("WAVEfmt ",8);
   h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);

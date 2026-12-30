@@ -44,7 +44,7 @@ export function coachPanel(host,{task,read,label,local,accept,ids,format,action=
   const uid=window.LFSession?.userId();
   let enabled=true;
   try{enabled=localStorage.getItem("lf.lab.2.server."+uid+".off-model")!=="true"}catch{}
-  if(sharedBackend&&enabled)host.append(button("Gợi ý với "+providerName,async()=>{
+  if(sharedBackend&&enabled&&providerName)host.append(button("Gợi ý với "+providerName,async()=>{
     const text=read();
     if(!text.trim()||text.length>2400){status.textContent="Cần từ 1 đến 2.400 ký tự.";return}
     if(!confirm("Chỉ gửi đoạn sau qua "+providerName+" đến nhà cung cấp mô hình để nhận gợi ý. Không gửi thông tin riêng tư. Tiếp tục?\n\n"+text))return;
@@ -55,7 +55,7 @@ export function coachPanel(host,{task,read,label,local,accept,ids,format,action=
     const leave=()=>control.abort();
     window.addEventListener("hashchange",leave,{once:true});
     try {
-      const res=await fetch("/api/coach",{method:"POST",headers:{"Content-Type":"application/json"},signal:control.signal,body:JSON.stringify({task,text,ids,accepted:true})});
+      const res=await fetch("/api/coach",{method:"POST",headers:{"Content-Type":"application/json"},signal:control.signal,body:JSON.stringify({task,text,ids,accepted:true,provider:providerName})});
       const data=await res.json();
       if(!res.ok)throw Error(data.error);
       if(control!==active||!host.isConnected)return;
@@ -63,7 +63,7 @@ export function coachPanel(host,{task,read,label,local,accept,ids,format,action=
       preview(data,text);
     }catch(e){
       if(!control.signal.aborted){
-        actions.replaceChildren();status.textContent=e.message;
+        actions.replaceChildren();status.textContent=e.message+" Bạn vẫn có thể tự luyện.";
         if(local&&text===read()){
           const r=local(text);
           if(r){preview(r,text);status.prepend("Không kết nối được AI. ")}

@@ -274,3 +274,17 @@
 - Ý chính — Kiểm tra AI và khả năng nghe giọng đọc của sinh viên.
 - Codex — Đối chiếu cấu hình Render và backend/ai-provider.js. Chưa cấu hình mô hình bên ngoài. Gợi ý chấm đọc văn bản/kịch bản. Thêm tests/speaking-playback.test.mjs dùng word-routine.wav. Chạy cục bộ cùng tests/ai-routes.test.mjs đạt 3/3, kiểm tra giảng viên chỉ nghe sau khi nộp, sinh viên khác không nghe được và dữ liệu khi tua khớp.
 - Nhóm kiểm chứng — Thử micro thật và phát lại trên Render. Kiểm thử cục bộ không xác nhận AI nghe và chấm phát âm.
+
+<a id="prompt-168"></a>
+## Prompt 168 · 30/12/2026 14:23 +0700 (ghi nhận) · Mốc 4 · Điều khiển AI
+
+- Ý chính — Admin chỉ cần nhập khóa để kích hoạt, tự về chế độ không AI nếu khóa hết hạn hoặc bị tắt.
+- Codex — Bổ sung kiểm tra khóa, tắt, gỡ, giới hạn lượt và hủy kết quả chờ. Nối các công cụ học, phản hồi và nhận dạng lời nói có xác nhận. Vẫn giữ thao tác thủ công. Điểm và việc công bố do giảng viên quyết định.
+- Nhóm kiểm chứng — Dùng tài khoản quản trị riêng và khóa có hạn mức. Xác minh lại khi đổi nhà cung cấp, tắt AI và khởi động lại Render Free.
+
+<a id="prompt-169"></a>
+## Prompt 169 · 30/12/2026 14:23 +0700 (ghi nhận) · Mốc 4 · Nhà cung cấp AI
+
+- Ý chính — Hỗ trợ nhiều loại API, gồm Claude và Gemini.
+- Codex — Thêm Google Gemini, Anthropic Claude và OpenAI. Một nhà cung cấp hoạt động mỗi lần. Khi được phép, Gemini và OpenAI nhận dạng tối đa 30 giây lời nói. Tách riêng khóa theo nhà cung cấp. 75 kiểm thử cục bộ đạt với phản hồi mô phỏng và dữ liệu mẫu. Xuất được gói máy chủ.
+- Nhóm kiểm chứng — Chưa thử khóa thật hoặc micro thật. Đối chiếu chữ không phải chấm phát âm. Khóa trên Render Free có thể mất khi triển khai lại. Không đưa khóa vào báo cáo, Git hoặc LMS.
