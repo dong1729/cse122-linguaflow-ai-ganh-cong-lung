@@ -9,6 +9,7 @@ import {
   gradeQuiz,
   isLate,
   keywordsFrom,
+  studyMinutes,
 } from "../js/domain/assessment.js";
 import { makePlan, classOverview, skillsFor } from "../js/domain/analytics.js";
 import {
@@ -241,4 +242,12 @@ test("Audio fallback WAV assets contain PCM samples, not header-only files", () 
     }
     assert.ok(dataBytes > 2000, `${name} must contain audible samples`);
   }
+});
+
+test("Phút học: ít nhất 1, không vượt giới hạn của bài và không ra NaN", () => {
+  const start = 1_000_000;
+  assert.equal(studyMinutes(start, 30, start + 5_000), 1);
+  assert.equal(studyMinutes(start, 30, start + 12 * 60_000), 12);
+  assert.equal(studyMinutes(start, 30, start + 2 * 86_400_000), 30);
+  assert.equal(studyMinutes(undefined, 30), 1);
 });
