@@ -292,7 +292,11 @@
 .deck-card h3 { font-size: 15.5px; }
 .deck-card p { font-size: 12px; color: var(--muted); line-height: 1.5; flex: 1; }
 .deck-foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--faint); }
-.deck-foot .btn { margin-left: auto; }
+.deck-foot { flex-wrap: wrap; }
+/* Biểu tượng không có cỡ riêng thì giãn hết chỗ trống, đẩy chữ "đến hạn" xuống dòng. */
+.deck-foot span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.deck-foot span svg { width: 14px; height: 14px; flex: none; }
+.deck-acts { display: flex; gap: 8px; margin-left: auto; }
 
 .study-head {
   display: flex;
