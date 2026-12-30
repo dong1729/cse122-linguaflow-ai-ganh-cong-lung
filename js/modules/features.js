@@ -53,13 +53,17 @@ async function render(d){
         (scheduled()?"Gỡ lịch tạm và giữ chính sách thường trực.":"Gỡ chính sách thường trực tại phạm vi này."):"Chính sách dự kiến · "+names[f.mode.value]);
   }
   f.mode.onchange=f.starts.onchange=effect;
+  let loaded;
   function set(){
     const r=find();
     f.limit.max=groups[f.module.value][1];f.limit.value=r?.limit??f.limit.max;
     f.message.value=r?.message||"";f.mode.value=r?.mode||"open";
-    f.starts.value=local(r?.starts??Date.now());f.ends.value=local(r?.ends??Date.now()+3600000);effect();
+    f.starts.value=local(r?.starts??Date.now());f.ends.value=local(r?.ends??Date.now()+3600000);
+    loaded=r;effect();
   }
-  f.scope.oninput=f.module.onchange=f.timed.onchange=set;set();
+  // Đang soạn chính sách mới thì gõ mã lớp không được xóa chế độ và thông báo đã nhập.
+  f.scope.oninput=()=>find()||loaded?set():effect();
+  f.module.onchange=f.timed.onchange=set;set();
   all.forEach((r,i)=>on('[data-row="'+i+'"]',()=>{f.scope.value=r.scope;f.module.value=r.module;f.timed.checked=!!r.starts;set();f.mode.focus()}));
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
   $("#search-rule").oninput=e=>{
