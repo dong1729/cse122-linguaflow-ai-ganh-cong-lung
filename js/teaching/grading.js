@@ -147,9 +147,12 @@ export function teacherGrading({ api, user, cleanup }) {
         `<div class="draft-stats"><span><strong>${r.wordCount}</strong> từ</span><span>Từ khóa: ${r.found.length}/${a.keywords.length}</span><span>Khung ${r.suggestedRange.join("–")}/10</span></div><p class="small">Lỗi mẫu tìm thấy: ${r.errors.length ? esc(r.errors.join(" ")) : "Không phát hiện trong tập quy tắc, không có nghĩa là không có lỗi."}</p>${field("aiScore", "Điểm theo quy tắc, có thể sửa", r.score, "number", 'min="0" max="10" step="0.1"')}${textarea("aiFeedback", "Nhận xét đề xuất", r.feedback, 'maxlength="3000"')}`,
       acceptLabel: "Chấp nhận vào form chấm",
       onAccept: async (_r, state) => {
-        const score = Number($("[name=aiScore]", state).value),
+        // Ô trống đổi sang số sẽ thành 0, nên phải chặn trước khi điền vào form chấm.
+        const typedScore = $("[name=aiScore]", state).value.trim(),
+          score = Number(typedScore),
           feedback = $("[name=aiFeedback]", state).value.trim();
         if (
+          !typedScore ||
           !Number.isFinite(score) ||
           score < 0 ||
           score > 10 ||
