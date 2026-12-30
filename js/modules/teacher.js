@@ -125,6 +125,8 @@ export async function renderTeacher(page, ctx) {
           ? r.ownerId === user.id
           : mine("vocabSets").some((s) => s.id === r.setId)),
     );
+    // Flashcard phải nằm trong một bộ từ đang dùng.
+    const needsSet = valid === "flashcards" && !mine("vocabSets").some((s) => s.status === "active");
     function edit(row = {}) {
       let body;
       if (valid === "topics")
@@ -226,13 +228,13 @@ export async function renderTeacher(page, ctx) {
           {
             noMatch: "Không có học liệu phù hợp",
             title: `Chưa có ${labels[valid].toLowerCase()}`,
-            text: "Bấm nút Thêm ở đầu trang để tạo mục đầu tiên.",
+            text: needsSet ? "Mở mục Bộ từ và tạo một bộ trước, rồi quay lại thêm flashcard." : "Bấm nút Thêm ở đầu trang để tạo mục đầu tiên.",
           },
           list,
         );
       manageActions(valid, rows, edit);
     }
-    $("#create").onclick = () => edit();
+    $("#create").onclick = () => needsSet ? toast("Hãy tạo một bộ từ trước khi thêm flashcard.") : edit();
     bindFilters(list);
     list();
   } else if (page === "teacher-content-build") {
