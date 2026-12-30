@@ -9,6 +9,7 @@ html[data-surface=dark] body.entry{--fg:#ecf4ff;--ink:#bacde6;--paper:#162640;--
 .entry :is(button,input,select,textarea,.button){font:inherit;font-weight:650;border-radius:14px;border:1px solid var(--edge);background:var(--paper);color:var(--fg);padding:11px 18px;min-height:46px;max-width:100%;box-shadow:none;white-space:normal}
 .entry :is(button,a){cursor:pointer;text-decoration:none;transition:box-shadow .2s,transform .2s}
 .entry a{color:var(--accent);font-weight:750}
+.entry #mode{display:grid;place-items:center;width:46px;padding:0}
 .entry :is(button,.button):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 16px var(--shade);border-color:var(--accent)}
 .entry :is(button,.button).primary{background:#2155d7;border-color:#2155d7;color:white;box-shadow:0 4px 0 #123998}
 .entry :disabled{opacity:.58;cursor:default}
