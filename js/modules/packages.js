@@ -41,7 +41,7 @@ async function check(){
 async function list(){
   history=await call("list");
   $("#versions").innerHTML=history.map((r,i)=>`<article class="slab"><b>${esc(r.code)} · v${r.version}</b>
-    <small>${esc(new Date(r.stamp).toLocaleString("vi-VN"))} · ${r.scheduled?"Đã hẹn mở bán":r.active?"Đang mở":"Đã ngừng bán"}</small>
+    <small>${esc(new Date(r.stamp).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}))} · ${r.scheduled?"Đã hẹn mở bán":r.active?"Đang mở":"Đã ngừng bán"}</small>
     <div class="row"><button id="clone${i}">Sao chép thành bản mới</button>
     ${r.scheduled?`<button id="cancel${i}">Hủy lịch</button>`:""}${r.active?`<button id="undo${i}">Hoàn tác</button>`:""}</div></article>`).join("")||"Chưa xuất bản gói nào.";
   history.forEach((r,i)=>{
