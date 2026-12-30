@@ -360,6 +360,7 @@ function mountAISettings(root){
       (saved?.temporary?" Lớp demo dùng dữ liệu tạm. Chỉ dùng khóa thử có giới hạn, khóa có thể mất khi Render khởi động lại.":"");
   };
   select.onchange=()=>{key.value="";help()};
+  key.onkeydown=e=>{if(e.key==="Enter")act("enable")};
   function render(data){
     saved=data;
     if(data.vendor)select.value=data.vendor;
