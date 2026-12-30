@@ -59,7 +59,7 @@ const assert = require("node:assert/strict");
     await page.goto(`${base}/404.html`);
     await page.waitForSelector(".not-found");
     assert.match(
-      await page.locator(".not-found-actions a").first().getAttribute("href"),
+      await page.locator(".not-found-actions a").nth(1).getAttribute("href"),
       /student-dashboard\.html$/,
     );
     await session.close();
