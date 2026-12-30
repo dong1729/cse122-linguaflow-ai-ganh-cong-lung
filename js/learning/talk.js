@@ -11,6 +11,7 @@ import {
   busy,
   icon,
   speak,
+  searchable,
 } from "../ui.js";
 
 
@@ -115,14 +116,13 @@ export function talk({ api, user, cleanup }) {
       </div>`;
 
     function renderGrid() {
-      const query = $("#talk-search").value.trim().toLowerCase();
+      const query = searchable($("#talk-search").value);
       const level = $("#talk-level").value;
       const rows = plans.filter(
         (plan) =>
           (!level || plan.level === level) &&
           (!query ||
-            plan.title.toLowerCase().includes(query) ||
-            plan.context.toLowerCase().includes(query)),
+            searchable(`${plan.title} ${plan.context}`).includes(query)),
       );
       $("#talk-grid").innerHTML = rows.length
         ? rows
