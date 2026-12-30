@@ -1007,3 +1007,14 @@ html[data-surface="dark"] .timer-card { color: #fff; }
 .dict-focus .dict-entry-top button{grid-column:3;grid-row:1/3}
 .dict-focus .dict-ipa{grid-column:1}
 .dict-focus .dict-pos{grid-column:2}
+
+/* Người học tắt chuyển động: thẻ không nhấc lên khi rê chuột. Không có bước chuyển mềm,
+   thẻ nhấc khỏi con trỏ ở mép dưới sẽ hạ xuống rồi nhấc lại liên tục và bị rung. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn-primary, .btn-gradient, .btn-white, .card-hover, .select-card, .badge-tile, .chat-send, .scenario-card,
+    .pl-option, .lumi-dock, .quick-tile, .deck-card, .rate-btn, .ipa-card, .week-day-btn):hover,
+  .path-row:hover .path-card { transform: none; }
+}
+html[data-motion="off"] :is(.btn-primary, .btn-gradient, .btn-white, .card-hover, .select-card, .badge-tile, .chat-send, .scenario-card,
+  .pl-option, .lumi-dock, .quick-tile, .deck-card, .rate-btn, .ipa-card, .week-day-btn):hover,
+html[data-motion="off"] .path-row:hover .path-card { transform: none; }
