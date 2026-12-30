@@ -33,6 +33,7 @@ module.exports=async({ctx,base,admin,p,visit,q,click,snap,size,b,errors,sleep,ou
   await member.click('[data-do=pick][data-key=lumi_cloud_cape]');await member.click('[data-do=buy]');await member.click("[data-ok]");
   await member.waitForSelector('[data-do=unequip][data-key=lumi_cloud_cape]');
   await member.screenshot({path:outfile+"/wear.jpg"});
+  p.once("dialog",d=>d.accept()); // Hoàn tác có bước xác nhận.
   await click("#undo0");await q("#undo0").waitFor({state:"detached"});
   await member.reload();await shop();await member.waitForSelector('[data-do=pick][data-key=scarf_sunrise]');
   assert.equal(await member.locator('[data-do=pick][data-key=lumi_cloud_cape]').count(),0);
