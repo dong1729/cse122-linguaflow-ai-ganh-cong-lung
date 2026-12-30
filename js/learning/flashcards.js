@@ -134,6 +134,11 @@ export function flashcards(ctx) {
         </aside>
       </div>`;
     $("#fc-set").value = initialSet;
+    // Bộ từ trong đường dẫn đã gỡ: quay về "Tất cả bộ từ" thay vì để ô chọn trống.
+    if ($("#fc-set").selectedIndex < 0) {
+      $("#fc-set").value = "";
+      toast("Bộ từ này không còn mở. Đang hiện tất cả bộ từ.");
+    }
     // Thẻ trong gói ôn có thể đã hẹn ngày mai (mức Khó), nên không lọc theo lịch đến hạn.
     if(initialSet==="personal"||planIds?.length)$("#fc-mode").value="all";
   }
