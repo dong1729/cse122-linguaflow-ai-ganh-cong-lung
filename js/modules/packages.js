@@ -45,9 +45,9 @@ async function list(){
     <div class="row"><button id="clone${i}">Sao chép thành bản mới</button>
     ${r.scheduled?`<button id="cancel${i}">Hủy lịch</button>`:""}${r.active?`<button id="undo${i}">Hoàn tác</button>`:""}</div></article>`).join("")||"Chưa xuất bản gói nào.";
   history.forEach((r,i)=>{
-    on("#cancel"+i,async()=>{await call("cancel",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hủy lịch."});
+    on("#cancel"+i,async()=>{if(!confirm(`Hủy lịch mở bán ${r.code} v${r.version}?`))return;await call("cancel",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hủy lịch."});
     on("#clone"+i,()=>replace({...r.pack,version:1+Math.max(...history.filter(x=>x.code===r.code).map(x=>x.version))}));
-    on("#undo"+i,async()=>{await call("rollback",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hoàn tác. Món đã mua vẫn còn trong tủ đồ."});
+    on("#undo"+i,async()=>{if(!confirm(`Ngừng bán ${r.code} v${r.version} và mở lại bản trước, nếu có?`))return;await call("rollback",{pack:r.pack,checksum:r.checksum});await list();$("#outcome").textContent="Đã hoàn tác. Món đã mua vẫn còn trong tủ đồ."});
   });
 }
 function fill(pack){$("#json").value=json(pack);lines();return check()}
