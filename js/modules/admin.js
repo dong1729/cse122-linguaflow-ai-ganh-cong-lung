@@ -118,9 +118,10 @@ export async function renderAdmin(page, ctx) {
       const submitted=db.submissions.filter(recent);
       const groups=[["Lượt quiz",db.quizResults.filter(recent)],["Bài nộp",submitted],["Chờ chấm",submitted.filter(s=>s.status==="pending")]];
       $("#metric-details").replaceChildren();
-      $("#metric-list").innerHTML=groups.map(([k,rows],i)=>`<button class="btn sm" data-count="${i}">${k} · ${rows.length}</button>`).join("");
+      $("#metric-list").innerHTML=groups.map(([k,rows],i)=>`<button class="btn sm" aria-pressed="false" data-count="${i}">${k} · ${rows.length}</button>`).join("");
       $$("[data-count]",scope).forEach(b=>b.onclick=()=>{
         const [name,rows]=groups[b.dataset.count];
+        $$("[data-count]",scope).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
         $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc(about(r))} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ"));
       });
     }
