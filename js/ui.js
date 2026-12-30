@@ -144,6 +144,14 @@ export const options = (rows, selected) =>
         `<option value="${esc(row.id ?? row)}" ${String(row.id ?? row) === String(selected) ? "selected" : ""}>${esc(row.name ?? row.title ?? row)}</option>`,
     )
     .join("");
+// Máy chủ có thể không gửi chủ đề đã lưu trữ cho giảng viên. Vẫn phải có lựa chọn
+// cho chủ đề hiện tại, nếu không form sẽ tự chuyển sang chủ đề đầu danh sách.
+export const topicChoices = (topics, currentId) => {
+  const rows = topics.filter((t) => t.status === "active" || t.id === currentId);
+  return !currentId || rows.some((t) => t.id === currentId)
+    ? rows
+    : [{ id: currentId, name: "Chủ đề hiện tại (đã lưu trữ)" }, ...rows];
+};
 export const field = (name, label, value = "", type = "text", extra = "") =>
   `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 export const select = (name, label, rows, value, extra = "") =>

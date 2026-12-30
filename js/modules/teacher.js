@@ -20,6 +20,7 @@ import {
   options,
   field,
   select,
+  topicChoices,
   textarea,
   chart,
   toast,
@@ -150,7 +151,7 @@ export async function renderTeacher(page, ctx) {
           select(
             "topicId",
             "Chủ đề",
-            db.topics.filter((t) => t.status === "active" || t.id===row.topicId).sort(byOrder),
+            topicChoices([...db.topics].sort(byOrder), row.topicId),
             row.topicId,
             "required",
           ) +
