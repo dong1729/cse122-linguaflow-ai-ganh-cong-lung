@@ -14,6 +14,7 @@ import {
   nudge,
 } from "../ui.js";
 import { gradeQuiz } from "../domain/assessment.js";
+import { stop as stopVoice } from "../services/speech.js";
 import { refreshGamify } from "../components/gamify.js";
 import {
   buildReadingLibrary,
@@ -135,6 +136,7 @@ export function reading({ api, user, cleanup }) {
 
   function renderReader() {
     const host = $("#reading-reader");
+    stopVoice();
     if (!selected) {
       host.innerHTML = empty("Chọn một bài đọc", "Danh sách bên trái có bài theo cấp độ.");
       return;
@@ -309,7 +311,7 @@ export function reading({ api, user, cleanup }) {
     }
     renderList();
   };
-  cleanup(() => speechSynthesis.cancel());
+  cleanup(stopVoice);
   renderList();
   renderReader();
 }
