@@ -10,6 +10,7 @@ import {
   isLate,
   keywordsFrom,
   studyMinutes,
+  cueMinutes,
 } from "../js/domain/assessment.js";
 import { makePlan, classOverview, skillsFor } from "../js/domain/analytics.js";
 import {
@@ -250,4 +251,11 @@ test("Phút học: ít nhất 1, không vượt giới hạn của bài và khô
   assert.equal(studyMinutes(start, 30, start + 12 * 60_000), 12);
   assert.equal(studyMinutes(start, 30, start + 2 * 86_400_000), 30);
   assert.equal(studyMinutes(undefined, 30), 1);
+});
+
+test("Phút chép chính tả tính theo giây của từng câu, bỏ thời gian để trang mở", () => {
+  const start = 1_000_000;
+  assert.equal(cueMinutes(start, start + 15_000), 0.25);
+  assert.equal(cueMinutes(start, start + 3_600_000), 5);
+  assert.equal(cueMinutes(undefined), 0);
 });
