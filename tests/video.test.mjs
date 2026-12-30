@@ -231,3 +231,11 @@ test("Editing a video keeps its archived topic but cannot pick another archived 
   assert.throws(() => validateVideo(lesson, db), /chủ đề/);
   assert.throws(() => validateVideo({ ...lesson, topicId: 3 }, db, 2), /chủ đề/);
 });
+
+test("sửa bài video giữ mã các câu còn lại, câu mới nhận mã chưa dùng", () => {
+  const lesson = structuredClone(seed.videoLessons[0]);
+  const [first, ...rest] = lesson.segments;
+  lesson.segments = [{ ...first, id: crypto.randomUUID(), text: "A new first line." }, ...rest];
+  const ids = validateVideo(lesson, seed).segments.map((s) => s.id);
+  assert.deepEqual(ids, [5, 2, 3, 4]);
+});
