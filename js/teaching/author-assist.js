@@ -1,5 +1,5 @@
 import {coachPanel} from "../services/coach.js";
-import { $, $$, esc, field, toast } from "../ui.js";
+import { $, $$, esc, toast } from "../ui.js";
 import { draftVocabulary, draftFromTranscript } from "../domain/ai-mock.js";
 import { normalizeTokens } from "../domain/video-exercises.js";
 import { mountAI } from "../components/ai-panel.js";
