@@ -200,7 +200,7 @@ LF.data = (function () {
       paragraphs: [
         `Street food is often the cheapest way to taste a city. It is also one of the fastest ways to learn its language. At a busy <button type="button" class="vocab" data-v="stall">stall</button> in Hoi An, the menu is not on the wall; it is in the conversations around you.`,
         `I ordered by pointing at first. Then I learned five words: spicy, fresh, no sugar, extra herbs and “the same as hers”. Those five words opened dozens of conversations. <button type="button" class="vocab" data-v="vendor">Vendors</button> corrected me, laughed at my mistakes and <button type="button" class="vocab" data-v="insist">insisted</button> I try one more dish.`,
-        `Language learning works best when it is attached to something you love. If you love food, read recipes, watch cooking videos and describe <button type="button" class="vocab" data-v="flavour">flavours</button>. A table can be a classroom — and every meal can be a lesson.`
+        `Language learning works best when it is <button type="button" class="vocab" data-v="attach">attached</button> to something you love. If you love food, read recipes, watch cooking videos and describe <button type="button" class="vocab" data-v="flavour">flavours</button>. A table can be a classroom — and every meal can be a lesson.`
       ],
       vocab: {
         stall: { word: "stall", ipa: "/stɔːl/", vi: "quầy hàng", def: "a small open shop or table", example: "We ate at a noodle stall." },
