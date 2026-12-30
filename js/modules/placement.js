@@ -1,4 +1,5 @@
 import {server} from "../runtime.js";
+import {readObject} from "../services/device-memory.js";
 import {begin,display,choose,finish} from "../domain/placement-demo.js";
 import {speakLines,stop} from "../services/speech.js";
 import {api,esc,icon,$,show,on,onListen,problem,stateNames,mailNames,skillNames,score,labels} from "./entry-ui.js";
@@ -17,7 +18,7 @@ async function paper(action="",data){
     const url="placement/attempts"+(data?"/"+attempt.id+(action==="submit"?"/submit":""):"");
     return (await api(url,action?(data||{}):undefined,action==="choose"?"PATCH":action?"POST":"GET")).attempt;
   }
-  const a=JSON.parse(localStorage.getItem(demoKey)) || (action==="start"?begin(sample,true):null);
+  const a=readObject(demoKey) || (action==="start"?begin(sample,true):null);
   if(!a)return null;
   if(action==="choose")choose(a,data,sample);
   if(action==="submit")finish(a);

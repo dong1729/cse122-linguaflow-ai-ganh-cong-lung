@@ -1,5 +1,6 @@
 import {api,esc,$,show,on,onListen,problem,flow} from "./entry-ui.js";
 import {server} from "../runtime.js";
+import {readObject,remember} from "../services/device-memory.js";
 import {timeline} from "../domain/grammar-scenes.js";
 import {course as lessons,trialLessons} from "../domain/grammar-course.js";
 import {builder} from "./grammar-builder.js";
@@ -8,7 +9,7 @@ import {figure} from "../components/wardrobe.js";
 import {speakLines,stop} from "../services/speech.js";
 import {record} from "../domain/trial.js";
 const params=new URLSearchParams(location.search);
-const demoUser=JSON.parse(sessionStorage.getItem("linguaflow.session")||"null")?.id;
+const demoUser=readObject("linguaflow.session",()=>sessionStorage)?.id;
 const demoSession=demoUser&&demoUser!==7;
 let member,key,states={},legacy={},lesson,s,scene3d,epoch=0;
 function dispose(){epoch++;scene3d?.destroy();scene3d=null;stop()}
@@ -41,12 +42,12 @@ async function open(index){
     if(unit===-1)throw Error("Bài này dành cho thành viên.");
     if(server)await api("trial/usage",{group:"grammar",unit});
     else{
-      const data=JSON.parse(localStorage.getItem("lf.trial.3")||"{}");
+      const data=readObject("lf.trial.3")||{};
       record(data,"grammar",unit);
       data.last="grammar";
       localStorage.setItem("lf.trial.3",JSON.stringify(data));
     }
-    localStorage.setItem("lf.trial.last","grammar");
+    remember("lf.trial.last","grammar");
   }
   if(!s)await save("view");
   scene();
@@ -134,7 +135,7 @@ function scene(){
     const current=epoch;
     flow.classList.toggle("no3d",off);
     $("#motion").textContent=off?"Bật 3D":"Tắt 3D";$("#motion").setAttribute("aria-pressed",String(off));
-    localStorage.setItem(key+".still",String(off));
+    remember(key+".still",String(off));
     if(!off){
       try{
         const {libraryScene}=await import("../components/library-scene.js");
@@ -216,10 +217,10 @@ async function boot(){
   else{$("#back").textContent="Học thử";$("#back").href="trial.html"}
   key="lf.lab.1."+(server?"server":"demo")+"."+(member?session?.id||demoUser:"trial");
   if(server&&member)states=await api("grammar/attempts");
-  else if(!server)states=JSON.parse(localStorage.getItem(key)||"{}");
+  else if(!server)states=readObject(key)||{};
   else{
     // Old drafts stay on this device. Never send previous local answers as a new guest.
-    legacy=JSON.parse(localStorage.getItem(key)||"{}");
+    legacy=readObject(key)||{};
     for(const id of Object.keys(legacy))if(states[id])delete legacy[id];
     states={...legacy,...states};
   }
