@@ -1,6 +1,7 @@
 import {coachPanel} from "../services/coach.js";
 import { $, $$, esc, field, toast } from "../ui.js";
 import { draftVocabulary, draftFromTranscript } from "../domain/ai-mock.js";
+import { normalizeTokens } from "../domain/video-exercises.js";
 import { mountAI } from "../components/ai-panel.js";
 import { mountPlayer } from "../components/player.js";
 import { flashcardFace, gapInputs } from "../components/learning-views.js";
@@ -64,11 +65,13 @@ export function enhanceAuthorEditor({ kind, api, addQuestion, cleanup }) {
         text: transcript,
         label: "Nghe & đối chiếu",
       });
+      // So như màn luyện nghe của sinh viên: bỏ qua hoa thường, dấu câu và kiểu dấu nháy.
+      const plain = (text) => normalizeTokens(text).join(" ");
       $("[data-preview-check]", target).onclick = () => {
         $("[data-preview-result]", target).innerHTML = questions
           .map(
             (q, i) =>
-              `<div class="${$$("[data-preview-answer]", target)[i].value.trim().toLowerCase() === q.answer.trim().toLowerCase() ? "correct" : "incorrect"}">Đáp án: ${esc(q.answer)}</div>`,
+              `<div class="${plain($$("[data-preview-answer]", target)[i].value) === plain(q.answer) ? "correct" : "incorrect"}">Đáp án: ${esc(q.answer)}</div>`,
           )
           .join("");
       };
