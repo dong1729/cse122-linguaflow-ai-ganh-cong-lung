@@ -225,23 +225,31 @@ export function reading({ api, user, cleanup }) {
         nudge(form);
         return;
       }
+      const passage = selected;
       busy($("[type=submit]", form), async () => {
-        const result = gradeQuiz(selected, answers);
+        const result = gradeQuiz(passage, answers);
         await api.transaction((current, put) => {
           put("progressLogs", {
             studentId: user.id,
             kind: "reading",
-            resourceId: selected.id,
-            minutes: selected.minutes,
+            resourceId: passage.id,
+            minutes: passage.minutes,
             date: dayKey(Date.now()),
             status: "completed",
             correct: result.correct,
             total: result.total,
           });
         });
+        completedIds.add(passage.id);
+        // Người học đã mở bài khác trong lúc lưu thì không gắn kết quả sang bài đó.
+        if (!form.isConnected) {
+          renderList();
+          refreshGamify();
+          toast(`Đã lưu lượt đọc “${passage.title}”.`, "success");
+          return;
+        }
         submitted = true;
         lastResult = result;
-        completedIds.add(selected.id);
         $("#reading-result").innerHTML = resultMarkup(result);
         $("#reading-error").textContent = "";
         $("[type=submit]", form).disabled = true;
