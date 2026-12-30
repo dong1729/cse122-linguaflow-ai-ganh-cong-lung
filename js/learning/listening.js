@@ -525,10 +525,16 @@ export function listening({ api, user, cleanup }) {
           renderModeBody();
         };
         $("#reveal-step").onclick = async () => {
-          await saveStepState(seg, { revealed: true, status: "assisted" });
+          // Câu đã chép đúng thì xem lại đáp án không làm mất dấu hoàn thành.
+          const done = segmentRecord(seg).status === "done";
+          try {
+            await saveStepState(seg, { revealed: true, ...(done ? {} : { status: "assisted" }) });
+          } catch (error) {
+            toast(error.message, "error");
+          }
           renderStepPills();
           $("#listen-feedback").innerHTML =
-            `<div class="note"><strong>Đáp án câu ${stepIndex + 1}:</strong> <span lang="en">${esc(seg.text)}</span><p class="small muted mt">Đã gắn nhãn “Xem đáp án”. Hãy thử gõ lại và nghe câu kế tiếp.</p></div>`;
+            `<div class="note"><strong>Đáp án câu ${stepIndex + 1}:</strong> <span lang="en">${esc(seg.text)}</span><p class="small muted mt">${done ? "Câu này bạn đã chép đúng trước đó." : "Đã gắn nhãn “Xem đáp án”. Hãy thử gõ lại và nghe câu kế tiếp."}</p></div>`;
         };
         if (rec.lastResult) {
           const r = rec.lastResult;
