@@ -134,7 +134,8 @@ export function flashcards(ctx) {
         </aside>
       </div>`;
     $("#fc-set").value = initialSet;
-    if(initialSet==="personal")$("#fc-mode").value="all";
+    // Thẻ trong gói ôn có thể đã hẹn ngày mai (mức Khó), nên không lọc theo lịch đến hạn.
+    if(initialSet==="personal"||planIds?.length)$("#fc-mode").value="all";
   }
 
   function resetCardExercise() {
