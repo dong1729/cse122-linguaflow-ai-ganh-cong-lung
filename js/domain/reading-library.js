@@ -171,12 +171,18 @@ export function buildReadingLibrary(db) {
 
 export function relatedCards(db, passage) {
   const text = passageText(passage).toLowerCase();
+  const seen = new Set();
   return (db.flashcards || [])
     .filter(
       (card) =>
         (card.publicationStatus || "active") === "active" &&
         text.includes(card.word.toLowerCase()),
     )
+    // Một từ nằm ở nhiều bộ thẻ chỉ hiện một lần.
+    .filter((card) => {
+      const word = card.word.toLowerCase();
+      return !seen.has(word) && seen.add(word);
+    })
     .slice(0, 10);
 }
 

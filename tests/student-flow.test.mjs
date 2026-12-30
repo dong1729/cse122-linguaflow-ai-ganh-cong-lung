@@ -55,3 +55,9 @@ test("mỗi bài đọc có tên riêng, không trùng nhau", async () => {
   const titles = buildReadingLibrary(migrate(importMemberCatalog(seed))).map((p) => p.title);
   assert.equal(new Set(titles).size, titles.length, titles.join(" | "));
 });
+
+test("từ khó trong bài đọc không lặp khi nằm ở nhiều bộ thẻ", () => {
+  const passage = { paragraphs: [{ text: "The deadline is near." }] };
+  const flashcards = [{ id: 1, word: "deadline" }, { id: 2, word: "Deadline" }];
+  assert.deepEqual(relatedCards({ flashcards }, passage).map((c) => c.id), [1]);
+});
