@@ -653,15 +653,27 @@ LF.ui = (function () {
     document.body.appendChild(overlay);
 
     // Hộp thoại mờ dần trong 160 ms; bấm đúp không được chạy thao tác lần hai.
+    const opener = document.activeElement;
     let closed = false;
     const close = () => {
       if (closed) return;
       closed = true;
       document.removeEventListener("keydown", onKey);
+      if (overlay.contains(document.activeElement) && opener?.isConnected) opener.focus({ preventScroll: true });
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
     };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const onKey = (e) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      // Giữ phím Tab trong hộp thoại, không để tiêu điểm rơi xuống trang phía sau.
+      const items = [...overlay.querySelectorAll("button, input, select, textarea, a[href]")].filter(el => !el.disabled && el.offsetParent);
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && (document.activeElement === edge || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        (e.shiftKey ? items.at(-1) : items[0]).focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
     overlay.querySelector(".modal-close").addEventListener("click", close);
