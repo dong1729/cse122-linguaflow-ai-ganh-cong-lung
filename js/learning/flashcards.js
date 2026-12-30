@@ -368,6 +368,8 @@ export function flashcards(ctx) {
   }
 
   function show() {
+    // Gõ ở ô tìm kiếm cũng vẽ lại thẻ, khi đó không kéo con trỏ sang chỗ khác.
+    const searching = document.activeElement === $("#fc-search");
     player?.dispose();
     renderOverviewAndDecks();
     const db = projected(api.snapshot(),user.id),
@@ -384,7 +386,7 @@ export function flashcards(ctx) {
       $("#fc-player").replaceChildren();
       $("#fc-ai").replaceChildren();
       $("#round-next").onclick=()=>{round.clear();sessionRated=0;show()};
-      $("#round-recap").focus();
+      if (!searching) $("#round-recap").focus();
       renderPersonal();
       return;
     }
@@ -457,7 +459,7 @@ export function flashcards(ctx) {
           $("#fc-type-check")?.click();
         }
       };
-      if (!typeResult) typeInput.focus();
+      if (!typeResult && !searching) typeInput.focus();
     }
     if ($("#fc-type-hint")) {
       $("#fc-type-hint").onclick = () => {
