@@ -241,6 +241,7 @@ export function showFormError(form, message) {
 }
 export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi") {
   const dialog = $("#modal");
+  dialog.setAttribute("aria-label", title);
   $("#modal-body").innerHTML =
     `<div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" type="button" data-close aria-label="Đóng">×</button></div><form id="editor">${body}<p class="form-error" role="alert"></p><div class="modal-actions"><button class="btn" type="button" data-close>Hủy</button><button class="btn primary" type="submit">${esc(submitLabel)}</button></div></form>`;
   $$("[data-close]", dialog).forEach((b) => (b.onclick = () => dialog.close()));
