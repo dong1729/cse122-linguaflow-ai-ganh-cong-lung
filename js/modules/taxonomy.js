@@ -64,6 +64,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
         ()=>save(row,{status:row.status==="active"?"archived":"active"}),button.textContent);
     });
   }
+  $(".tabs .active",root).setAttribute("aria-current","page");
   $("#create").onclick=()=>edit();
   $("#search").placeholder=topics?"Tìm theo tên, mô tả hoặc mã số…":"Tìm theo mã hoặc nhãn…";
   bindFilters(list);
