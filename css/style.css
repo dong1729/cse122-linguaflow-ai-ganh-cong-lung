@@ -1674,6 +1674,7 @@ body:is([data-page="teacher-dashboard"], [data-page="admin-dashboard"]) #content
 }
 
 .card.demo-login {
+  width: calc(100% - 32px);
   max-width: 650px;
 }
 
