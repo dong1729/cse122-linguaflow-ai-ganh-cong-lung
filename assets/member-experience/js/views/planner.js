@@ -39,7 +39,7 @@ LF.views.planner = (function () {
       <p class="section-sub">${day.minutes} / ${day.budget} phút${remaining>0?" · Còn trống "+remaining+" phút":""} · ${day.reviews} thẻ đến hạn</p></div>
       ${day.today?`<button class="btn btn-soft btn-sm" ${shifted?"data-unshift":"data-shift"}>${shifted?"Về 20:00":"Dời sang 21:00"}</button>`:""}</div>
       ${remaining<0?`<p class="shift-banner" role="alert">Vượt ${-remaining} phút. Hãy dời bớt hoạt động sang ngày khác.</p>`:""}
-      ${day.deadlines.map(a=>`<div class="lf-deadline"><b>${esc(a.title)}</b><span>Hạn lớp · ${a.time} · ${a.submitted?"Đã nộp":a.open?"Cần nộp":"Chưa mở"}</span>
+      ${day.deadlines.map(a=>`<div class="lf-deadline"><b>${esc(a.title)}</b><span>Hạn lớp · ${a.time} · ${a.submitted?"Đã nộp":a.closed?"Đã hết hạn":a.open?"Cần nộp":"Chưa mở"}</span>
         ${a.open?`<a href="student-submission.html?assignment=${a.id}">Xem bài</a>`:""}</div>`).join("")}
       ${day.slots.map(s=>slotCard(s,day,list)).join("")||"<p>Ngày trống. Bạn có thể nghỉ hoặc chọn bài từ lộ trình.</p>"}
       <p class="section-sub">${day.completed.length} lượt học đã ghi nhận ngày ${date(day.iso)}. Dời lịch chỉ đổi gợi ý trên thiết bị này, hạn bài lớp và ngày ghi điểm giữ nguyên.</p>
