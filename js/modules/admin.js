@@ -190,7 +190,7 @@ export async function renderAdmin(page, ctx) {
           // Chế độ máy chủ: tài khoản mới cần mật khẩu tạm (băm ở server). Chế độ demo không dùng mật khẩu.
           (sharedBackend && !row.id
             ? field("password", "Mật khẩu tạm thời (10–200 ký tự)", "", "password", 'required minlength="10" maxlength="200" autocomplete="new-password"') +
-              `<p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
+              `<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="show-password" style="margin:0"> Hiện mật khẩu</label><p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
             : "") +
           select(
             "status",
@@ -222,6 +222,9 @@ export async function renderAdmin(page, ctx) {
           await (row.id ? refreshUsers() : refresh());
         },
       );
+      $("#show-password")?.addEventListener("change", (event) => {
+        $("#modal [name=password]").type = event.target.checked ? "text" : "password";
+      });
     }
     let currentPage=1;
     function list(event) {
