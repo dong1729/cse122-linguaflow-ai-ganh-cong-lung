@@ -280,6 +280,11 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
         $("#youtube-link-state").textContent = error.message;
       }
     };
+    // Danh sách câu được vẽ lại sau mỗi lần gõ nên bắt sự kiện ở khung ngoài.
+    $("#video-live-transcript").onclick = (event) => {
+      const button = event.target.closest("[data-seek]");
+      if (button) preview?.seek(Number(button.dataset.seek));
+    };
     $("#preview-video").onclick = () => {
       try {
         const value = validateVideo(read(form), api.snapshot(), row.topicId);
@@ -287,9 +292,7 @@ export function teacherVideos({ api, user, refresh, cleanup }) {
         preview = mountVideoPlayer($("#teacher-video-preview"), value);
         $("#video-preview-note").textContent =
           "Đang xem trước nguồn hiện tại. Chưa lưu hoặc công bố.";
-        $$("[data-seek]", $("#video-live-transcript")).forEach(
-          (b) => (b.onclick = () => preview.seek(Number(b.dataset.seek))),
-        );
+
       } catch (e) {
         $("#video-preview-note").textContent = e.message;
       }
