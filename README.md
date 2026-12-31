@@ -85,6 +85,24 @@ Mở [Campus cục bộ](http://127.0.0.1:5207/) và dùng tài khoản demo hi�
 | Phạm Xuân Phú (SV2) | Giảng viên và luồng giao–nộp–chấm bài |
 | Nguyễn Anh Dương (SV3) | Quản trị, điều hướng và thành phần dùng chung |
 
+## Biểu đồ commit theo ngày của 3 thành viên
+
+Ba bảng dưới đây thể hiện **commit thực tế của từng người trong repository LinguaFlow** trong 53 tuần gần nhất, với ô xanh càng đậm nghĩa là ngày đó có nhiều commit hơn. Dữ liệu lấy từ **tất cả nhánh** (kể cả nhánh chưa merge), mỗi commit SHA chỉ tính một lần, ngày hiển thị theo giờ Việt Nam (UTC+7). Đây là số commit trong repository, **không phải** số ô contribution trên toàn tài khoản GitHub hay số dòng code.
+
+**SV1 · Nguyễn Hoà Đông — Nhóm trưởng** · [GitHub @dong1729](https://github.com/dong1729)
+
+![Biểu đồ commit theo ngày của Nguyễn Hoà Đông](https://raw.githubusercontent.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/activity-graphs/assets/readme/contributions/sv1.svg)
+
+**SV2 · Phạm Xuân Phú — Giảng viên** · [GitHub @luuphamxuanphu-dotcom](https://github.com/luuphamxuanphu-dotcom)
+
+![Biểu đồ commit theo ngày của Phạm Xuân Phú](https://raw.githubusercontent.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/activity-graphs/assets/readme/contributions/sv2.svg)
+
+**SV3 · Nguyễn Anh Dương — Quản trị** · [GitHub @duongdatvn8-cmd](https://github.com/duongdatvn8-cmd)
+
+![Biểu đồ commit theo ngày của Nguyễn Anh Dương](https://raw.githubusercontent.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/activity-graphs/assets/readme/contributions/sv3.svg)
+
+*GitHub Actions cập nhật biểu đồ hằng ngày lúc 08:30 (giờ Việt Nam) và cho phép cập nhật thủ công qua workflow [Update team contribution heatmaps](.github/workflows/contribution-heatmaps.yml). Ảnh chỉ hiển thị sau lần chạy workflow thành công đầu tiên trên `main`.*
+
 Tách nhánh `feature/…` từ `dev`, gửi PR vào `dev` để review. Khi chốt bản nộp, dùng PR `dev → main`.
 
 - [Kiểm kê 16 màn hình](docs/screen-list.md) · [Phân công nhóm](docs/team-assignment.md) · [Thiết kế Figma](https://www.figma.com/design/k4KVjsjVuRT9DmhxkHLfgc?node-id=6-2)
