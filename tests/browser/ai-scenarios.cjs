@@ -80,3 +80,95 @@ exports.tutor=async({open,check,base,set,received})=>{
   assert.equal(await panel.locator('.ai-saved').count(),0);
   await page.context().close();
 };
+
+const essay='I am agree that students should study in groups. First, they share ideas. Second, they can practise speaking every day. In conclusion, group study is helpful.';
+const criteria=extra=>['task','organisation','grammar','vocabulary'].map(id=>({id,evidence:'I am agree that students',...extra}));
+
+exports.grading=async({open,check,api,base,set})=>{
+  const student=await open('student'),teacher=await open('teacher');
+  const me=(await api(student,'auth/session')).body.user.id;
+  const made=await api(teacher,'coursework',{operations:[{entity:'assignments',values:{title:'Study groups',description:'Do you like group study?',type:'writing',level:'B1',studentIds:[me],dueAt:new Date(Date.now()+86400000).toISOString()}}]});
+  assert.equal(made.status,200);
+  const assignment=made.body.assignments.at(-1).id;
+  await student.goto(base+'/pages/student-submission.html?assignment='+assignment);
+  const review=student.locator('#draft-review');
+  await review.locator('[data-consent]').waitFor();
+  await student.locator('#submission-form [name=text]').fill(essay);
+  set({reply:()=>({criteria:criteria({status:'improve',advice:'Xem lại động từ sau chủ ngữ I.'}),first:'Sửa cách dùng agree.'})});
+  await review.locator('[data-consent]').check();
+  await review.locator('[data-run]').click();
+  await review.locator('.ai-criteria li').first().waitFor();
+  assert.ok(!/\/10/.test(await review.locator('[data-result]').innerText()));
+  await check(student,'draft-review');
+  await student.locator('#submission-form [type=submit]').click();
+  await student.getByText('Biên nhận #').first().waitFor();
+  await teacher.goto(base+'/pages/teacher-grading.html');
+  await teacher.locator('[data-submission]').first().click();
+  const panel=teacher.locator('#rubric-ai');
+  set({reply:()=>({criteria:criteria({score:1.5,comment:'Có ý chính.'}),feedback:'Bài có bố cục rõ. Hãy sửa cách dùng agree.'})});
+  await panel.locator('[data-consent]').check();
+  await panel.locator('[data-run]').click();
+  await panel.locator('.ai-criterion').first().waitFor();
+  assert.equal(await panel.locator('.ai-criterion').count(),4);
+  await panel.locator('[data-score]').first().fill('3');
+  assert.equal(await panel.locator('[data-total]').innerText(),'7,5');
+  await check(teacher,'rubric');
+  await panel.locator('[data-apply]').click();
+  assert.equal(await teacher.locator('#grading-form [name=score]').inputValue(),'7.5');
+  // Nothing is published until the teacher presses the button.
+  assert.equal((await api(student,'coursework')).body.submissions.at(-1).status,'pending');
+  await teacher.locator('#grading-form [type=submit]').click();
+  await teacher.locator('#toast.visible').waitFor();
+  await teacher.waitForTimeout(500);
+  assert.equal((await api(student,'coursework')).body.submissions.at(-1).score,7.5);
+  await student.context().close();await teacher.context().close();
+};
+
+exports.authoring=async({open,check,api,base,set})=>{
+  const teacher=await open('teacher');
+  const source='Lan rides a bike to school every morning. She likes the fresh air near the river. Her brother takes the bus because he leaves later. Their mother works at a small bakery in the city centre.';
+  await teacher.goto(base+'/pages/teacher-content-build.html?tab=quizzes');
+  await teacher.locator('#create').click();
+  await teacher.locator('#editor [name=title]').fill('Family mornings');
+  await teacher.locator('[data-source]').fill(source);
+  const panel=teacher.locator('[data-question-set]');
+  const evidence=['not in the text','Lan rides a bike to school','She likes the fresh air','Her brother takes the bus','works at a small bakery','near the river'];
+  set({reply:()=>({items:evidence.map((e,i)=>({question:'Question '+(i+1)+'?',options:['one '+i,'two '+i,'three '+i,'four '+i],answer:0,evidence:e,explain:'Bài viết nói vậy.'}))})});
+  await panel.locator('[data-consent]').check();
+  await panel.locator('[data-run]').click();
+  await panel.getByText('5 câu dùng được, đã loại 1 câu không đạt').waitFor();
+  await check(teacher,'authoring');
+  await panel.locator('[data-pick]').last().uncheck();
+  await panel.locator('[data-add]').click();
+  assert.equal(await teacher.locator('#question-editors [data-question]').count(),4);
+  await teacher.locator('#editor [name=status]').selectOption('active');
+  await teacher.locator('#editor [type=submit]').click();
+  await teacher.getByText('Family mornings').first().waitFor();
+  const quiz=(await api(teacher,'coursework')).body.quizzes.find(q=>q.title==='Family mornings');
+  assert.equal(quiz.questions.length,4);
+  assert.ok(quiz.questions.every((q,i)=>q.options[q.answer]==='one '+(i+1)));
+  await teacher.context().close();
+};
+
+exports.practice=async({open,check,api,base,set})=>{
+  const student=await open('student');
+  const {body}=await api(student,'coursework');
+  const quiz=body.quizzes.find(q=>q.status==='active');
+  const me=(await api(student,'auth/session')).body.user.id;
+  const saved=await api(student,'coursework',{operations:[{entity:'quizResults',values:{studentId:me,quizId:quiz.id,answers:quiz.questions.map(q=>(q.answer+1)%4)}}]});
+  assert.equal(saved.status,200);
+  await student.goto(base+'/pages/student-quiz.html');
+  const panel=student.locator('#mistake-practice');
+  set({reply:()=>({items:[0,1,2,3,4].map(i=>({from:0,focus:'Chia động từ',question:'He '+i+' ___ home.',options:['walks','walk','walking','walked to'],answer:0,explain:'Ngôi thứ ba số ít.'}))})});
+  await panel.locator('[data-consent]').check();
+  await panel.locator('[data-create]').click();
+  await panel.locator('[data-form]').waitFor();
+  assert.ok(!(await panel.innerText()).includes('Ngôi thứ ba'));
+  for(let i=0;i<5;i++)await panel.locator('fieldset').nth(i).getByText('walks',{exact:true}).click();
+  await panel.locator('[data-form] .primary').click();
+  await panel.getByText('Đúng 5/5 câu').waitFor();
+  await check(student,'practice');
+  await panel.locator('[data-home]').click();
+  await panel.getByText('Bài đã tạo (1)').waitFor();
+  await student.context().close();
+};

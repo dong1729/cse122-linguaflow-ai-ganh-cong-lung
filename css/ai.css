@@ -30,3 +30,12 @@
 .ai-saved li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .ai-summary{margin:12px 0}
 .ai-panel [data-status]:empty{display:none}
+.ai-criterion{display:grid;gap:6px}
+.ai-criterion input{max-width:120px}
+.ai-panel blockquote{margin:0;padding:6px 12px;border-left:3px solid var(--ds-primary);color:var(--ds-ink-2);overflow-wrap:anywhere}
+.ai-criteria{display:grid;gap:12px;padding:0;list-style:none}
+.ai-questions{display:grid;gap:14px;padding-left:22px}
+.ai-questions label{display:flex;gap:10px;align-items:flex-start}
+.ai-questions input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:2px 0 0}
+.ai-panel [data-result]:not(:empty){margin-top:14px;display:grid;gap:10px}
+.ai-panel .ai-criterion label{display:flex;gap:10px;align-items:center}
