@@ -63,7 +63,7 @@ export function report(error,res,write=console.error){
   const at=String(error?.stack||"").split("\n").filter(line=>/^\s+at /.test(line)).slice(0,6).map(line=>line.trim());
   write(JSON.stringify({id:res.getHeader("X-Request-Id")||null,level:"error",name:error?.name||"Error",code:error?.code||null,at}));
 }
-const groups=new Set(["admin","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
+const groups=new Set(["admin","ai","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
 export function measure(req,res,pathname){
   const id=randomUUID();
   res.setHeader("X-Request-Id",id);
