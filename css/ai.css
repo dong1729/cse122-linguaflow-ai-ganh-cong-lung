@@ -19,3 +19,14 @@
 #ai-rules input[type=checkbox]{width:22px;height:22px}
 #ai-rules td small,.ai-panels td small{display:block}
 #ai-providers .row:empty,#ai-providers .form-error:empty,#ai-rules .form-error:empty{display:none}
+.ai-consent{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.ai-consent input{flex:none;width:20px;height:20px;min-height:0;margin:2px 0 0}
+.ai-chat{display:grid;gap:12px;max-height:460px;overflow-y:auto;margin:0 0 12px;padding:12px;list-style:none;border:1px solid var(--ds-line);border-radius:var(--ds-radius);background:var(--ds-surface)}
+.ai-turn{max-width:85%;padding:10px 14px;border-radius:var(--ds-radius);background:var(--ds-tint-blue);color:var(--ds-ink);justify-self:start}
+.ai-turn.learner{justify-self:end;background:var(--ds-tint-mint)}
+.ai-turn p{margin:2px 0 6px;color:inherit;overflow-wrap:anywhere}
+.ai-fix{padding-top:6px;border-top:1px solid var(--ds-line)}
+.ai-saved{display:grid;gap:8px;padding:0;list-style:none}
+.ai-saved li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ai-summary{margin:12px 0}
+.ai-panel [data-status]:empty{display:none}

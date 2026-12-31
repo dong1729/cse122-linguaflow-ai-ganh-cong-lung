@@ -29,3 +29,54 @@ exports.admin=async({open,check,api,base,set})=>{
   assert.equal(await admin.locator('.ai-chart-col').count(),30);
   await student.context().close();await admin.context().close();
 };
+
+exports.tutor=async({open,check,base,set,received})=>{
+  const page=await open('student');
+  await page.goto(base+'/pages/student-talk.html');
+  await page.locator('[data-open]').first().click();
+  const panel=page.locator('#talk-tutor');
+  set({reply:()=>({reply:'Hi! Are you new here?',hint:'Hãy chào và nói tên bạn.'})});
+  await panel.locator('[data-start]').waitFor();
+  assert.ok(await panel.locator('[data-start]').isDisabled());
+  await panel.locator('[data-consent]').check();
+  await panel.locator('[data-start]').click();
+  await panel.getByText('Hi! Are you new here?').waitFor();
+  set({reply:()=>({reply:'Nice to meet you, Lan. Where are you from?',hint:'Nói quê của bạn.',correct:false,original:'I am agree',better:'I agree',reason:'Agree là động từ.'})});
+  await panel.locator('textarea').fill('Yes, I am agree. My name is Lan.');
+  await panel.locator('textarea').press('Enter');
+  await panel.locator('.ai-fix del').getByText('I am agree').waitFor();
+  // A failed call keeps the learner's text and the saved turns.
+  set({status:500});
+  await panel.locator('textarea').fill('I come from Hue.');
+  await panel.locator('[data-say-form] .primary').click();
+  await panel.locator('.form-error').waitFor();
+  assert.equal(await panel.locator('textarea').inputValue(),'I come from Hue.');
+  set({status:200,delay:3000});
+  await page.waitForTimeout(15500); // The provider rests after a failure.
+  await panel.locator('[data-say-form] .primary').click();
+  await panel.locator('[data-cancel]').click();
+  await panel.getByText('Đã hủy.').waitFor();
+  set({delay:0,reply:()=>({reply:'Hue is lovely! What do you study?',hint:'Nói ngành học.',correct:true,original:'',better:'',reason:''})});
+  await panel.locator('[data-say-form] .primary').click();
+  await panel.getByText('Hue is lovely!').waitFor();
+  const sent=received.at(-1).messages.map(m=>m.content).join('\n');
+  assert.match(sent,/My name is Lan/);
+  assert.ok(!sent.includes('student@example.test')&&!sent.includes('Tài khoản student'));
+  await check(page,'tutor');
+  set({reply:()=>({strength:'Bạn chào hỏi tự nhiên.',fixes:[{original:'I am agree',better:'I agree',reason:'Agree là động từ.'},{original:'never said',better:'x',reason:'y'}],phrases:['Nice to meet you'],next:'Tập hỏi lại người đối diện.'})});
+  await panel.locator('[data-finish]').click();
+  await panel.locator('.ai-summary').waitFor();
+  assert.equal(await panel.locator('.ai-summary del').count(),1);
+  await check(page,'tutor-summary');
+  await page.reload();
+  await page.locator('[data-open]').first().click();
+  await panel.locator('summary').click();
+  await panel.locator('.ai-saved [data-open]').click();
+  await panel.locator('.ai-summary').waitFor();
+  await panel.locator('[data-home]').click();
+  await panel.locator('summary').click();
+  await panel.locator('[data-delete]').click();
+  await page.locator('#toast.visible').waitFor();
+  assert.equal(await panel.locator('.ai-saved').count(),0);
+  await page.context().close();
+};

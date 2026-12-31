@@ -1,6 +1,7 @@
 import { dayKey } from "../domain/week.js";
 import {recordPanel} from "./pronunciation-audio.js";
 import {coachPanel} from "../services/coach.js";
+import {mountTutor} from "./tutor.js";
 import {providerName,sharedBackend} from "../services/shared-backend.js";
 import {
   $,
@@ -193,6 +194,7 @@ export function talk({ api, user, cleanup }) {
           <section class="stack" id="talk-recorder"></section>
           <label>Câu trả lời của bạn<textarea id="talk-answer" maxlength="1200" placeholder="Gõ câu trả lời hoặc dùng lời nhận dạng"></textarea></label>
           <div id="talk-coach"></div>
+          <div id="talk-tutor"></div>
           <section class="talk-samples">
             <div class="row between"><h3>Câu mẫu để luyện</h3><span class="badge gray">${plan.cards.length} câu</span></div>
             ${
@@ -261,6 +263,8 @@ export function talk({ api, user, cleanup }) {
         </aside>
       </div>
     </div>`;
+
+    if(sharedBackend)mountTutor($("#talk-tutor"),plan);
 
     const answer=$("#talk-answer");
     const reset=coachPanel($("#talk-coach"),{task:"chat",

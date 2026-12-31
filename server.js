@@ -404,7 +404,7 @@ const server = http.createServer(async (req, res) => {
         requireRole("student","teacher","admin");
         const control=new AbortController();
         res.once("close",()=>control.abort());
-        return json(res,200,await aiRoute(req,url,{shared,user,body,signal:control.signal}));
+        return json(res,200,await aiRoute(req,url,{shared,user,body,attempts,signal:control.signal}));
       }
       if(url.pathname==="/api/grammar/curriculum"){
         requireRole("student","teacher","admin");
