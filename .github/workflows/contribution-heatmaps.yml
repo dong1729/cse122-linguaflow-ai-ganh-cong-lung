@@ -1,0 +1,48 @@
+name: Update team contribution heatmaps
+
+on:
+  schedule:
+    - cron: '30 1 * * *' # 08:30 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/contribution-heatmaps.yml
+      - scripts/build-contribution-heatmaps.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linguaflow-team-contribution-heatmaps
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch every remote branch to count unmerged work
+        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate three author-specific SVGs
+        run: node scripts/build-contribution-heatmaps.mjs "$RUNNER_TEMP/contributions"
+      - name: Publish images to activity-graphs branch (main stays protected)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C activity-graphs origin/activity-graphs
+          mkdir -p assets/readme/contributions
+          cp "$RUNNER_TEMP/contributions/"*.svg assets/readme/contributions/
+          git add assets/readme/contributions/
+          if git diff --cached --quiet; then
+            echo "No SVG changes to publish"
+            exit 0
+          fi
+          git commit -m "docs: refresh team contribution heatmaps [skip ci]"
+          git push origin HEAD:activity-graphs
