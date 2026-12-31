@@ -2,6 +2,7 @@ import {coachPanel} from "../services/coach.js";
 import { $, $$, esc, field, toast } from "../ui.js";
 import { draftVocabulary, draftFromTranscript } from "../domain/ai-mock.js";
 import { mountAI } from "../components/ai-panel.js";
+import { mountQuestionSet } from "./question-set.js";
 import { mountPlayer } from "../components/player.js";
 import { flashcardFace, gapInputs } from "../components/learning-views.js";
 /** Bổ sung vào editor CRUD hiện có; không tạo form lồng nhau.
@@ -13,7 +14,7 @@ export function enhanceAuthorEditor({ kind, api, addQuestion, cleanup }) {
     back = false;
   const section = document.createElement("section");
   section.className = "author-extension";
-  section.innerHTML = `<hr class="divider"><h3>Không gian soạn học liệu</h3>${kind === "quizzes" ? '<label>Đoạn văn nguồn cho AI<textarea data-source maxlength="4000" placeholder="Dán đoạn văn tiếng Anh tối thiểu 5 từ…"></textarea></label>' : ""}<div data-author-ai></div><details class="mt" open><summary>Live Preview · góc nhìn sinh viên</summary><div class="live-preview" data-live-preview></div></details>`;
+  section.innerHTML = `<hr class="divider"><h3>Không gian soạn học liệu</h3>${kind === "quizzes" ? '<label>Đoạn văn nguồn cho AI<textarea data-source maxlength="4000" placeholder="Dán đoạn văn tiếng Anh tối thiểu 5 từ…"></textarea></label>' : ""}<div data-question-set></div><div data-author-ai></div><details class="mt" open><summary>Live Preview · góc nhìn sinh viên</summary><div class="live-preview" data-live-preview></div></details>`;
   form.insertBefore(section, $(".form-error", form));
   if(kind==="quizzes"){
     const host=document.createElement("div"),src=$("[data-source]",section);
@@ -97,6 +98,21 @@ export function enhanceAuthorEditor({ kind, api, addQuestion, cleanup }) {
           .vocabSets.find((s) => s.id === Number($("[name=setId]", form).value))
           ?.level || "B1"
       : $("[name=level]", form).value;
+  if (kind !== "flashcards")
+    mountQuestionSet($("[data-question-set]", section), {
+      kind, level,
+      read: () => (kind === "quizzes" ? $("[data-source]", section) : $("[name=transcript]", form)).value,
+      existing: () => getQuestions().map((q) => q.question || q.prompt).filter(Boolean),
+      room: () => 10 - getQuestions().filter((q) => q.question || q.prompt).length,
+      add(questions) {
+        // The editor opens with one blank question. Drop blanks so they do not block saving.
+        const filled = $$("[data-question]", form).filter((el) =>
+          $$("input,textarea", el).some((x) => x.value.trim()));
+        $("#question-editors", form).replaceChildren(...filled);
+        questions.forEach((q) => addQuestion(kind === "quizzes" ? { ...q, explain: `${q.explain} Dẫn chứng: “${q.evidence}”` } : q));
+        form.dispatchEvent(new Event("input", { bubbles: true }));
+      },
+    });
   mountAI($("[data-author-ai]", section), {
     title:
       kind === "flashcards"
