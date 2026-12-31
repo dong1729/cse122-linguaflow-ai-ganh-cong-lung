@@ -48,7 +48,7 @@ const navigation = {
 };
 if(sharedBackend) for(const role of ["teacher","admin"])
   navigation[role][0].items.push(["reviews","Hồ sơ đầu vào","clipboard"]);
-if(sharedBackend)navigation.admin[0].items.push(["features","Điều hành","settings"]);
+if(sharedBackend)navigation.admin[0].items.push(["features","Điều hành","settings"],["admin-ai","Trợ lý AI","sparkles"]);
 if(sharedBackend)for(const role of ["teacher","admin"])navigation[role][1].items.push(["student-grammar","Giáo trình ngữ pháp","book"]);
 const navItems = (name) => navigation[name].flatMap((group) => group.items);
 const navMarkup = (groups, currentPage) =>
@@ -344,6 +344,11 @@ async function render() {
     };
     if (sharedBackend && page === "content-sources") context.api = await managementApi();
     if (sharedBackend && page === "student-video") context.sharedLibrary = await request("library");
+    if(page==="admin-ai"){
+      if(sharedBackend)await (await import("./modules/admin-ai.js")).mountAdminAI($("#content"));
+      else $("#content").innerHTML=empty("Cần chạy bản máy chủ","Bản trình duyệt không gọi AI nên chưa có số liệu để theo dõi.");
+      return;
+    }
     // Màn dùng chung có nhiều vai trò: chọn module theo vai trò của người đang đăng nhập.
     if(sharedBackend && page==="student-grammar" && !(user.role==="student" && location.search.includes("classic=1"))){
       await (await import("./components/grammar/index.js")).mountGrammar(context);

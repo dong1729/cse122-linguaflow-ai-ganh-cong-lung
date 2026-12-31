@@ -305,13 +305,13 @@ function mountAISettings(root){
       <button type="button" class="btn sm" data-action="refresh">Làm mới</button>
     </div>
     <p role="alert" data-error></p>
-    <p class="small muted">Chỉ một nhà cung cấp hoạt động. Bật thành công sẽ thay khóa cũ. Lần kiểm tra gửi một yêu cầu mẫu. Các lượt dùng, kể cả học thử, có thể phát sinh phí. Hãy đặt hạn mức ở nhà cung cấp. Khóa bị từ chối sẽ tắt AI. Khi quá tải, hệ thống tạm dùng chế độ thủ công.</p>`;
+    <p class="small muted">Đây là nhà cung cấp chính. Khóa dự phòng, số liệu và giới hạn nằm ở trang <a href="admin-ai.html">Trợ lý AI</a>. Bật thành công sẽ thay khóa cũ. Lần kiểm tra gửi một yêu cầu mẫu. Các lượt dùng, kể cả học thử, có thể phát sinh phí. Hãy đặt hạn mức ở nhà cung cấp. Khóa bị từ chối sẽ tắt AI. Khi quá tải, hệ thống tạm dùng chế độ thủ công.</p>`;
   const tabs=root.querySelector(".tabs");
   if(tabs)tabs.before(panel);else root.append(panel);
   const find=s=>panel.querySelector(s),key=find("input"),select=find("select");
   let saved;
   const help=()=>{
-    const model={gemini:"Gemini 3.1 Flash-Lite",claude:"Claude Haiku 5.5",openai:"GPT-4.1 mini · gpt-transcribe"}[select.value];
+    const model={gemini:"Gemini 3.1 Flash-Lite",claude:"Claude Haiku 5.5",openai:"GPT-6 Luna · gpt-transcribe · Trả phí"}[select.value];
     find("[data-help]").textContent=model+(saved?.managed&&saved.vendor===select.value?" · Để trống để kiểm tra lại khóa đã lưu.":" · Cần khóa mới.")+
       (saved?.temporary?" Lớp demo dùng dữ liệu tạm. Chỉ dùng khóa thử có giới hạn, khóa có thể mất khi Render khởi động lại.":"");
   };

@@ -1,0 +1,21 @@
+/* Các màn AI. Màu lấy từ design-system.css để theo cả chế độ sáng và tối. */
+.ai-chain{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ai-chain li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 12px;border:1px solid var(--ds-line);border-radius:var(--ds-radius-sm)}
+.ai-chain small{color:var(--ds-muted)}
+.ai-backup{align-items:end}
+.ai-backup label{flex:1 1 260px}
+.ai-panels{align-items:start}
+.ai-panels>*{min-width:0}
+.ai-chart{display:flex;gap:2px;height:180px;margin:16px 0 8px;padding-bottom:24px}
+.ai-chart-col{position:relative;border-bottom:1px solid var(--ds-line);flex:1;min-width:0;display:flex;justify-content:center}
+.ai-chart-track{display:flex;align-items:end;width:100%;max-width:24px;height:100%}
+.ai-chart-track i{display:block;width:100%;background:var(--ds-primary);border-radius:4px 4px 0 0}
+.ai-chart-col small{position:absolute;top:calc(100% + 4px);white-space:nowrap;color:var(--ds-muted);font-size:12px}
+.ai-chart-col:hover::after,.ai-chart-col:focus::after{content:attr(data-tip);position:absolute;bottom:100%;z-index:2;white-space:nowrap;padding:6px 10px;border-radius:8px;background:var(--ds-ink);color:var(--ds-surface);font-size:13px}
+.ai-chart-col:nth-child(-n+3)::after{left:0}
+.ai-chart-col:nth-last-child(-n+3)::after{right:0}
+.ai-errors{margin:0;padding-left:18px;display:grid;gap:8px}
+#ai-rules input[type=number]{width:110px}
+#ai-rules input[type=checkbox]{width:22px;height:22px}
+#ai-rules td small,.ai-panels td small{display:block}
+#ai-providers .row:empty,#ai-providers .form-error:empty,#ai-rules .form-error:empty{display:none}

@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+
+exports.admin=async({open,check,api,base,set})=>{
+  const student=await open('student');
+  set({reply:()=>({tip:'Đặt lưỡi giữa hai răng.',practice:'I think so.'})});
+  const hint={task:'pronunciation',text:'θ think',accepted:true};
+  assert.equal((await api(student,'coach',hint)).status,200);
+  assert.equal((await api(student,'ai/admin')).status,403);
+  const admin=await open('admin');
+  await admin.goto(base+'/pages/admin-ai.html');
+  await admin.locator('#ai-rules').waitFor();
+  assert.equal(await admin.locator('.nav-link.active').innerText(),'Trợ lý AI');
+  assert.match(await admin.locator('.ai-panels').innerText(),/stand-in/);
+  await check(admin,'admin-ai');
+  await admin.locator('[data-rule=hints] [type=checkbox]').uncheck();
+  await admin.locator('#ai-rules button').click();
+  await admin.locator('#toast.visible').waitFor();
+  const off=await api(student,'coach',hint);
+  assert.equal(off.status,403);
+  await admin.locator('[data-rule=hints] [type=checkbox]').check();
+  await admin.locator('[data-rule=hints] [type=number]').fill('1');
+  await admin.locator('#ai-rules button').click();
+  await admin.waitForFunction(()=>document.querySelector('[data-rule=hints] [type=checkbox]').checked&&!document.querySelector('#ai-rules button').disabled);
+  assert.equal((await api(student,'coach',hint)).status,429);
+  await admin.locator('[data-rule=hints] [type=number]').fill('30');
+  await admin.locator('#ai-rules button').click();
+  await admin.locator('[data-days="30"]').click();
+  await admin.locator('[data-days="30"][aria-pressed=true]').waitFor();
+  assert.equal(await admin.locator('.ai-chart-col').count(),30);
+  await student.context().close();await admin.context().close();
+};
