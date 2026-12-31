@@ -703,7 +703,7 @@ html[data-theme="teens"]:not([data-surface="light"]) .segmented { background: rg
 @media (max-width: 920px) {
   .sidebar { display: none; }
   .main-wrap { margin-left: 0; }
-  .brand-mobile { display: flex; }
+  .brand-mobile { display: flex; align-items: center; gap: 9px; }
   .brand-mobile .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
   .brand-mobile .brand-mark svg { width: 20px; height: 20px; }
   .brand-mobile b { font-size: 16px; letter-spacing: -0.03em; }
