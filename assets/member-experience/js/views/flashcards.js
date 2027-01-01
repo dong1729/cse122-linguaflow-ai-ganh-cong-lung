@@ -545,7 +545,7 @@ LF.views.flashcards = (function () {
 
   function openCreateDeck() {
     LF.ui.sfx("tap");
-    const picks = LF.data.dictionary.slice(0, 6);
+    const picks = shuffle(LF.data.dictionary).slice(0, 4);
     LF.ui.modal({
       eyebrow: "Bộ thẻ mới",
       title: "Tạo bộ thẻ của bạn",
@@ -557,7 +557,7 @@ LF.views.flashcards = (function () {
         </div>
         <div class="field mt-16">
           <label class="label">Thẻ khởi tạo</label>
-          <div class="flex gap-6 wrap">${picks.slice(0, 4).map(w => `<span class="pill pill-ghost pill-sm">${esc(w.word)}</span>`).join("")}</div>
+          <div class="flex gap-6 wrap">${picks.map(w => `<span class="pill pill-ghost pill-sm">${esc(w.word)}</span>`).join("")}</div>
         </div>`,
       actions: [
         { label: "Huỷ", class: "btn-ghost" },
@@ -568,11 +568,11 @@ LF.views.flashcards = (function () {
             const name = input ? input.value.trim() : "";
             if (name.length < 3) { LF.ui.toast("Tên bộ thẻ cần ít nhất 3 ký tự.", { icon: "info" }); return false; }
             const id = "custom_" + Date.now();
-            const words = shuffle(LF.data.dictionary).slice(0, 4);
+
             LF.data.flashcardDecks.push({
               id, title: name, level: "Của bạn", icon: "star", tone: "sun",
               desc: "Bộ thẻ bạn vừa tạo trong bản demo.",
-              cards: words.map((w, i) => ({
+              cards: picks.map((w, i) => ({
                 id: id + "_" + i, word: w.word, ipa: w.ipa, vi: w.vi,
                 def: w.def, example: w.example, star: true
               }))
