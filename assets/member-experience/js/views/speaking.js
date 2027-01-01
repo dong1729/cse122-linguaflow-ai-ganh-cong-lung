@@ -384,7 +384,7 @@ LF.views.speaking = (function () {
     });
 
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.id === "speakManual") {
+      if (e.key === "Enter" && !e.isComposing && e.target.id === "speakManual") {
         e.preventDefault();
         scoreSentence(root, e.target.value,true);
       }

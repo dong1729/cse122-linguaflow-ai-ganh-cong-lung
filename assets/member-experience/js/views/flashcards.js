@@ -658,7 +658,7 @@ LF.views.flashcards = (function () {
       }
     });
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target && e.target.id === "fcType") { e.preventDefault(); answerType(); }
+      if (e.key === "Enter" && !e.isComposing && e.target && e.target.id === "fcType") { e.preventDefault(); answerType(); }
       if ((e.key === " " || e.key === "Enter") && e.target && e.target.classList && e.target.classList.contains("fc-card")) {
         e.preventDefault();
         state.flipped = !state.flipped;
