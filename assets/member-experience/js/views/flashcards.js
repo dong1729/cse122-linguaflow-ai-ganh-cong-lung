@@ -130,7 +130,7 @@ LF.views.flashcards = (function () {
         <section class="card card-pad">
           <div class="section-head" style="flex-wrap:wrap">
             <div>
-              <h3 class="section-title">Thư viện thẻ của bạn</h3>
+              <h3 class="section-title" tabindex="-1" data-landing>Thư viện thẻ của bạn</h3>
               <p class="section-sub">Các bộ có nhãn Lịch chung dùng cùng lịch với Thẻ từ. Bộ luyện thêm giữ lịch cũ trên máy.</p>
             </div>
             ${saved?`<button class="btn btn-primary" data-resume-cards>Học tiếp · ${esc(saved.deck.title)} · ${saved.d.idx+1}/${saved.queue.length}</button>`:""}
@@ -230,7 +230,7 @@ LF.views.flashcards = (function () {
     return `
       <div class="flash-stage">
         <div class="fc-scene">
-          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip role="button" tabindex="0" aria-label="Lật thẻ ${esc(card.word)}">
+          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip data-landing role="button" tabindex="0" aria-label="Lật thẻ ${esc(card.word)}">
             <div class="fc-face front">
               ${boxTag(card)}
               ${card.star ? `<span class="star-flag">${LF.icon("star")}</span>` : ""}
@@ -266,7 +266,7 @@ LF.views.flashcards = (function () {
           <div class="fc-face" style="position:static;min-height:0;align-items:stretch">
             ${boxTag(card)}
             <span class="tiny faint" style="align-self:center">Nghĩa của từ này là gì?</span>
-            <div class="fc-word" style="align-self:center">${esc(card.word)}</div>
+            <div class="fc-word" style="align-self:center" ${answered ? "" : 'tabindex="-1" data-landing'}>${esc(card.word)}</div>
             <div class="fc-ipa" style="align-self:center">${esc(card.ipa)}</div>
             <div class="quiz-options">
               ${state.options.map((opt, i) => {
@@ -281,7 +281,7 @@ LF.views.flashcards = (function () {
               }).join("")}
             </div>
             ${answered ? `<div class="fb ${answered.correct ? "ok" : "bad"}" style="margin-top:12px">${LF.icon(answered.correct ? "check" : "x")}<div><b>${answered.correct ? "Chính xác!" : "Chưa đúng"}</b>${esc(card.word)} = ${esc(card.vi)}. “${esc(card.example)}”</div></div>
-              <button class="btn btn-primary mt-16" data-next style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>` : ""}
+              <button class="btn btn-primary mt-16" data-next data-landing style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>` : ""}
           </div>
         </div>
       </div>`;
@@ -298,11 +298,11 @@ LF.views.flashcards = (function () {
             <div class="fc-vi" style="align-self:center">${esc(card.vi)}</div>
             <div class="fc-def" style="align-self:center">${esc(card.def)}</div>
             <div class="type-answer">
-              <input class="input" id="fcType" placeholder="Nhập từ…" autocomplete="off" spellcheck="false" ${answered ? "disabled" : ""} value="${answered ? esc(answered.typed) : ""}">
+              <input class="input" id="fcType" placeholder="Nhập từ…" autocomplete="off" spellcheck="false" aria-label="Từ tiếng Anh" ${answered ? "disabled" : "data-landing"} value="${answered ? esc(answered.typed) : ""}">
             </div>
             ${answered ? `
               <div class="fb ${answered.correct ? "ok" : "bad"}" style="margin-top:12px">${LF.icon(answered.correct ? "check" : "x")}<div><b>${answered.correct ? "Đúng rồi!" : "Đáp án đúng: " + esc(card.word)}</b>${esc(card.ipa)} · ${esc(card.vi)}</div></div>
-              <button class="btn btn-primary mt-16" data-next style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>`
+              <button class="btn btn-primary mt-16" data-next data-landing style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>`
             : `<button class="btn btn-primary mt-16" data-type-submit style="align-self:center">${LF.icon("check")} Kiểm tra</button>`}
           </div>
         </div>
@@ -323,7 +323,7 @@ LF.views.flashcards = (function () {
     return `
       <div class="study-head" style="margin-top:18px;box-shadow:none;background:var(--bg-elev)">
         <div class="grow">
-          <b>Ghép từ với nghĩa</b>
+          <b ${m.complete ? "" : 'tabindex="-1" data-landing'}>Ghép từ với nghĩa</b>
           <span class="tiny muted">Chọn một từ rồi chọn nghĩa tương ứng. ${m.done.length}/${m.cards.length} cặp.</span>
         </div>
         <span class="pill pill-ghost pill-sm">${LF.icon("layers")} ${m.errors} lần nhầm</span>
@@ -332,7 +332,7 @@ LF.views.flashcards = (function () {
         ${words.map(w => btn(w, true)).join("")}
         ${defs.map(d => btn(d, false)).join("")}
       </div>
-      ${m.complete ? `<div class="flex center mt-20"><button class="btn btn-primary" data-match-next>${LF.icon("arrow-right")} ${state.idx + 4 >= state.queue.length ? "Xem kết quả" : "Nhóm tiếp theo"}</button></div>` : ""}`;
+      ${m.complete ? `<div class="flex center mt-20"><button class="btn btn-primary" data-match-next data-landing>${LF.icon("arrow-right")} ${state.idx + 4 >= state.queue.length ? "Xem kết quả" : "Nhóm tiếp theo"}</button></div>` : ""}`;
   }
 
   function studyHTML() {
@@ -354,7 +354,7 @@ LF.views.flashcards = (function () {
         <div class="result-card">
           ${LF.ui.ring(pct, { size: 132, stroke: 10, label: pct + "%", sub: "chính xác" })}
           <span class="eyebrow">Buổi ôn hoàn tất</span>
-          <h2>${pct >= 80 ? "Trí nhớ đang rất tốt!" : pct >= 50 ? "Đà này ổn — ôn thêm một vòng nhé." : "Không sao, thẻ khó cần gặp lại."}</h2>
+          <h2 tabindex="-1" data-landing>${pct >= 80 ? "Trí nhớ đang rất tốt!" : pct >= 50 ? "Đà này ổn — ôn thêm một vòng nhé." : "Không sao, thẻ khó cần gặp lại."}</h2>
           <p class="muted">${esc(state.deck.title)} · ${state.mode === "flip" ? "Lật thẻ" : state.mode === "quiz" ? "Trắc nghiệm" : state.mode === "type" ? "Tự luận" : "Ghép thẻ"}</p>
           <div class="result-stats">
             <div><b>${state.correct}</b><span>đúng</span></div>
@@ -384,7 +384,7 @@ LF.views.flashcards = (function () {
   function paint() {
     if (!rootEl) return;
     keep();
-    rootEl.innerHTML = body();
+    LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
     if(state.screen==="study"&&state.mode!=="match"&&currentCard()){
       const link=document.createElement("a");
       link.className="btn btn-ghost btn-sm";link.textContent="Tra từ này";
