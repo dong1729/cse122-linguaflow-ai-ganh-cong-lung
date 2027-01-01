@@ -4,6 +4,7 @@ LF.views = LF.views || {};
 LF.views.placement = (function () {
   let timer = null;
   let state = null;
+  let dialog = null;
 
   const fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 
@@ -45,6 +46,8 @@ LF.views.placement = (function () {
 
   function submit(root, auto) {
     if (state.phase !== "quiz") return;
+    // Hết giờ khi đang hỏi "Thoát?": đóng hộp thoại để không lỡ tay bỏ mất kết quả.
+    dialog?.close(); dialog = null;
     clearTimer();
     LF.speech.stop();
     state.phase = "result";
@@ -337,7 +340,7 @@ LF.views.placement = (function () {
           state.index = Number(el.getAttribute("data-i"));
           renderInto(root);
         } else if (act === "quit") {
-          LF.ui.modal({
+          dialog = LF.ui.modal({
             title: "Thoát bài kiểm tra?",
             subtitle: "Kết quả chưa được lưu. Bạn có thể làm lại bất cứ lúc nào.",
             actions: [
