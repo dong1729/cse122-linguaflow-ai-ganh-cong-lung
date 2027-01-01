@@ -662,7 +662,9 @@ LF.ui = (function () {
       if (closed) return;
       closed = true;
       document.removeEventListener("keydown", onKey);
-      if (overlay.contains(document.activeElement) && opener?.isConnected) opener.focus({ preventScroll: true });
+      // Nút đã mở hộp thoại có thể bị vẽ lại; khi đó về phần đầu của màn mới.
+      const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector("[data-landing]");
+      if (overlay.contains(document.activeElement)) back?.focus({ preventScroll: true });
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
     };
