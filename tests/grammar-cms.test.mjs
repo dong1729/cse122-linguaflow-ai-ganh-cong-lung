@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { grammarCMS } from "../backend/grammar-cms.js";
 import { copyGroup } from "../js/services/grammarService.js";
-import { validate } from "../js/types/grammar.js";
+import { validate, normalized, grade } from "../js/types/grammar.js";
 const admin = { id: 1, role: "admin" },
   teacher = { id: 2, role: "teacher" },
   student = { id: 3, role: "student" };
@@ -14,6 +14,13 @@ function fixture(t) {
   learning(db);
   return grammarCMS(db);
 }
+test("Khoảng trắng trước dấu cuối câu không làm sai đáp án", () => {
+  assert.equal(normalized("She goes to school ."), "she goes to school");
+  assert.equal(normalized("Really ? !"), "really");
+  const lesson = { exercises: [{ type: "rewrite", answer: "She doesn't like tea." }] };
+  assert.equal(grade(lesson, ["She doesn’t like tea ."]).score, 1);
+  assert.equal(grade(lesson, ["She doesn't likes tea."]).score, 0);
+});
 test("Grammar seed, attempts, private history and notes", (t) => {
   const api = fixture(t);
   const { groups, rev } = api(student);
