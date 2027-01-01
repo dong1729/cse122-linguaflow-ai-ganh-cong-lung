@@ -122,9 +122,11 @@ export function recordings(db,canTeach){
       let start=0,end=row.size-1;
       const range=req.headers.range;
       if(range){
-        const m=/^bytes=(\d+)-(\d*)$/.exec(range);
-        if(!m||Number(m[1])>end||m[2]&&Number(m[2])<Number(m[1])){res.writeHead(416,{"Content-Range":"bytes */"+row.size});return res.end();}
-        start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]));
+        // "bytes=-500" là 500 byte cuối, trình phát dùng để đọc đuôi tệp.
+        const m=/^bytes=(\d*)-(\d*)$/.exec(range), suffix=m&&!m[1];
+        if(m)start=suffix?Math.max(0,row.size-Number(m[2])):Number(m[1]);
+        if(!m||suffix&&!Number(m[2])||start>end||!suffix&&m[2]&&Number(m[2])<start){res.writeHead(416,{"Content-Range":"bytes */"+row.size});return res.end();}
+        if(!suffix&&m[2])end=Math.min(end,Number(m[2]));
         res.setHeader("Content-Range",`bytes ${start}-${end}/${row.size}`);
       }
       res.writeHead(range?206:200,{"Content-Type":"audio/wav","Content-Length":end-start+1,
