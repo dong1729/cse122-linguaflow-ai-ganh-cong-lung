@@ -87,8 +87,8 @@ LF.views.dictionary = (function () {
       <div class="dash dict-focus">
         <section class="card card-pad">
           <div class="section-head">
-            <h3 class="section-title">Kho từ của tôi</h3>
-            <span class="pill pill-violet">${stored().length} từ đã lưu</span>
+            <h3 class="section-title" tabindex="-1" data-landing>Kho từ của tôi</h3>
+            <span class="pill pill-violet">${LF.icon("layers")} ${stored().length} từ đã lưu</span>
           </div>
           <div class="dict-search">
             <span class="field-ico">${LF.icon("search")}</span>
@@ -113,7 +113,7 @@ LF.views.dictionary = (function () {
   }
 
   function paint() {
-    if (rootEl) rootEl.innerHTML = body();
+    if (rootEl) LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function refreshList() {
