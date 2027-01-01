@@ -186,8 +186,10 @@ LF.views.flashcards = (function () {
     if (!card) return;
     if (state.mode === "quiz") {
       const pool = state.queue.filter(c => c.id !== card.id).map(c => c.vi);
-      const distractors = shuffle(LF.data.allCards().map(c => c.vi).filter(v => v !== card.vi && !pool.includes(v))).slice(0, 3);
-      state.options = shuffle([card.vi].concat(distractors.slice(0, 3)));
+      // Ưu tiên nghĩa ngoài lượt ôn; thiếu thì lấy thêm trong lượt. Set loại hai đáp án trùng nhau.
+      const others = shuffle(LF.data.allCards().map(c => c.vi).filter(v => !pool.includes(v)));
+      const distractors = [...new Set(others.concat(shuffle(pool)))].filter(v => v !== card.vi).slice(0, 3);
+      state.options = shuffle([card.vi].concat(distractors));
     }
     if (state.mode === "match") prepareMatch();
   }
