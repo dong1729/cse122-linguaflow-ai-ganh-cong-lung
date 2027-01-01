@@ -4,6 +4,7 @@ const SELECTOR = ".transcript-word:not([data-video-word]), .word-tag, .word-link
 const clean = (value) =>
   String(value || "")
     .toLowerCase()
+    .replace(/[‘’]/g, "'")
     .replace(/[^a-z'-]/g, "");
 
 /** Popover tra nhanh: chỉ đọc dữ liệu từ vựng đã có, không ghi hay chặn click gốc. */
