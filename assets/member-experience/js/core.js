@@ -82,9 +82,12 @@ LF.util = (function () {
     };
     requestAnimationFrame(step);
   };
+  // Bàn phím điện thoại tự gõ dấu nháy cong: "I’d" phải khớp với "I'd".
+  const plainWords = (text) => String(text).toLowerCase().replace(/[‘’]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
   const similarity = (a, b) => {
-    const s1 = String(a).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
-    const s2 = String(b).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const s1 = plainWords(a);
+    const s2 = plainWords(b);
     if (!s1.length || !s2.length) return 0;
     const dp = Array.from({ length: s1.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= s2.length; j++) dp[0][j] = j;
@@ -103,7 +106,7 @@ LF.util = (function () {
   const XP_PER_LEVEL = 250;
   const levelFromXp = (xp) => Math.max(1, Math.floor(xp / XP_PER_LEVEL) + 1);
   const xpToNext = (xp) => XP_PER_LEVEL - (xp % XP_PER_LEVEL);
-  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
+  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, plainWords, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
 })();
 
 /* ================================= Store ================================= */

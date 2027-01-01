@@ -47,10 +47,9 @@ LF.views.speaking = (function () {
   }
 
   function wordDiffHTML(target) {
-    const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
-    const spoken = new Set(state.transcript.toLowerCase().split(/\s+/).map(norm).filter(Boolean));
+    const spoken = new Set(LF.util.plainWords(state.transcript));
     return target.split(/\s+/).map(w => {
-      const n = norm(w);
+      const n = LF.util.plainWords(w)[0];
       return `<span class="${n && spoken.has(n) ? "got" : "miss"}">${esc(w)}</span>`;
     }).join(" ");
   }
