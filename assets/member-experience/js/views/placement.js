@@ -137,10 +137,10 @@ LF.views.placement = (function () {
             <button class="btn btn-ghost btn-sm" data-act="flag" aria-pressed="${!!state.flags[state.index]}">⚑ ${state.flags[state.index]?"Bỏ cờ":"Đánh dấu"}</button><button class="btn btn-ghost btn-sm" data-act="quit">${LF.icon("x")} Thoát</button>
           </div>
           <div class="progress mt-12"><span style="width:${pct}%"></span></div>
-          <div class="pl-dots" role="tablist" aria-label="Danh sách câu hỏi">
+          <div class="pl-dots" role="group" aria-label="Danh sách câu hỏi">
             ${qs.map((item, i) => `
               <button class="pl-dot ${state.answers[i] !== null ? "answered" : ""} ${i === state.index ? "current" : ""}"
-                data-act="go" data-i="${i}" aria-label="Câu ${i + 1}" role="tab">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
+                data-act="go" data-i="${i}" ${i === state.index ? 'aria-current="true"' : ""} aria-label="Câu ${i + 1}${state.answers[i] !== null ? ", đã trả lời" : ", chưa trả lời"}${state.flags[i] ? ", đã đánh dấu" : ""}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
           </div>
         </div>
 

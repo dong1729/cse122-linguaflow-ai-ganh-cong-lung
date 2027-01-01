@@ -97,9 +97,9 @@ LF.views.exams = (function () {
             <div class="qnav-card">
               <h4>${LF.icon("grid")} Bảng câu hỏi</h4>
               <div class="qnav-grid">
-                ${state.questions.map((_, i) => `<button class="${i === state.idx ? "current" : ""} ${state.answers[i] !== undefined ? "answered" : ""}" data-goto="${i}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
+                ${state.questions.map((_, i) => `<button class="${i === state.idx ? "current" : ""} ${state.answers[i] !== undefined ? "answered" : ""}" data-goto="${i}" ${i === state.idx ? 'aria-current="true"' : ""} aria-label="Câu ${i + 1}${state.answers[i] !== undefined ? ", đã trả lời" : ", chưa trả lời"}${state.flags[i] ? ", đã đánh dấu" : ""}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
               </div>
-              <p class="qnav-foot">Bấm số để chuyển câu. Hết giờ, hệ thống chấm các câu đã lưu.</p><button class="btn btn-soft btn-sm mt-16" data-submit>Nộp sớm</button><p class="tiny"></p>
+              <p class="qnav-foot">Bấm số để chuyển câu. Hết giờ, hệ thống chấm các câu đã lưu.</p><button class="btn btn-soft btn-sm mt-16" data-submit>Nộp sớm</button>
             </div>
             <div class="qnav-card">
               <h4>${LF.icon("info")} Quy ước</h4>
