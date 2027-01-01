@@ -14,6 +14,11 @@
   const account=member?JSON.parse(decodeURIComponent(member)):null;
   const {rev=0,...remote}=account?.preferences||{};
   const labels={alias:"Tên",theme:"Giao diện",minutes:"Phút/ngày",goal:"Mục tiêu",style:"Cách học",interests:"Sở thích",accent:"Vùng giọng",rate:"Tốc độ"};
+  // Mã lưu trữ ("dark", "daily"...) đổi sang nhãn người dùng đã thấy lúc chọn.
+  const names={theme:{light:"Sáng",dark:"Tối",system:"Theo hệ thống"},accent:{US:"Mỹ",GB:"Anh"}};
+  const lists={goal:"goals",style:"styles",interests:"interests"};
+  const readable=(k,value)=>value==null?"mặc định":[].concat(value).map(v=>
+    names[k]?.[v]||window.LF?.data?.[lists[k]]?.find(item=>item.id===v)?.label||String(v)).join(", ");
   const draftKey=account && "lf.preferences.2."+scope+"."+account.id;
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const fields=data=>Object.fromEntries(Object.entries(data||{}).filter(([k])=>Object.hasOwn(labels,k)));
@@ -79,7 +84,7 @@
     if(state==="conflict"){
       line("Cài đặt đã thay đổi ở thiết bị khác. Chọn bản muốn giữ.");
       for(const [k,value] of Object.entries(queue)){
-        line(labels[k]+" · Máy này "+String(value)+" · Máy chủ "+String(remote[k]??"mặc định"));
+        line(labels[k]+" · Máy này "+readable(k,value)+" · Máy chủ "+readable(k,remote[k]));
       }
       button("mine","Giữ bản máy này",()=>{baseRev=version;saveDraft();retry()});
       button("server","Dùng bản máy chủ",()=>{
