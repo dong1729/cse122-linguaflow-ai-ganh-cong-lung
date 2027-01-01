@@ -75,7 +75,7 @@ LF.views.speaking = (function () {
             <div class="speak-vi">${esc(s.vi)}</div>
             <div class="speak-controls">
               <button class="btn btn-outline" data-model>${LF.icon("volume")} Nghe câu mẫu</button>
-              <button class="mic-btn" data-mic aria-label="Bắt đầu nói">${LF.icon("mic")}</button>
+              <button class="mic-btn" data-mic data-landing aria-label="Bắt đầu nói">${LF.icon("mic")}</button>
               <button class="btn btn-ghost" data-listen-note>${LF.icon("headphones")} Cách chấm điểm</button>
             </div>
             <p class="tiny muted">Micro dùng nhận dạng của trình duyệt, có thể gửi âm thanh đến dịch vụ của trình duyệt. LinguaFlow chỉ so khớp từ.</p>
@@ -107,7 +107,7 @@ LF.views.speaking = (function () {
             <h2 class="speak-sentence">${esc(s.text)}</h2>
             <div class="speak-ipa">${esc(s.ipa)}</div>
             <div class="speak-controls">
-              <button class="mic-btn recording" data-stop aria-label="Dừng ghi âm">${LF.icon("pause")}</button>
+              <button class="mic-btn recording" data-stop data-landing aria-label="Dừng ghi âm">${LF.icon("pause")}</button>
             </div>
             <p class="tiny muted">Nói to, rõ và giữ micro cách miệng khoảng 20 cm.</p>
             <div class="speak-transcript">
@@ -148,7 +148,7 @@ LF.views.speaking = (function () {
             <div class="result-actions">
               <button class="btn btn-outline" data-model>${LF.icon("volume")} Nghe mẫu</button>
               <button class="btn btn-ghost" data-again>${LF.icon("rotate")} Nói lại</button>
-              <button class="btn btn-primary" data-speak-next>${state.idx + 1 >= sentences.length ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>
+              <button class="btn btn-primary" data-speak-next data-landing>${state.idx + 1 >= sentences.length ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>
             </div>
           </div>
           ${asideHTML()}
@@ -196,7 +196,7 @@ LF.views.speaking = (function () {
         <div class="result-card card">
           ${avg==null?"":LF.ui.ring(avg, { size: 128, stroke: 10, label: avg + "%", sub: "khớp từ qua mic" })}
           <span class="eyebrow mt-12"><span class="dot"></span>Hoàn thành luyện nói</span>
-          <h2 class="display">${avg >= 85 ? "Câu trả lời khớp rất tốt!" : avg >= 70 ? "Bạn đang tiến bộ đều." : "Đã luyện xong — tiếp tục nào."}</h2>
+          <h2 class="display" tabindex="-1" data-landing>${avg >= 85 ? "Câu trả lời khớp rất tốt!" : avg >= 70 ? "Bạn đang tiến bộ đều." : "Đã luyện xong — tiếp tục nào."}</h2>
           <p class="muted small">Mỗi lần nói to là một lần phản xạ được hình thành. Nghe lại câu mẫu ngay sau khi nói giúp bạn chỉnh âm nhanh hơn.</p>
           <div class="result-stats">
             <div><b>${sentences.length}</b><span>câu đã nói</span></div>
@@ -220,10 +220,12 @@ LF.views.speaking = (function () {
   }
 
   function draw(root) {
-    if (state.phase === "result") root.innerHTML = resultHTML();
-    else if (state.phase === "recording") root.innerHTML = recordingHTML();
-    else if (state.phase === "scored") root.innerHTML = scoredHTML();
-    else root.innerHTML = readyHTML();
+    LF.ui.keepFocus(root, () => {
+      if (state.phase === "result") root.innerHTML = resultHTML();
+      else if (state.phase === "recording") root.innerHTML = recordingHTML();
+      else if (state.phase === "scored") root.innerHTML = scoredHTML();
+      else root.innerHTML = readyHTML();
+    });
   }
 
   function finish(root) {
