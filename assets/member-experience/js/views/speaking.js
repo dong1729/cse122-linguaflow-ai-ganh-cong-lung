@@ -239,6 +239,12 @@ LF.views.speaking = (function () {
   }
 
   function scoreSentence(root, text, typed=false) {
+    if (typed && !String(text || "").trim()) {
+      // Giữ khung gõ đang mở, vẽ lại sẽ đóng khung và mất con trỏ.
+      LF.ui.toast("Hãy gõ câu bạn vừa nói.", { icon: "info" });
+      root.querySelector("#speakManual")?.focus();
+      return;
+    }
     const target = sentences[state.idx].text;
     state.transcript = String(text || "").trim();
     if (!state.transcript) {
