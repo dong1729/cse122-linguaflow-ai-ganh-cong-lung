@@ -230,7 +230,7 @@ LF.views.flashcards = (function () {
     return `
       <div class="flash-stage">
         <div class="fc-scene">
-          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip data-landing role="button" tabindex="0" aria-label="Lật thẻ ${esc(card.word)}">
+          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip data-landing role="button" tabindex="0" aria-label="${state.flipped ? `${esc(card.word)}: ${esc(card.vi)}. Bấm để quay về từ` : `Lật thẻ ${esc(card.word)}`}">
             <div class="fc-face front">
               ${boxTag(card)}
               ${card.star ? `<span class="star-flag">${LF.icon("star")}</span>` : ""}
