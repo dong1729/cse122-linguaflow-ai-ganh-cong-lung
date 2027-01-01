@@ -695,6 +695,20 @@ LF.ui = (function () {
     return { close, root: overlay };
   }
 
+  // Vẽ lại cả màn làm mất tiêu điểm bàn phím. Trả tiêu điểm về đúng nút vừa dùng;
+  // nếu nút đó không còn hoặc bị khóa thì về phần tử có data-landing.
+  function keepFocus(root, paint) {
+    const el = document.activeElement;
+    const inside = !!el && el !== root && root.contains(el);
+    const selector = !inside ? "" : el.id ? "#" + CSS.escape(el.id) : [...el.attributes]
+      .filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("");
+    paint();
+    if (!inside) return;
+    const same = selector && root.querySelector(selector);
+    const target = same && !same.disabled ? same : root.querySelector("[data-landing]");
+    target?.focus({ preventScroll: true });
+  }
+
   function ring(pct, opts) {
     opts = opts || {};
     const size = opts.size || 96;
@@ -855,7 +869,7 @@ LF.ui = (function () {
     } catch (e) {}
   }
 
-  return { avatar, toast, modal, ring, radar, busy, confetti, sfx, esc };
+  return { avatar, toast, modal, keepFocus, ring, radar, busy, confetti, sfx, esc };
 })();
 
 /* =============================== Speech ================================= */

@@ -159,7 +159,7 @@ LF.views.placement = (function () {
               <button class="btn-icon" data-act="audio" aria-label="Nghe lại">${LF.icon("volume")}</button>
             </div>` : ""}
           ${q.passage ? `<div class="pl-passage serif">${LF.util.esc(q.passage)}</div>` : ""}
-          <h2 class="pl-prompt">${LF.util.esc(q.prompt)}</h2>
+          <h2 class="pl-prompt" tabindex="-1" data-landing>${LF.util.esc(q.prompt)}</h2>
           <div class="pl-options">
             ${q.options.map((opt, i) => `
               <button class="pl-option ${selected === i ? "sel" : ""}" data-act="option" data-i="${i}" aria-pressed="${selected === i}">
@@ -200,7 +200,7 @@ LF.views.placement = (function () {
           <div class="pl-result-hero">
             <div>
               <span class="eyebrow"><span class="dot"></span>Kết quả đầu vào</span>
-              <h1 class="display">Gợi ý điểm bắt đầu <span class="text-gradient">${r.level}</span>.</h1>
+              <h1 class="display" tabindex="-1" data-landing>Gợi ý điểm bắt đầu <span class="text-gradient">${r.level}</span>.</h1>
               <p class="lede">${info.note}</p>
               <div class="flex wrap gap-8 mt-16">
                 <span class="pill pill-primary">${LF.icon("target")} ${info.path}</span>
@@ -266,7 +266,7 @@ LF.views.placement = (function () {
     if (state.phase === "quiz" && state.shown !== state.index) LF.speech.stop();
     state.shown = state.index;
     if (state.phase === "quiz") LF.drafts.save("placement", { ...state, revision:JSON.stringify(LF.data.placement.questions) });
-    root.innerHTML = pageHTML();
+    LF.ui.keepFocus(root, () => { root.innerHTML = pageHTML(); });
   }
 
   function playAudio(root) {
