@@ -67,7 +67,7 @@ LF.views.grammar = (function () {
                         return `<button class="quiz-opt ${cls}" data-gq="${g.id}" data-gi="${i}" aria-pressed="${choice===i}" ${done ? "disabled" : ""}><span class="q-letter">${String.fromCharCode(65 + i)}</span>${esc(opt)}</button>`;
                       }).join("")}
                     </div>
-                    ${choice !== undefined ? `<div role="status" class="fb ${ok ? "ok" : "bad"}">${LF.icon(ok ? "check" : "alert")}${esc(g.quiz.explain)}</div>` : ""}
+                    ${choice !== undefined ? `<div role="status" tabindex="-1" data-landing class="fb ${ok ? "ok" : "bad"}">${LF.icon(ok ? "check" : "alert")}${esc(g.quiz.explain)}</div>` : ""}
                   </div>
                 </div>` : ""}
             </article>`;
@@ -85,7 +85,7 @@ LF.views.grammar = (function () {
         <div class="card card-pad">
           <div class="dict-empty">
             <span class="icon-tile violet">${LF.icon("alert")}</span>
-            <b>Sổ lỗi đang trống</b>
+            <b tabindex="-1" data-landing>Sổ lỗi đang trống</b>
             <p class="tiny muted">Mỗi câu sai trong luyện đề, thẻ từ hoặc phát âm sẽ tự động được ghi vào đây và nhắc lại đúng lúc theo phương pháp lặp ngắt quãng.</p>
             <a class="btn btn-ghost btn-sm" href="#/exams">${LF.icon("graduation")} Làm đề ngay</a>
           </div>
@@ -95,7 +95,7 @@ LF.views.grammar = (function () {
       <div class="card card-pad">
         <div class="section-head">
           <div>
-            <h3 class="section-title">Sổ lỗi sai</h3>
+            <h3 class="section-title" tabindex="-1" data-landing>Sổ lỗi sai</h3>
             <p class="section-sub">${due.length} lỗi đến hạn ôn · ${all.length} lỗi đang theo dõi</p>
           </div>
           <button class="btn btn-primary btn-sm" data-review-start ${all.length ? "" : "disabled"}>${LF.icon("rotate")} Ôn ${due.length || all.length} lỗi</button>
@@ -141,7 +141,7 @@ LF.views.grammar = (function () {
         <div class="progress xs"><span style="width:${Math.round((r.i / total) * 100)}%"></span></div>
         <div class="mistake-review">
           <p class="tiny muted">Câu/ từ chưa đúng</p>
-          <b class="mr-prompt">${esc(item.prompt)}</b>
+          <b class="mr-prompt" tabindex="-1" data-landing>${esc(item.prompt)}</b>
           ${r.revealed
             ? `<div class="mr-answer"><span class="pill pill-success pill-sm">${LF.icon("check")} Đúng là</span><b>${esc(item.fix)}</b><p class="tiny muted">${esc(item.note || "")}</p></div>`
             : `<button class="btn btn-soft btn-sm" data-review-reveal>${LF.icon("eye")} Xem đáp án đúng</button>`}
@@ -182,7 +182,7 @@ LF.views.grammar = (function () {
   }
 
   function paint() {
-    if (rootEl) rootEl.innerHTML = body();
+    if (rootEl) LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function advanceReview(done) {
