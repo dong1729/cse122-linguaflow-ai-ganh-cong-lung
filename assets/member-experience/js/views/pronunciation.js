@@ -18,7 +18,7 @@ LF.views.pronunciation = (function () {
           <div class="section-head">
             <div>
               <a class="btn btn-primary" href="student-pronunciation.html">Luyện 44 âm IPA →</a>
-              <h3 class="section-title mt-16">Bảng âm cần luyện</h3>
+              <h3 class="section-title mt-16" tabindex="-1" data-landing>Bảng âm cần luyện</h3>
               <p class="section-sub">Chọn một âm, nghe mẫu ở 3 tốc độ rồi ghi âm để so sánh.</p>
             </div>
             <span class="pill pill-primary pill-sm">${LF.icon("volume")} IPA</span>
@@ -74,7 +74,7 @@ LF.views.pronunciation = (function () {
               <span class="icon-tile">${LF.icon("volume")}</span>
               <div class="grow">
                 <span class="eyebrow" style="margin-bottom:3px">${esc(g.group)}</span>
-                <h3>${esc(g.title)}</h3>
+                <h3 tabindex="-1" data-landing>${esc(g.title)}</h3>
                 <span class="ipa-big">${esc(g.ipa)}</span>
               </div>
               ${done ? `<span class="pill pill-success pill-sm">${LF.icon("check")} Đã luyện</span>` : ""}
@@ -89,7 +89,7 @@ LF.views.pronunciation = (function () {
                     <span>${esc(w.ipa)} · ${esc(w.vi)}</span>
                   </div>
                   <div class="speed-btns" role="group" aria-label="Tốc độ đọc">
-                    <button data-say="${esc(w.word)}" data-rate="0.6" title="Chậm">0.6×</button>
+                    <button data-say="${esc(w.word)}" data-rate="0.6" title="Chậm">0,6×</button>
                     <button data-say="${esc(w.word)}" data-rate="0.85" title="Vừa">0,85×</button>
                     <button data-say="${esc(w.word)}" data-rate="1.1" title="Nhanh">1,1×</button>
                   </div>
@@ -138,7 +138,7 @@ LF.views.pronunciation = (function () {
 
   function paint() {
     if (!rootEl) return;
-    rootEl.innerHTML = body();
+    LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function nextSound() {
