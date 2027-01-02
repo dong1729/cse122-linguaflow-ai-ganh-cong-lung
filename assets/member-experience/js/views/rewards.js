@@ -29,7 +29,7 @@ LF.views.rewards = (function () {
           <h3>Học 5 ngày mỗi tuần</h3>
           <p class="small">Bạn đã học ${activeDays}/7 ngày tuần này. Đạt 5 ngày để nhận thêm 100 xu.</p>
           <div class="challenge-days">
-            ${["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((d, i) => `
+            ${LF.util.last7().map(day => day.label).map((d, i) => `
               <span class="${p.week[i] > 0 ? "on" : ""} ${i === 6 ? "today" : ""}">
                 <i>${p.week[i] > 0 ? LF.icon("check") : ""}</i>
                 <small>${d}</small>

@@ -86,7 +86,7 @@ export const href = (slug) =>
     import.meta.url,
   ).pathname;
 export const date = (value) =>
-  value ? new Date(value).toLocaleDateString("vi-VN") : "—";
+  value ? new Date(value).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—";
 export const statusNames = {
   active: "Hoạt động",
   published: "Đã công bố",

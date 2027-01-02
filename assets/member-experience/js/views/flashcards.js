@@ -103,9 +103,7 @@ LF.views.flashcards = (function () {
 
   function rate(cardId, box) {
     const days = LF.data.boxMeta[box - 1].days;
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    LF.store.updateCards({ [cardId]: { box, due: LF.util.dateKey(d) } });
+    LF.store.updateCards({ [cardId]: { box, due: LF.util.dayAfter(days) } });
   }
 
   function bumpBox(cardId) {
@@ -196,7 +194,7 @@ LF.views.flashcards = (function () {
 
   function prepareMatch() {
     const cards = state.queue.slice(state.idx, state.idx + 4);
-    state.match = { cards, sel: null, done: [], errors: 0, complete: false };
+    state.match = { cards, defs: shuffle(cards), sel: null, done: [], errors: 0, complete: false };
   }
 
   function studyHeadHTML() {
@@ -314,7 +312,7 @@ LF.views.flashcards = (function () {
   function matchHTML() {
     const m = state.match;
     const words = m.cards;
-    const defs = shuffle(m.cards);
+    const defs = m.defs;
     const btn = (item, isWord) => {
       const done = m.done.includes(item.id);
       const on = m.sel && m.sel.id === item.id && m.sel.type === (isWord ? "word" : "def");
@@ -663,6 +661,7 @@ LF.views.flashcards = (function () {
         e.preventDefault();
         state.flipped = !state.flipped;
         paint();
+        rootEl.querySelector(".fc-card")?.focus({ preventScroll: true });
       }
     });
     return {

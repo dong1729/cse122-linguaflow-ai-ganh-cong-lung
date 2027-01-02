@@ -7,6 +7,7 @@ LF.views.pronunciation = (function () {
   let completed = [];
   let recWord = null;
   let recBusy = false;
+  let recording = null;
   let recResult = null;
   let rootEl = null;
 
@@ -98,7 +99,7 @@ LF.views.pronunciation = (function () {
             <div class="rec-panel">
               <h4>${recWord ? `Đang so sánh: “${esc(recWord)}”` : "Ghi âm và so sánh"}</h4>
               <p>${recWord ? "Bấm micro, đọc to từ trong 2–3 giây." : "Chọn micro ở một từ bên trên để bắt đầu."}</p>
-              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="Bắt đầu ghi âm">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
+              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="${recBusy ? "Dừng ghi âm" : "Bắt đầu ghi âm"}">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
               <div class="rec-result" id="recResult">${recResultHTML()}</div>
             </div>
             <div class="flex gap-10 wrap mt-20">
@@ -146,6 +147,15 @@ LF.views.pronunciation = (function () {
     return list[(idx + 1) % list.length];
   }
 
+  // Rời âm đang luyện thì hủy lượt thu, nếu không kết quả cũ hiện nhầm ở âm mới.
+  function resetRec() {
+    LF.speech.stopRecognition();
+    recording = null;
+    recWord = null;
+    recResult = null;
+    recBusy = false;
+  }
+
   function startRec(word) {
     recWord = word;
     recResult = null;
@@ -157,7 +167,7 @@ LF.views.pronunciation = (function () {
       paint();
     };
     if (!LF.speech.recognitionAvailable()) { fallback(); return; }
-    const rec = LF.speech.listen({
+    const rec = recording = LF.speech.listen({
       onEnd: (text) => {
         recBusy = false;
         if (!text) { recResult = { note: "Chưa nghe thấy giọng. Thử lại gần micro hơn." }; paint(); return; }
@@ -202,15 +212,15 @@ LF.views.pronunciation = (function () {
       const sound = t.closest("[data-sound]");
       if (sound) {
         active = LF.data.pronunciationGroups.find(g => g.id === sound.dataset.sound) || null;
-        recWord = null; recResult = null; recBusy = false;
+        resetRec();
         LF.ui.sfx("tap");
         paint();
         return;
       }
-      if (t.closest("[data-pron-back]")) { active = null; paint(); return; }
+      if (t.closest("[data-pron-back]")) { active = null; resetRec(); paint(); return; }
       if (t.closest("[data-pron-next]")) {
         active = nextSound();
-        recWord = null; recResult = null; recBusy = false;
+        resetRec();
         LF.ui.sfx("tap");
         paint();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -226,6 +236,7 @@ LF.views.pronunciation = (function () {
       }
       const rec = t.closest("[data-rec]");
       if (rec) { LF.ui.sfx("tap"); startRec(rec.dataset.rec); return; }
+      if (t.closest("[data-rec-start]") && recBusy) { recording?.stop(); return; }
       if (t.closest("[data-rec-start]") && recWord) { LF.ui.sfx("tap"); startRec(recWord); return; }
       const done = t.closest("[data-pron-done]");
       if (done && active) {

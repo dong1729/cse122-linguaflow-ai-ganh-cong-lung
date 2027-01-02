@@ -230,7 +230,7 @@ LF.views.profile = (function () {
           onClick: () => {
             const input = document.getElementById("pfNameInput");
             const val = input ? input.value.trim() : "";
-            if (val.length < 2 || val.length > 24 || /[<>\u0000-\u001f]/.test(val)) {
+            if (!LF.util.validName(val)) {
               LF.ui.toast("Tên cần từ 2 đến 24 ký tự, không dùng dấu lớn hơn hoặc nhỏ hơn.", { icon: "info" });
               return false;
             }

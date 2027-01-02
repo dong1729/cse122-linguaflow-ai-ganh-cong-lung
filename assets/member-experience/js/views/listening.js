@@ -10,6 +10,8 @@ LF.views.listening = (function () {
     state = { idx: 0, selected: null, checked: false, input: "", correct: 0, results: [], heard: [], rate: 1, read: false, phase: "lesson", score: 0, hint: false };
   }
 
+  const wordCount = () => state.input.trim().split(/\s+/).filter(Boolean).length;
+
   function headerHTML() {
     return `
       <div class="practice-top">
@@ -69,7 +71,7 @@ LF.views.listening = (function () {
         <textarea class="textarea" id="dictInput" placeholder="Gõ lại câu bạn nghe được…" aria-label="Câu bạn nghe được" ${state.checked ? "disabled" : ""}>${esc(state.input)}</textarea>
         <div class="dictation-meta">
           <span>${state.checked ? "Đã kiểm tra" : "Không cần gõ dấu câu hoàn hảo"}</span>
-          <span>${state.input ? state.input.trim().split(/\s+/).filter(Boolean).length : 0} từ</span>
+          <span data-word-count>${wordCount()} từ</span>
         </div>
       </div>`;
 
@@ -227,7 +229,9 @@ LF.views.listening = (function () {
       root.querySelector(".audio-player")?.classList.remove("playing");
     });
     root.addEventListener("input", (e) => {
-      if (e.target && e.target.id === "dictInput") state.input = e.target.value;
+      if (e.target?.id !== "dictInput") return;
+      state.input = e.target.value;
+      root.querySelector("[data-word-count]").textContent = wordCount() + " từ";
     });
 
     root.addEventListener("click", (e) => {

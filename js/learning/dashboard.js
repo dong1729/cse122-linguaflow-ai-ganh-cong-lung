@@ -137,7 +137,7 @@ export function dashboard({ api, user }) {
                     : feedback,
                 at = new Date(
                   sub.gradedAt || sub.submittedAt,
-                ).toLocaleDateString("vi-VN");
+                ).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
               return `<a class="task" href="${href("student-submission")}?assignment=${assignment.id}"><span class="task-icon">${icon("clipboard")}</span><div class="task-main"><div class="row between"><h3>${esc(assignment.title)}</h3>${badge(sub.status)}</div><p>${graded ? `Điểm chính thức <strong>${sub.score}/10</strong> · ${at}` : `Đã nộp ${at} · chờ giảng viên chấm`}${isLate(sub, sub.brief || assignment) ? ' <span class="badge amber">Nộp muộn</span>' : ""}</p>${graded && preview ? `<p class="small muted">“${esc(preview)}”</p>` : ""}</div></a>`;
             })
             .join("")
@@ -179,7 +179,7 @@ export function dashboard({ api, user }) {
         .reviewPlans.filter((p) => p.studentId === user.id),
       p = plans.at(-1);
     $("#saved-plan").innerHTML = p
-      ? `<hr class="divider"><div class="row between"><h3>Gói ôn đã lưu · ${new Date(p.createdAt).toLocaleDateString("vi-VN")}</h3><span class="badge">${p.status === "completed" ? "Hoàn thành" : "10 phút"}</span></div>${p.steps.map((step, i) => `<div class="plan-step"><span class="plan-minutes">${step.minutes}′</span><div class="task-main"><strong>${esc(step.title)}</strong>${step.kind === "cards" ? `<p><a href="${href("student-flashcard")}?cards=${p.cardIds.join(",")}">Mở thẻ trong gói</a></p>` : step.kind === "quiz" ? `<p><a href="${href("student-quiz")}?plan=${p.id}">Luyện lại câu sai</a></p>` : ""}</div></div>`).join("")}${textarea("reflection", "Hai câu thực hành / ghi chú", p.reflection || "", 'maxlength="1000"')}<button class="btn primary" id="complete-plan" ${p.status === "completed" ? "disabled" : ""}>Lưu ghi chú & hoàn thành gói</button>`
+      ? `<hr class="divider"><div class="row between"><h3>Gói ôn đã lưu · ${new Date(p.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</h3><span class="badge">${p.status === "completed" ? "Hoàn thành" : "10 phút"}</span></div>${p.steps.map((step, i) => `<div class="plan-step"><span class="plan-minutes">${step.minutes}′</span><div class="task-main"><strong>${esc(step.title)}</strong>${step.kind === "cards" ? `<p><a href="${href("student-flashcard")}?cards=${p.cardIds.join(",")}">Mở thẻ trong gói</a></p>` : step.kind === "quiz" ? `<p><a href="${href("student-quiz")}?plan=${p.id}">Luyện lại câu sai</a></p>` : ""}</div></div>`).join("")}${textarea("reflection", "Hai câu thực hành / ghi chú", p.reflection || "", 'maxlength="1000"')}<button class="btn primary" id="complete-plan" ${p.status === "completed" ? "disabled" : ""}>Lưu ghi chú & hoàn thành gói</button>`
       : empty(
           "Chưa có gói ôn đã lưu",
           "Tạo gợi ý, xem xét rồi chấp nhận để lưu.",

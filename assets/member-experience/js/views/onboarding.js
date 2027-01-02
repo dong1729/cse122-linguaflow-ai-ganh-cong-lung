@@ -27,7 +27,7 @@ LF.views.onboarding = {
     draft.interests = draft.interests.slice(0,4);
     const save = () => LF.drafts.save("onboard",draft);
     const canNext = () => {
-      if (draft.step === 0) return draft.name.trim().length >= 2;
+      if (draft.step === 0) return LF.util.validName(draft.name);
       if (draft.step === 1) return !!draft.goal;
       if (draft.step === 2) return draft.levelTouched;
       if (draft.step === 3) return draft.interests.length >= 1;
@@ -81,7 +81,8 @@ LF.views.onboarding = {
           </div>
           <div class="field">
             <label class="label" for="obName">Tên gọi của bạn</label>
-            <input class="input input-lg" id="obName" name="obName" maxlength="32" placeholder="Ví dụ: Minh Anh" value="${LF.util.esc(draft.name)}" autocomplete="off">
+            <input class="input input-lg" id="obName" name="obName" maxlength="24" placeholder="Ví dụ: Minh Anh" value="${LF.util.esc(draft.name)}" autocomplete="off" aria-describedby="obNameHint">
+            <span class="tiny muted" id="obNameHint">Từ 2 đến 24 ký tự, không dùng dấu lớn hơn hoặc nhỏ hơn.</span>
           </div>
           `;
       }

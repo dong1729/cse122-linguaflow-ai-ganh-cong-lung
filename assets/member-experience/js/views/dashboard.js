@@ -5,7 +5,7 @@ LF.views.dashboard = (function () {
   const { esc, fmt, clamp, levelFromXp, xpToNext, XP_PER_LEVEL, last7 } = LF.util;
 
   const dateLine = () => {
-    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
     return d.charAt(0).toUpperCase() + d.slice(1);
   };
 
@@ -73,7 +73,8 @@ LF.views.dashboard = (function () {
     const type = lesson.type;
     const label = { listen: "Nghe", speak: "Nói", read: "Đọc", write: "Viết", chat: "Hội thoại AI", checkpoint: "Kiểm tra" }[type] || "Bài học";
     const route = type === "checkpoint" ? "path" : type;
-    const pct = Math.round((idx / lessons.length) * 100);
+    const done = clamp(p.stats.pathDone || 0, 0, lessons.length);
+    const pct = Math.round((done / lessons.length) * 100);
     return `
       <section class="card continue-card">
         <div class="continue-media ${LF.data.lessonTone(type)}">
@@ -87,7 +88,7 @@ LF.views.dashboard = (function () {
           <p class="muted small">${esc(lesson.meta)} · <b>${lesson.xp} XP</b> khi hoàn thành</p>
           <div class="continue-progress">
             <div class="progress sm"><span style="width:${pct}%"></span></div>
-            <span class="tiny muted">${idx} / ${lessons.length} bài</span>
+            <span class="tiny muted">${done} / ${lessons.length} bài</span>
           </div>
           <div class="continue-actions">
             <button class="btn btn-primary" data-continue data-route="${route}">${LF.icon("play")} Học tiếp ${lesson.xp} XP</button>
@@ -479,7 +480,7 @@ LF.views.dashboard = (function () {
           <p class="vocab-example">“${esc(v.example)}”</p>
           <div class="flex gap-8 mt-16">
             <button class="btn btn-soft btn-sm" id="vmSpeak">${LF.icon("volume")} Nghe phát âm</button>
-            <span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>
+            ${(LF.store.getProgress().savedWords || []).includes(v.word) ? `<span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>` : ""}
           </div>
         </div>`,
       actions: [

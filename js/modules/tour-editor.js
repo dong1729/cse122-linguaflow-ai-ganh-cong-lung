@@ -32,8 +32,8 @@ function render(state,notice=""){
     <div id="tour-frame"><div class="between"><span class="pill" id="counter"></span><small id="destination"></small></div><h2 id="heading"></h2><p id="copy"></p>
       <div class="row"><button id="prev">Quay lại</button><button class="primary" id="next">Tiếp theo</button></div>
     </div><div id="changes"></div></div>
-    <div class="panel"><h2>Lịch sử xuất bản</h2>${history.map((v,i)=>`<details><summary>Phiên bản ${v.version} · ${i===0?"Đang dùng":v.stamp?new Date(v.stamp).toLocaleDateString("vi-VN"):"Bản gốc"}</summary>
-      ${v.stamp?`<small>Quản trị viên #${v.actor} · ${new Date(v.stamp).toLocaleString("vi-VN")}</small>`:""}
+    <div class="panel"><h2>Lịch sử xuất bản</h2>${history.map((v,i)=>`<details><summary>Phiên bản ${v.version} · ${i===0?"Đang dùng":v.stamp?new Date(v.stamp).toLocaleDateString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):"Bản gốc"}</summary>
+      ${v.stamp?`<small>Quản trị viên #${v.actor} · ${new Date(v.stamp).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}</small>`:""}
       ${v.steps.map((s,j)=>`<p><b>${j+1}. ${esc(s.title)}</b><br>${esc(s.body)}</p>`).join("")}
       ${i?`<button data-revert="${v.version}">Khôi phục bản ${v.version}</button>`:""}</details>`).join("")}</div>
    </section></div></div>`);

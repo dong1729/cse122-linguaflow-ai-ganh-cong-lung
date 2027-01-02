@@ -108,3 +108,5 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [170](prompts-log.md#prompt-170) · 30/12/2026 21:13 +0700 · Claude rà soát và sửa lỗi ở màn sinh viên, giảng viên, quản trị và máy chủ, mỗi lỗi một commit kèm kiểm thử. Nhóm cần tự đọc và thử lại trước khi gộp.
 
 - [171](prompts-log.md#prompt-171) · 30/12/2026 22:26 +0700 · Claude rà soát và sửa lỗi ở duyệt hồ sơ, quản trị, biên tập và soạn quiz, mỗi lỗi một commit kèm kiểm thử. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [172](prompts-log.md#prompt-172) · 30/12/2026 23:04 +0700 · Claude rà soát và sửa lỗi khu tự học, mỗi lỗi một commit kèm kịch bản trình duyệt. Nhóm cần tự đọc và thử với micro thật trước khi gộp.
