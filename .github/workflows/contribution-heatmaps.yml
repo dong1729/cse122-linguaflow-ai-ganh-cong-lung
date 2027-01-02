@@ -5,10 +5,11 @@ on:
     - cron: '30 1 * * *' # 08:30 Asia/Ho_Chi_Minh
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - .github/workflows/contribution-heatmaps.yml
       - scripts/build-contribution-heatmaps.mjs
+      - README.md
 
 permissions:
   contents: write
