@@ -445,6 +445,7 @@ html[data-theme="teens"]:not([data-surface="light"]) .progress { background: rgb
 }
 .select-card .check svg { width: 14px; height: 14px; }
 .select-card[aria-pressed="true"] .check { background: var(--primary); border-color: var(--primary-ink); color: var(--on-primary); }
+.select-card :is(.sc-title, .sc-sub) { display: block; }
 .select-card .sc-title { font-size: 14px; font-weight: 650; line-height: 1.3; }
 .select-card .sc-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
 .select-card .icon-tile { width: 40px; height: 40px; border-radius: 12px; }
@@ -702,7 +703,7 @@ html[data-theme="teens"]:not([data-surface="light"]) .segmented { background: rg
 @media (max-width: 920px) {
   .sidebar { display: none; }
   .main-wrap { margin-left: 0; }
-  .brand-mobile { display: flex; }
+  .brand-mobile { display: flex; align-items: center; gap: 9px; }
   .brand-mobile .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
   .brand-mobile .brand-mark svg { width: 20px; height: 20px; }
   .brand-mobile b { font-size: 16px; letter-spacing: -0.03em; }
@@ -711,7 +712,9 @@ html[data-theme="teens"]:not([data-surface="light"]) .segmented { background: rg
     height: 62px;
     gap: 10px;
   }
-  .page-head { display: none; }
+  /* Không đủ chỗ hiện tên màn, nhưng trình đọc màn hình vẫn cần tiêu đề trang. */
+  .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.focus-mode .page-head { display: none; } /* Màn luyện tập có tiêu đề riêng. */
   .top-actions { gap: 6px; }
   .stat-pill { height: 33px; padding: 0 10px; font-size: 12px; }
   .stat-pill small { display: none; }

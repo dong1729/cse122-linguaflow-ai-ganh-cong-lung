@@ -18,7 +18,7 @@ const {once}=require('node:events');
     server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','pipe','inherit']});
     const [line]=await once(server.stdout,'data');
     const base=line.toString().trim().split(' ').at(-1);
-    browser=await chromium.launch();
+    browser=await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});
     const teacher=await browser.newContext(), student=await browser.newContext();
     const t=await teacher.newPage(), s=await student.newPage();
     await t.goto(base+'/?login=1');

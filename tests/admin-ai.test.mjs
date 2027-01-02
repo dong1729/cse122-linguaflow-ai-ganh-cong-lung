@@ -60,7 +60,13 @@ test("Admin AI · khóa riêng từng hãng, hủy, mất kết nối và thu â
     let sent=false;
     await assert.rejects(ask(()=>{sent=true}));
     assert.equal(sent,false);
+    // Mất mạng khi kiểm tra lại không làm mất khóa đã lưu, khóa bị từ chối thì bỏ.
+    await assert.rejects(configureAI({action:"enable",vendor},async()=>{throw Error("offline")}));
+    assert.equal(aiStatus().managed,true);
     await configureAI({action:"enable",vendor},send);
+    await assert.rejects(configureAI({action:"enable",vendor},async()=>new Response(null,{status:401})));
+    assert.equal(aiStatus().managed,false);
+    await configureAI(enable,send);
     await configureAI({action:"remove"});
     assert.equal(aiStatus().managed,false);
   }

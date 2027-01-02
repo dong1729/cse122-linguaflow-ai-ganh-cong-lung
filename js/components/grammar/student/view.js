@@ -54,7 +54,7 @@ export function historyRows(n) {
   return (n.history || [])
     .map(
       (h) =>
-        `<li>${h.score}/${h.total} · ${new Date(h.at).toLocaleString("vi-VN")}</li>`,
+        `<li>${h.score}/${h.total} · ${new Date(h.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</li>`,
     )
     .join("");
 }

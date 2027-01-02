@@ -1,3 +1,4 @@
+import {deckCards} from "./review-hub.js";
 const viDay = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
 const viTime = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 export const dayKey = time => viDay.format(new Date(time));
@@ -19,11 +20,15 @@ export function agenda(db,studentId,now=Date.now()) {
   for(const row of db.assignments||[]) {
     if(row.status!=="active" || !row.studentIds?.includes(studentId) || !Number.isFinite(Date.parse(row.dueAt)))continue;
     const submitted=db.submissions?.some(s=>s.studentId===studentId&&s.assignmentId===row.id&&s.status!=="draft");
-    assignments.push({id:row.id,title:row.title,date:dayKey(row.dueAt),time:clock(row.dueAt),submitted,open:!row.opensAt||Date.parse(row.opensAt)<=now});
+    assignments.push({id:row.id,title:row.title,date:dayKey(row.dueAt),time:clock(row.dueAt),submitted,
+      open:!row.opensAt||Date.parse(row.opensAt)<=now,closed:!submitted&&!row.allowLate&&Date.parse(row.dueAt)<now});
   }
   assignments.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const seen=new Set();
+  // Thẻ đã lưu trữ hoặc thuộc bộ đã ẩn không ôn được nữa nên không tính vào lịch.
+  const live=db.flashcards&&new Set(deckCards(db).map(c=>c.id));
   for (const type of ["cardReviews","personalWords"]) for(const row of db[type]||[]) {
+    if(type==="cardReviews"&&live&&!live.has(row.cardId))continue;
     const due=row.nextReviewAt||row.nextReviewDate;
     if(row.studentId!==studentId || !Number.isFinite(Date.parse(due))||row.status==="archived") continue;
     const key=type+":"+(type==="cardReviews"?row.cardId:row.id);
@@ -60,7 +65,7 @@ export function makeWeek({today,budget=20,week=0,moves={},facts={},evening,resum
   });
   for(const [i,day] of days.entries()){
     let spare=allowance;
-    const priority=day.deadlines.find(a=>a.open&&!a.submitted);
+    const priority=day.deadlines.find(a=>a.open&&!a.closed&&!a.submitted);
     const picks=[...tasks];
     if(i%2 && !day.reviews)[picks[1],picks[3]]=[picks[3],picks[1]];
     if(day.reviews)picks[0]={...tasks[0],title:"Ôn "+day.reviews+" thẻ đến hạn",href:"student-flashcard.html"};

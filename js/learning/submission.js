@@ -7,7 +7,6 @@ import {
   options,
   empty,
   badge,
-  field,
   textarea,
   toast,
   busy,
@@ -51,7 +50,7 @@ export function submissions(ctx) {
     `<div class="toolbar"><input id="sub-search" aria-label="Tìm bài tập" placeholder="Tìm bài tập…"><select id="sub-skill" aria-label="Kỹ năng"><option value="">Tất cả kỹ năng</option>${options(Object.entries(SKILLS).map(([id, name]) => ({ id, name })))}</select></div>
     <div class="row lf-inbox" role="group" aria-label="Lọc theo tình trạng bài">
     ${[["","Tất cả"],["new","Cần làm"],["draft","Nháp"],["pending","Đã nộp"],["graded","Đã chấm"]].map(([v,label])=>`<button type="button" class="btn" data-sub-state="${v}" aria-pressed="${!v}">${label}</button>`).join("")}
-    </div><div class="grid two lf-submit-grid"><section class="stack" id="assignment-list"></section><section class="card" id="submission-detail">${empty("Chọn bài được giao")}</section></div>`;
+    </div><div class="grid two lf-submit-grid"><section class="stack" id="assignment-list"></section><section class="card" id="submission-detail">${empty("Chọn bài được giao", "Bấm một bài trong danh sách để xem yêu cầu, viết nháp và nộp.")}</section></div>`;
   let tab="";
   $$("[data-sub-state]").forEach(button=>button.onclick=()=>{
     tab=button.dataset.subState;
@@ -88,11 +87,11 @@ export function submissions(ctx) {
             return `<button class="card lesson-choice" data-assignment="${a.id}"><div class="row between"><span class="badge">${esc(a.level)} · ${SKILLS[a.type]}</span>${state(a.id)==="draft"?`<span class="badge amber">Nháp${s?" cập nhật":""}</span>`:s ? badge(s.status) : badge("notSubmitted")}</div><h3 class="mt">${esc(a.title)}</h3><span class="small muted">${esc(a.teacherName||db.users.find(t=>t.id===a.teacherId)?.name||"Giảng viên")}<br>Hạn ${when(a.dueAt)} · ${a.allowLate?"Cho nộp muộn":"Khóa khi hết hạn"} ${s?.score != null ? `· Điểm ${s.score}/10` : ""}</span>${isLate(s, s?.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("")
-      : db.assignments.some(visible)?empty("Chưa có bài phù hợp")
-        : empty("Hồ sơ này chưa được giao bài")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
+      : db.assignments.some(visible)?empty("Chưa có bài phù hợp", "Thử từ khóa khác hoặc chọn lại Tất cả.")
+        : empty("Hồ sơ này chưa được giao bài", "Bài mới sẽ hiện ở đây khi giảng viên giao. Trong lúc chờ, bạn có thể viết tự do.")+`<a class="btn primary" href="${freeWrite}">Viết tự do</a>`;
     $$("[data-assignment]").forEach(
-      (b) => (b.onclick = () => {
-        open(Number(b.dataset.assignment));
+      (b) => (b.onclick = async () => {
+        await open(Number(b.dataset.assignment));
         showDetail($("#submission-detail"));
       }),
     );
@@ -101,10 +100,15 @@ export function submissions(ctx) {
     clearInterval(timer);
     recording = false;
   }
-  function open(id) {
+  let turn=0;
+  async function open(id) {
     if(submitting)return;
     if(real?.pending?.()&&!confirm("Bản ghi chưa đính kèm sẽ mất. Vẫn chuyển bài?"))return;
-    disposeDraft?.();
+    const mine=++turn;
+    // Đợi nháp đang lưu xong rồi mới đọc lại, nếu không form mới giữ số phiên bản cũ và không lưu được nữa.
+    const leaving=disposeDraft?.();
+    if(leaving)await leaving;
+    if(mine!==turn)return;
     real?.dispose();
     real=null;
     stopRecording();
@@ -215,6 +219,7 @@ export function submissions(ctx) {
     const key=`lf.submission.3.${LFSession.scope}.${user.id}.${id}`;
     const state=$("[data-draft-state]",form);
     let debounce,dirty=0,active=true,pending=Promise.resolve();
+    let lastSave=null;
     function saveDraft(){
       clearTimeout(debounce);
       pending=pending.catch(()=>{}).then(async()=>{
@@ -258,8 +263,9 @@ export function submissions(ctx) {
     });
     disposeDraft=()=>{
       active=false;clearTimeout(debounce);
-      if(dirty&&!submitting)saveDraft().catch(()=>{});
+      if(dirty&&!submitting){text.readOnly=true;lastSave=saveDraft().catch(()=>{});}
       disposeDraft=null;
+      return lastSave;
     };
     try {
       const backup=JSON.parse(sessionStorage.getItem(key));
@@ -390,8 +396,9 @@ export function submissions(ctx) {
   )
     open(id);
   // Màn rộng có sẵn cột chi tiết: mở luôn bài cần làm gần hạn nhất.
-  else if (isWide()) {
-    const first = $("[data-assignment]");
+  else {
+    if (id) toast("Không mở được bài trong đường dẫn: bài đã gỡ hoặc không giao cho bạn.");
+    const first = isWide() && $("[data-assignment]");
     if (first) open(Number(first.dataset.assignment));
   }
 }

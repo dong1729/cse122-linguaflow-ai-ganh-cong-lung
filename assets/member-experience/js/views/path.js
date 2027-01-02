@@ -228,7 +228,7 @@ LF.views.path = (function () {
     const qs = LF.data.placement.questions.filter(q => ["B1", "B2"].includes(q.level)).slice(0, 3);
     const body = `
       <div class="checkpoint" id="ckWrap">
-        <p class="small muted mb-16">Ba câu hỏi tổng hợp nghe, đọc và ngữ pháp. Đạt 2/3 để nhận huy hiệu và XP.</p>
+        <p class="small muted mb-16">Ba câu hỏi về từ vựng, ngữ pháp và đọc hiểu. Đúng 2/3 câu để nhận XP.</p>
         ${qs.map((q, i) => `
           <div class="ck-q" data-q="${i}">
             <b class="ck-prompt">${i + 1}. ${esc(q.prompt || "Chọn đáp án đúng cho đoạn nghe.")}</b>
@@ -242,7 +242,7 @@ LF.views.path = (function () {
     LF.ui.modal({
       eyebrow: "Unit 5 · Thử thách",
       title: lesson.title,
-      subtitle: "15 phút · mở khoá huy hiệu",
+      subtitle: lesson.meta,
       body,
       actions: [
         { label: "Để sau", class: "btn-ghost" },

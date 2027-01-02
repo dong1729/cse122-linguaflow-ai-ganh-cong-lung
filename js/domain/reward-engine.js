@@ -75,9 +75,12 @@ export function rewardEngine(store,clock=()=>new Date()) {
     ];
     for(const extra of extras.filter(e=>e.rule)){
       const events=extra.type==="mission"?daily:rows;
-      const count=new Set(events.filter(l=>l.kind==="reading"&&l.resourceId!=null).map(l=>l.resourceId)).size;
+      // Ngày đầu tiên đọc từng bài: bài thứ "goal" là ngày đạt huy hiệu.
+      const first=new Map();
+      for(const l of events)if(l.kind==="reading"&&l.resourceId!=null&&!(first.get(l.resourceId)<=l.day))first.set(l.resourceId,l.day);
+      const count=first.size,reached=[...first.values()].sort()[extra.rule.threshold-1];
       const goal=extra.rule.threshold,title=extra.title,key="custom_"+extra.id,ref=key+":"+today;
-      if(extra.type==="badge")badges.push({title,hint:"Đọc "+goal+" bài khác nhau",percent:Math.min(100,Math.floor(count*100/goal)),date:count>=goal?"Đã đạt":null});
+      if(extra.type==="badge")badges.push({title,hint:"Đọc "+goal+" bài khác nhau",percent:Math.min(100,Math.floor(count*100/goal)),date:reached});
       if(extra.type==="mission")missions.push({title,key,ref,goal,coins:extra.coins,icon:"book",value:Math.min(goal,count),claimed:history.some(e=>e.ref===ref),url:"student-reading.html"});
     }
     return {student:id,badges,revision:state?.revision||0,today,ruleVersion:2,balance,earned,owned,equipped,goods:catalog,missions,

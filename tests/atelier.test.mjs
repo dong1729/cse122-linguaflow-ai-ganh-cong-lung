@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {learning} from "../backend/learning.js";
 import {wallet} from "../backend/wallet.js";
+import {rewardEngine} from "../js/domain/reward-engine.js";
 
 function setup(){
   const db=new DatabaseSync(":memory:");
@@ -112,4 +113,14 @@ test("Chỉ 5 thẻ riêng và có đánh giá mới đạt nhiệm vụ",()=>{
   assert.equal(count(),1);
   for(let i=2;i<=5;i++)practice("flashcard",{resourceId:i});
   assert.equal(count(),5);
+});
+
+test("Huy hiệu do quản trị thêm ghi ngày đọc xong bài khác nhau thứ hai",()=>{
+  const row=(resourceId,created)=>({payload:JSON.stringify({kind:"reading",status:"completed",resourceId}),created});
+  const badge={id:"reader",type:"badge",title:"Bạn đọc",rule:{threshold:2}};
+  const read=rows=>rewardEngine({history:()=>[],wearing:()=>[],state:()=>null,catalogue:()=>[badge],activity:()=>rows}).snapshot(1).badges.at(-1);
+  const rows=[row(1,"2026-12-07T04:00:00Z"),row(1,"2026-12-08T04:00:00Z"),row(2,"2026-12-09T04:00:00Z")];
+  assert.equal(read(rows).date,"2026-12-09");
+  assert.equal(read(rows).percent,100);
+  assert.equal(read(rows.slice(0,2)).date,undefined);
 });

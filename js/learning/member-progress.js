@@ -5,7 +5,7 @@ import {resumeActivity} from "./resume.js";
 import {initVoice,voicePanel,speakLines,stop} from "../services/speech.js";
 import {readWallet} from "../services/wallet.js";
 import { api as local } from "../api.js";
-import { courseApi, sharedBackend, hasWallet, request } from "../services/shared-backend.js";
+import { courseApi, sharedBackend, hasWallet } from "../services/shared-backend.js";
 let api=local, connecting;
 import { evaluateWritingPractice } from "../domain/ai-mock.js";
 import { learnerMetrics } from "../domain/analytics.js";

@@ -1,6 +1,7 @@
 // Bộ 12 tư thế trong lumi-skills.webp, thứ tự theo hàng từ trái sang phải.
 import {dress} from "./wardrobe.js";
 import {wallet} from "../services/wallet.js";
+import {remember} from "../services/device-memory.js";
 window.addEventListener("lf-wallet",({detail})=>{
   for(const el of document.querySelectorAll(".lumi-banner"))dress(el.querySelector(".lumi-model"),+el.dataset.pose,detail?.equipped);
 });
@@ -82,8 +83,8 @@ const app = document.getElementById("app");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
 const still = () => reduce.matches || root.dataset.motion === "off" || root.dataset.lumiMotion === "off";
-function setMotion() {
-  root.dataset.lumiMotion = localStorage.getItem("lf-welcome-motion") === "off" ? "off" : "on";
+function setMotion(choice = localStorage.getItem("lf-welcome-motion")) {
+  root.dataset.lumiMotion = choice === "off" ? "off" : "on";
   for (const b of app.querySelectorAll(".lumi-motion")) {
     b.textContent = still() ? "▷" : "Ⅱ";
     b.title = reduce.matches
@@ -104,8 +105,9 @@ function motionButton() {
   b.type = "button";
   b.className = "lumi-motion icon-btn";
   b.onclick = () => {
-    localStorage.setItem("lf-welcome-motion", still() ? "on" : "off");
-    setMotion();
+    const choice = still() ? "on" : "off";
+    remember("lf-welcome-motion", choice);
+    setMotion(choice);
   };
   trigger.before(b);
   setMotion();
@@ -217,8 +219,8 @@ const observer = new MutationObserver((records) => {
   if (records.some((record) => [...record.addedNodes].some((n) => n.nodeType === 1))) decorate();
 });
 observer.observe(app, { childList: true, subtree: true });
-new MutationObserver(setMotion).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
-reduce.addEventListener("change", setMotion);
+new MutationObserver(() => setMotion()).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
+reduce.addEventListener("change", () => setMotion());
 window.addEventListener("storage", (e) => {
   if (e.key === "lf-welcome-motion") setMotion();
 });

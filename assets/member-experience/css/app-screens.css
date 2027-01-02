@@ -277,8 +277,8 @@ html[data-theme="teens"] .mission-coins { color: var(--sun-ink); }
 .leader-row { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 11px; }
 .leader-row.you { background: var(--primary-soft); }
 .leader-rank { width: 18px; font-size: 11px; font-weight: 700; color: var(--faint); text-align: center; flex: none; }
-.leader-rank.gold { color: #c8921f; }
-html[data-theme="teens"] .leader-rank.gold { color: var(--sun-ink); }
+.leader-rank.gold { color: #8a5f0a; }
+html[data-theme="teens"][data-surface="dark"] .leader-rank.gold { color: var(--sun-ink); }
 .leader-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .leader-who b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .leader-who small { font-size: 10px; color: var(--muted); }
@@ -475,7 +475,7 @@ html[data-theme="teens"] .unit.sun .unit-badge { color: var(--sun-ink); }
 .path-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 88px; }
 .path-week { display: flex; gap: 6px; margin-top: 4px; }
 .path-week > span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.path-week i { width: 100%; height: 32px; border-radius: 8px; background: var(--bg-soft); }
+.path-week i { display: grid; place-items: center; width: 100%; height: 32px; border-radius: 8px; background: var(--bg-soft); }
 .path-week > span.on i { background: var(--grad-primary); opacity: 0.88; }
 .path-week small { font-size: 9.5px; color: var(--faint); font-weight: 600; }
 .path-week-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-top: 12px; }

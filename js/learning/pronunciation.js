@@ -60,6 +60,7 @@ export function pronunciation({ api, user, cleanup }) {
       skill: "pronunciation",
       label: "Luyện phát âm",
       title: "Kho từ theo cấp độ",
+      section: true, // Trang đã có tiêu đề "Luyện phát âm" ở trên.
       description: "Nghe mẫu, xem IPA, thu giọng và tự đối chiếu.",
       detail: `${words.length} từ có IPA`,
     }) +
@@ -211,7 +212,7 @@ export function pronunciation({ api, user, cleanup }) {
   }
 
   function sentenceToggle(card) {
-    return `<div class="studio-sentence"><p lang="en">${esc(card.example_en)}</p><p>${esc(card.example_vi)}</p></div>`;
+    return `<div class="studio-sentence"><p lang="en">${esc(card.example || card.example_en)}</p><p>${esc(card.example_vi)}</p></div>`;
   }
 
   function renderStudio() {
@@ -230,7 +231,7 @@ export function pronunciation({ api, user, cleanup }) {
         <div class="row between studio-topline"><span class="studio-kicker">Từ đang luyện</span><span class="badge">${esc(card.level)} · ${esc(TYPES[card.type] || card.type)}</span></div>
         <h2 class="studio-word" lang="en">${esc(card.word)}</h2>
         <p class="studio-ipa">${esc(card.phonetic)} <span>· ${esc(card.phonetic_variant || "en-GB")}</span></p>
-        <p class="studio-meaning">${esc(card.meaning_vi)}</p>
+        <p class="studio-meaning">${esc(card.meaning || card.meaning_vi)}</p>
         <div class="row studio-speak">
           <button type="button" class="btn sm" data-say-word>${icon("volume")} Nghe từ</button>
           <button type="button" class="btn sm" data-say-sentence>${icon("headphones")} Nghe câu</button>
@@ -276,6 +277,8 @@ export function pronunciation({ api, user, cleanup }) {
       stateEl.textContent = `${labels[snapshot.state] || "Sẵn sàng"} · ${Math.min(30, Math.floor(snapshot.elapsedMs / 1000))}/30 giây${snapshot.error ? ` · ${snapshot.error.message}` : ""}`;
       orb.classList.toggle("is-recording", snapshot.state === "recording");
       $("[data-record]", host).disabled = busyState;
+      // Giọng mẫu phát lúc đang thu sẽ lẫn vào bản thu của người học.
+      $$("[data-say-word],[data-say-sentence]", host).forEach((b) => (b.disabled = busyState));
       $("[data-record]", host).innerHTML =
         snapshot.url ? `${icon("mic")} Thu lại` : `${icon("mic")} Thu âm`;
       $("[data-stop]", host).disabled = !["requesting", "recording"].includes(
@@ -296,7 +299,7 @@ export function pronunciation({ api, user, cleanup }) {
     recorder = instance;
     draw(instance.getState());
     $("[data-say-word]", host).onclick = () => speak(card.word);
-    $("[data-say-sentence]", host).onclick = () => speak(card.example_en);
+    $("[data-say-sentence]", host).onclick = () => speak(card.example || card.example_en);
     $("[data-record]", host).onclick = () => {
       if (["requesting", "recording", "stopping"].includes(instance.getState().state))
         return;

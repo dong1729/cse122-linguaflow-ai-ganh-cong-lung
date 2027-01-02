@@ -37,7 +37,8 @@ const password = randomUUID();
       const p = await browser.newPage({
         viewport: { width: 1320, height: 880 },
       });
-      p.setDefaultTimeout(4500);
+      // Máy chạy kiểm tra trên GitHub có lúc rất chậm nên chờ rộng hơn máy cá nhân.
+      p.setDefaultTimeout(15000);
       p.on("pageerror", (e) => errors.push(e.message));
       const login = await p.request.post(base + "/api/auth/login", {
         data: { email: role + "@example.test", password },
@@ -120,7 +121,10 @@ const password = randomUUID();
     );
     await s.bringToFront();
     await s.waitForSelector('summary:has-text("Test group")', {
-      timeout: 8500,
+      timeout: 20000, // trang sinh viên tự hỏi bản mới mỗi 5 giây
+    }).catch(async (e) => {
+      console.log("Thông báo trên trang:", await s.locator("#gc-info").innerText(), errors);
+      throw e;
     });
     await s.setViewportSize({ width: 390, height: 844 });
     await s.reload();

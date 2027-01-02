@@ -1,5 +1,4 @@
 import {esc,icon} from "../ui.js";
-import {course} from "../domain/ipa-course.js";
 import {average,sections,heard,sampleList} from "../domain/ipa-path.js";
 import {sharedBackend,providerName} from "../services/shared-backend.js";
 

@@ -37,18 +37,18 @@ export function mountAI(
       result = await simulateAI(() => generate(input), {
         fail: $("[data-ai-fail]", host).checked,
       });
-      if (!host.isConnected || token !== sequence) return;
+      if (!state.isConnected || token !== sequence) return;
       let origin="Quy tắc trên máy";
       if(task&&task.text.length<=2400&&confirm("Gửi nội dung dưới đây tới "+providerName+" để nhận gợi ý? Chọn Hủy để dùng quy tắc trên máy.\n\n"+task.text)){
         state.textContent="Đang nhận phản hồi từ "+providerName+"…";
         try{
           const reply=await request("coach",{task:task.name,text:task.text,accepted:true});
-          if(!host.isConnected||token!==sequence)return;
+          if(!state.isConnected||token!==sequence)return;
           result={...result,...task.apply(reply),explanation:reply.reason};
           origin=providerName+" · Chỉ là gợi ý";
         }catch{origin="AI chưa sẵn sàng · Đã dùng quy tắc trên máy"}
       }
-      if(!host.isConnected||token!==sequence)return;
+      if(!state.isConnected||token!==sequence)return;
       state.innerHTML = `<div class="ai-result"><p class="small">${esc(origin)}</p>${renderResult(result)}<div class="note"><strong>Vì sao có kết quả này?</strong><br>${esc(result.explanation || "Kết quả tham khảo từ quy tắc cục bộ.")}</div><div class="row"><button type="button" class="btn primary" data-ai-accept>${esc(acceptLabel)}</button><button type="button" class="btn" data-ai-edit>Chỉnh sửa</button><button type="button" class="btn danger" data-ai-reject>Từ chối</button><button type="button" class="btn" data-ai-retry>Thử lại</button></div><p class="small muted" data-ai-feedback></p></div>`;
       $("[data-ai-edit]", host).onclick = () => {
         const first = state.querySelector("input,textarea,select");
@@ -81,7 +81,7 @@ export function mountAI(
         }
       };
     } catch (error) {
-      if (!host.isConnected || token !== sequence) return;
+      if (!state.isConnected || token !== sequence) return;
       state.innerHTML = `<div class="note error-note">${esc(error.message)}</div><button type="button" class="btn" data-ai-retry>Thử lại</button>`;
       $("[data-ai-retry]", host).onclick = process;
     } finally {

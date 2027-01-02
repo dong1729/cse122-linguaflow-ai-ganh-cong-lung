@@ -1,7 +1,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});
   try {
     const base = "http://127.0.0.1:5179";
     for (const width of [1440, 390]) {
@@ -20,6 +20,11 @@ const assert = require("node:assert/strict");
         `404 tràn ngang ở ${width}px`,
       );
       assert.match(await page.locator(".not-found h1").textContent(), /không tồn tại/i);
+      assert.equal(
+        await page.locator(".skip").evaluate((link) => link.href),
+        `${base}/404.html#main`,
+        "liên kết bỏ qua điều hướng phải ở lại trang 404",
+      );
       await page.locator("#not-found-login").click();
       assert.equal(
         await page.locator("#modal").evaluate((dialog) => dialog.open),
@@ -59,7 +64,7 @@ const assert = require("node:assert/strict");
     await page.goto(`${base}/404.html`);
     await page.waitForSelector(".not-found");
     assert.match(
-      await page.locator(".not-found-actions a").first().getAttribute("href"),
+      await page.locator(".not-found-actions a").nth(1).getAttribute("href"),
       /student-dashboard\.html$/,
     );
     await session.close();

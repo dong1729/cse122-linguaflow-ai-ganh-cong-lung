@@ -162,8 +162,8 @@ LF.views.flashcards = (function () {
                 <div class="deck-foot">
                   <span>${LF.icon("clock")} ${due} đến hạn</span>
                   <span>${deckKnown(d)} đã nhớ</span>
-                  ${d.set!=null?`<a class="btn btn-soft btn-sm" href="student-flashcard.html?set=${encodeURIComponent(d.set)}">Thẻ từ</a>`:""}
-                  <button class="btn btn-primary btn-sm" data-deck="${esc(d.id)}" ${d.cards.length ? "" : "disabled"}>Học ngay</button>
+                  <div class="deck-acts">${d.set!=null?`<a class="btn btn-soft btn-sm" href="student-flashcard.html?set=${encodeURIComponent(d.set)}">Thẻ từ</a>`:""}
+                  <button class="btn btn-primary btn-sm" data-deck="${esc(d.id)}" ${d.cards.length ? "" : "disabled"}>Học ngay</button></div>
                 </div>
               </article>`;
           }).join("")}

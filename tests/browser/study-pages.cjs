@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch();try{
+(async()=>{const b=await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});try{
   const page=await b.newPage({viewport:{width:1440,height:900}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));

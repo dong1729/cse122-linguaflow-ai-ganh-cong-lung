@@ -99,6 +99,10 @@
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+.talk-card-foot .btn {
+  flex: none;
+  white-space: nowrap;
+}
 .talk-footnote {
   margin: 0;
   text-align: center;

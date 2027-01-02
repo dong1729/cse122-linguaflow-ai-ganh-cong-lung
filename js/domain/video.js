@@ -88,6 +88,10 @@ export function validateVideo(input, db, currentTopicId) {
   )
     throw Error("Cần 1–200 câu transcript.");
   let end = 0;
+  // Bài luyện của sinh viên lưu theo mã câu, nên xóa hay chèn một câu không được đánh số lại các câu khác.
+  const usedIds = new Set(),
+    isId = (id) => Number.isInteger(id) && id > 0;
+  let lastId = Math.max(0, ...lesson.segments.map((s) => (isId(s.id) ? s.id : 0)));
   lesson.segments.forEach((s, i) => {
     if (
       !Number.isFinite(s.start) ||
@@ -101,7 +105,8 @@ export function validateVideo(input, db, currentTopicId) {
       throw Error(
         `Câu ${i + 1}: cần EN/VI, 0 ≤ start < end ≤ thời lượng và không chồng mốc.`,
       );
-    s.id = i + 1;
+    if (!isId(s.id) || usedIds.has(s.id)) s.id = ++lastId;
+    usedIds.add(s.id);
     end = s.end;
   });
   if (
@@ -146,6 +151,7 @@ export const normalizeAnswer = (text) =>
   String(text || "")
     .trim()
     .toLowerCase()
+    .replace(/[‘’]/g, "'")
     .replace(/[.,!?;:]/g, "")
     .replace(/\s+/g, " ");
 export function gradeVideo(lesson, answers) {

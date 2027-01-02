@@ -135,6 +135,8 @@ export function showcaseTabs(host){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   });
   return id=>{
+    // Trang chủ dựng lại sau nút Thử lại: bộ nghe của lần dựng trước không được mở hộp thoại đã gỡ.
+    if(!dialog.isConnected)return true;
     if(id==="features")id="home-video";
     if(!panes.some(p=>p.id===id)){
       if(dialog.open)dialog.close();
@@ -196,9 +198,11 @@ export function bindDiscovery(host){
   pick(1);
   const play=get("#sound-play");
   const voice=async line=>{
+    const mine=session+1;
     play.classList.add("playing");
     await say(line);
-    play.classList.remove("playing");
+    // Câu trước bị ngắt thì để câu đang đọc giữ hiệu ứng.
+    if(session===mine)play.classList.remove("playing");
   };
   play.onclick=()=>voice(phrase[chosen][0]);
   get("#sentence").onclick=()=>voice(phrase.map(p=>p[0]).join(" "));

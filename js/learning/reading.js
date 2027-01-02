@@ -14,6 +14,7 @@ import {
   nudge,
 } from "../ui.js";
 import { gradeQuiz } from "../domain/assessment.js";
+import { stop as stopVoice } from "../services/speech.js";
 import { refreshGamify } from "../components/gamify.js";
 import {
   buildReadingLibrary,
@@ -135,6 +136,7 @@ export function reading({ api, user, cleanup }) {
 
   function renderReader() {
     const host = $("#reading-reader");
+    stopVoice();
     if (!selected) {
       host.innerHTML = empty("Chọn một bài đọc", "Danh sách bên trái có bài theo cấp độ.");
       return;
@@ -223,31 +225,38 @@ export function reading({ api, user, cleanup }) {
         nudge(form);
         return;
       }
+      const passage = selected;
       busy($("[type=submit]", form), async () => {
-        const result = gradeQuiz(selected, answers);
+        const result = gradeQuiz(passage, answers);
         await api.transaction((current, put) => {
           put("progressLogs", {
             studentId: user.id,
             kind: "reading",
-            resourceId: selected.id,
-            minutes: selected.minutes,
+            resourceId: passage.id,
+            minutes: passage.minutes,
             date: dayKey(Date.now()),
             status: "completed",
             correct: result.correct,
             total: result.total,
           });
         });
+        completedIds.add(passage.id);
+        // Người học đã mở bài khác trong lúc lưu thì không gắn kết quả sang bài đó.
+        if (!form.isConnected) {
+          renderList();
+          refreshGamify();
+          toast(`Đã lưu lượt đọc “${passage.title}”.`, "success");
+          return;
+        }
         submitted = true;
         lastResult = result;
-        completedIds.add(selected.id);
         $("#reading-result").innerHTML = resultMarkup(result);
         $("#reading-error").textContent = "";
-        $("[type=submit]", form).disabled = true;
         renderList();
         refreshGamify();
         toast("Đã lưu lượt luyện đọc và số câu đúng.", "success");
         celebrate(result.correct === result.total ? 16 : 8);
-      });
+      }).then(updateAnswered); // busy() mở lại nút, lượt đã lưu thì phải khóa.
     };
     formReset();
     $("#reading-answered").textContent = `${answered}/${answers.length} câu đã trả lời`;
@@ -269,8 +278,8 @@ export function reading({ api, user, cleanup }) {
   function wordCard(card) {
     return `<div class="reading-word-card card">
       <div class="row between"><div><strong lang="en">${esc(card.word)}</strong><p class="studio-ipa">${esc(card.phonetic)}</p></div><button type="button" class="icon-btn" data-close-word aria-label="Đóng thẻ từ">×</button></div>
-      <p>${esc(card.meaning_vi)}</p>
-      <p class="small muted" lang="en">${esc(card.example_en)}</p>
+      <p>${esc(card.meaning || card.meaning_vi)}</p>
+      <p class="small muted" lang="en">${esc(card.example || card.example_en)}</p>
       <div class="row"><button type="button" class="btn sm" data-say-word>${icon("volume")} Nghe</button><a class="btn sm" href="${href("student-dictionary")}?word=${encodeURIComponent(card.word)}">Tra từ điển</a></div>
     </div>`;
   }
@@ -309,7 +318,7 @@ export function reading({ api, user, cleanup }) {
     }
     renderList();
   };
-  cleanup(() => speechSynthesis.cancel());
+  cleanup(stopVoice);
   renderList();
   renderReader();
 }

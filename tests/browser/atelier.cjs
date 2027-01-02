@@ -10,7 +10,7 @@ const {once}=require('node:events');
 
 (async()=>{
   const dir=mkdtempSync(join(tmpdir(),'lf-studio-'));
-  const env={...process.env,VIDEO_DATA_DIR:dir,PORT:'0',HOST:'127.0.0.1',LF_USE_CODEX_KEY:''};
+  const env={...process.env,VIDEO_DATA_DIR:dir,PORT:'0',HOST:'127.0.0.1',LF_USE_CODEX_KEY:'',LF_APPROVAL_REQUIRED:'0'};
   const server=spawn(process.execPath,['server.js'],{env,stdio:['ignore','pipe','inherit']});
   let browser;
   try{
@@ -24,9 +24,7 @@ const {once}=require('node:events');
     p.on("pageerror",e=>errors.push(e.message));
     await p.route("**/*",r=>r.request().url().startsWith("http")&&!r.request().url().startsWith(base)?r.abort():r.continue());
     p.setDefaultTimeout(10000);
-    await p.goto(base);
-    await q('[data-try="dictation"]').click();
-    await q('.lf-preview-copy a.lf-more').click();
+    await p.goto(base+'/pages/register.html?from=library&next='+encodeURIComponent('student-listening.html?lesson=plans'));
     await q('#register-form [name=name]').fill("Thử nghiệm");
     await q('#register-form [name=email]').fill('demo@example.test');
     const password=randomBytes(18).toString('hex');
@@ -35,7 +33,7 @@ const {once}=require('node:events');
     await q('#register-form button.primary').first().click();
     await p.waitForURL('**/student-listening.html?lesson=plans');
     assert.equal((await state()).balance,0);
-    console.log('PASS home → register → listening');
+    console.log('PASS register → listening');
     p.on("response",r=>{if(r.url().includes("/api/voice"))console.log("device audio",r.status())});
     await act('play');
     await q('[data-info]').filter({hasText:"Đã nghe hết"}).waitFor({timeout:60000});
@@ -46,7 +44,9 @@ const {once}=require('node:events');
     await q('[data-info]').filter({hasText:'Đã lưu bản nháp'}).waitFor();
     await ctx.clearCookies();
     await q('[data-field=gap]').fill("four");
-    await q('[data-info]').filter({hasText:'Chưa đồng bộ'}).waitFor();
+    // Mất phiên thì trang tự khóa, câu trả lời vẫn được giữ trong thẻ.
+    await q('#session-changed').waitFor();
+    await q('[data-info]').filter({hasText:'Chưa đồng bộ'}).waitFor({state:'attached'});
     assert.equal((await ctx.request.get(base+'/api/rewards')).status(),401);
     const signed=await ctx.request.post(base+'/api/auth/login',{data:{email:'demo@example.test',password}});
     assert.equal(signed.status(),200);

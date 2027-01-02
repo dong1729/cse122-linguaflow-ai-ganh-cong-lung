@@ -15,6 +15,13 @@ LF.views.dashboard = (function () {
     return out;
   }
 
+  // Bảy ngày gần nhất, ô cuối là hôm nay; cùng nguồn với số ngày chuỗi nên hai chỗ luôn khớp.
+  function studiedDays() {
+    const week = LF.week, days = LF.official?.days || [];
+    const today = week?.dayKey(Date.now());
+    return Array.from({ length: 7 }, (_, i) => !!week && days.includes(week.shift(today, i - 6)));
+  }
+
   function statCards(p) {
     const level = levelFromXp(p.xp);
     const levelPct = Math.round(((p.xp % XP_PER_LEVEL) / XP_PER_LEVEL) * 100);
@@ -39,7 +46,7 @@ LF.views.dashboard = (function () {
         </div>
         <b class="stat-big"><span data-count="${p.streak}">0</span><small> ngày</small></b>
         <span class="stat-label">Chuỗi học hiện tại</span>
-        <div class="streak-dots mt-12">${Array.from({ length: 7 }, (_, i) => `<i class="${(p.week || [])[i] > 0 ? "on" : ""}"></i>`).join("")}</div>
+        <div class="streak-dots mt-12">${studiedDays().map(on => `<i class="${on ? "on" : ""}"></i>`).join("")}</div>
         <span class="stat-foot">Kỷ lục cá nhân: ${p.bestStreak} ngày</span>
       </div>
       <div class="card card-pad stat-card">
@@ -63,7 +70,7 @@ LF.views.dashboard = (function () {
         <span class="stat-label">Điểm quiz trung bình</span>
         <span class="stat-foot">${hasAccuracy ? `Trung bình ${quizCount} bài quiz đã nộp` : "Chưa đủ dữ liệu: hãy nộp một bài quiz"}</span>
       </div>
-      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ máy của bạn).</p>`;
+      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ Việt Nam).</p>`;
   }
 
   function continueCard(profile, p) {
@@ -353,7 +360,7 @@ LF.views.dashboard = (function () {
       <div class="quick-grid">
         <a class="quick-tile" href="#/flashcards">
           <span class="icon-tile violet">${LF.icon("layers")}</span>
-          <span><b>Ôn ${due} thẻ</b><small>Hộp Leitner</small></span>
+          <span><b>${due ? `Ôn ${due} thẻ` : "Thẻ từ vựng"}</b><small>${due ? "Đến hạn hôm nay" : "Chưa có thẻ đến hạn"}</small></span>
         </a>
         <a class="quick-tile" href="#/pron">
           <span class="icon-tile warm">${LF.icon("volume")}</span>

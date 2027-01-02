@@ -14,7 +14,7 @@ export function admissionStats(db,user,params){
   const stage=Number(params.get("stage")??0),page=Number(params.get("page")??1);
   if(lo>=hi||!Number.isInteger(stage)||stage<0||stage>5||!Number.isSafeInteger(page)||page<1||page>100000)invalid();
   const cohort=`WITH cohort AS (
-    SELECT p.created,p.rowid seq,a.id application,COALESCE(e.class_id,NULLIF(a.class_id,'')) classId,
+    SELECT p.created,p.rowid seq,NULLIF(a.id,CASE a.guest WHEN '' THEN a.id END) application,COALESCE(e.class_id,NULLIF(a.class_id,'')) classId,
       CASE WHEN p.submitted IS NULL THEN 0
       WHEN a.id IS NULL THEN 1
       WHEN e.account IS NULL THEN 2
@@ -23,7 +23,8 @@ export function admissionStats(db,user,params){
         OR EXISTS (SELECT 1 FROM grammar_attempts g WHERE g.student=e.account
         AND json_array_length(g.progress,'$.attempts')>0) THEN 5
       ELSE 4 END reached
-    FROM placement_attempts p LEFT JOIN applications a ON a.attempt=p.id AND a.guest=p.guest
+    -- Hồ sơ hết hạn lưu bị xóa thông tin (guest rỗng) nhưng vẫn tính vào phễu, chỉ không còn mở được.
+    FROM placement_attempts p LEFT JOIN applications a ON a.attempt=p.id AND a.guest IN (p.guest,'')
     LEFT JOIN enrollment e ON e.application=a.id WHERE p.created>=? AND p.created<?
   ) `;
   db.exec("BEGIN");

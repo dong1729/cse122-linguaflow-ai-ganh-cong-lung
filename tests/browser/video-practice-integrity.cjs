@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch();try{
+(async()=>{const b=await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});try{
 const p=await b.newPage(); const url='http://127.0.0.1:5179/pages/student-video.html';
 await p.goto(url);await p.locator('[data-login="1"]').click();await p.goto(url);await p.locator('[data-open-video]').first().click();
 await p.locator('[data-mode=dictation]').click();await p.locator('[data-dictation]').fill('I study in the library after class.');

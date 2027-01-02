@@ -6,6 +6,8 @@ LF.views.planner = (function () {
   let offset=0,selected,root,undo,notice="";
   const days=()=>LF.data.studySchedule(LF.store.getProfile(),LF.store.getProgress(),offset);
   const date=iso=>iso.slice(8,10)+"/"+iso.slice(5,7);
+  // Tuần cuối tháng 12 vắt sang năm mới: ghi năm ở cả hai đầu để khỏi hiểu nhầm.
+  const weekRange = (a,b) => a.slice(0,4)===b.slice(0,4) ? `${date(a)} – ${date(b)} · ${b.slice(0,4)}` : `${date(a)}/${a.slice(0,4)} – ${date(b)}/${b.slice(0,4)}`;
   const moves=()=>LF.drafts.read("weekMoves")||{};
   const reminder=()=>LF.drafts.read("weekReminder")||{enabled:false,time:"20:00",from:"22:00",to:"07:00"};
   function slotCard(slot,day,list){
@@ -25,7 +27,7 @@ LF.views.planner = (function () {
     return `<div class="planner-root dash">
     <section class="card card-pad">
       <div class="section-head">
-        <div><p class="section-sub">KẾ HOẠCH CÁ NHÂN · GIỜ VIỆT NAM</p><h3 class="section-title">${date(list[0].iso)} – ${date(list[6].iso)} · ${list[6].iso.slice(0,4)}</h3></div>
+        <div><p class="section-sub">KẾ HOẠCH CÁ NHÂN · GIỜ VIỆT NAM</p><h3 class="section-title">${weekRange(list[0].iso,list[6].iso)}</h3></div>
         <a class="btn btn-soft btn-sm" href="#/profile">${day.budget} phút/ngày · Sửa</a>
       </div>
       <div class="flex gap-8 wrap"><button class="btn btn-ghost btn-sm" data-week="-1">‹ Tuần trước</button><button class="btn btn-soft btn-sm" data-week="0">Hôm nay</button><button class="btn btn-ghost btn-sm" data-week="1">Tuần sau ›</button></div>
@@ -39,7 +41,7 @@ LF.views.planner = (function () {
       <p class="section-sub">${day.minutes} / ${day.budget} phút${remaining>0?" · Còn trống "+remaining+" phút":""} · ${day.reviews} thẻ đến hạn</p></div>
       ${day.today?`<button class="btn btn-soft btn-sm" ${shifted?"data-unshift":"data-shift"}>${shifted?"Về 20:00":"Dời sang 21:00"}</button>`:""}</div>
       ${remaining<0?`<p class="shift-banner" role="alert">Vượt ${-remaining} phút. Hãy dời bớt hoạt động sang ngày khác.</p>`:""}
-      ${day.deadlines.map(a=>`<div class="lf-deadline"><b>${esc(a.title)}</b><span>Hạn lớp · ${a.time} · ${a.submitted?"Đã nộp":a.open?"Cần nộp":"Chưa mở"}</span>
+      ${day.deadlines.map(a=>`<div class="lf-deadline"><b>${esc(a.title)}</b><span>Hạn lớp · ${a.time} · ${a.submitted?"Đã nộp":a.closed?"Đã hết hạn":a.open?"Cần nộp":"Chưa mở"}</span>
         ${a.open?`<a href="student-submission.html?assignment=${a.id}">Xem bài</a>`:""}</div>`).join("")}
       ${day.slots.map(s=>slotCard(s,day,list)).join("")||"<p>Ngày trống. Bạn có thể nghỉ hoặc chọn bài từ lộ trình.</p>"}
       <p class="section-sub">${day.completed.length} lượt học đã ghi nhận ngày ${date(day.iso)}. Dời lịch chỉ đổi gợi ý trên thiết bị này, hạn bài lớp và ngày ghi điểm giữ nguyên.</p>

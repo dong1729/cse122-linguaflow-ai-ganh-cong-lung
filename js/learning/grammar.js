@@ -131,7 +131,7 @@ export function grammar({ api, user }) {
         <div class="reader-kicker"><span class="badge">${esc(selected.level)}</span><span class="badge gray">${selected.questions.length} câu thực hành</span>${completedIds.has(selected.id) ? '<span class="badge green">Đã luyện</span>' : ""}</div>
         <h2>${esc(selected.title)}</h2>
         <p class="grammar-focus">${esc(selected.focus)}</p>
-        <p>${esc(selected.summary)}</p>
+        ${selected.summary === selected.focus ? "" : `<p>${esc(selected.summary)}</p>`}
       </div>
       <section class="grammar-rules"><h3>Quy tắc cần nhớ</h3><ul>${selected.rules.map((rule) => `<li>${esc(rule)}</li>`).join("")}</ul></section>
       <section class="grammar-examples"><h3>Ví dụ trong ngữ cảnh</h3>${selected.examples.map((example) => `<p lang="en">${esc(example)}</p>`).join("")}</section>
@@ -196,13 +196,12 @@ export function grammar({ api, user }) {
         completedIds.add(selected.id);
         $("#grammar-result").innerHTML = resultMarkup(result);
         $("#grammar-error").textContent = "";
-        $("[type=submit]", form).disabled = true;
         renderList();
         refreshGamify();
         toast("Đã lưu lượt luyện ngữ pháp và số câu đúng.", "success");
         celebrate(result.correct === result.total ? 16 : 8);
         } finally {saving=false; $("#grammar-level").disabled=false;}
-      });
+      }).then(updateAnswered); // busy() mở lại nút, chủ điểm đã lưu thì phải khóa.
     };
     $("#grammar-form").onreset = (event) => {
       event.preventDefault(); if(saving) return;

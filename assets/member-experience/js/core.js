@@ -283,8 +283,20 @@ LF.store = (function () {
     }
   };
 
+  // Tab khác vừa lưu: nhận bản mới, nếu không lần lưu sau ở tab này sẽ xóa nháp và từ đã lưu bên kia.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !e.newValue || !state.profile) return;
+    try {
+      const next = JSON.parse(e.newValue);
+      if (!next?.profile || !next.progress) return;
+      state = next;
+      if (LF.shell) LF.shell.refresh();
+    } catch (err) { /* dữ liệu lạ: giữ bản đang có */ }
+  });
+
   const getProfile = () => state.profile;
-  const getProgress = () => state.progress;
+  // Trang mở qua nửa đêm: sang ngày mới trước khi đọc hoặc cộng số liệu của hôm nay.
+  const getProgress = () => { ensureToday(); return state.progress; };
 
   const createProfile = (data) => {
     const isNew = !state.profile;
@@ -320,7 +332,7 @@ LF.store = (function () {
   };
 
   const addXp = (amount, opts) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     const beforeLevel = LF.util.levelFromXp(p.xp);
     const beforeDaily = p.dailyXp;
@@ -344,7 +356,7 @@ LF.store = (function () {
   };
 
   const finishActivity = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
@@ -400,7 +412,7 @@ LF.store = (function () {
 
   // shared completion for the tool modules (pron / flash / exam / grammar / focus)
   const logTool = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
@@ -641,15 +653,27 @@ LF.ui = (function () {
     document.body.appendChild(overlay);
 
     // Hộp thoại mờ dần trong 160 ms; bấm đúp không được chạy thao tác lần hai.
+    const opener = document.activeElement;
     let closed = false;
     const close = () => {
       if (closed) return;
       closed = true;
       document.removeEventListener("keydown", onKey);
+      if (overlay.contains(document.activeElement) && opener?.isConnected) opener.focus({ preventScroll: true });
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
     };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const onKey = (e) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      // Giữ phím Tab trong hộp thoại, không để tiêu điểm rơi xuống trang phía sau.
+      const items = [...overlay.querySelectorAll("button, input, select, textarea, a[href]")].filter(el => !el.disabled && el.offsetParent);
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && (document.activeElement === edge || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        (e.shiftKey ? items.at(-1) : items[0]).focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
     overlay.querySelector(".modal-close").addEventListener("click", close);
@@ -1142,7 +1166,11 @@ LF.router = (function () {
   }
 
   function start() {
-    window.addEventListener("hashchange", render);
+    window.addEventListener("hashchange", () => {
+      // Bấm Quay lại khi hộp thoại đang mở: đóng nó cùng màn cũ.
+      document.querySelectorAll(".overlay .modal-close").forEach(btn => btn.click());
+      render();
+    });
     if (!location.hash) location.hash = "#/";
     else render();
   }
@@ -1222,6 +1250,20 @@ window.addEventListener("linguaflow:official-metrics", (event) => {
   if ((before !== sig(LF.store.getProgress()) || ["path","dashboard","rewards","profile"].includes(LF.router.parse())) && OFFICIAL_SAFE_ROUTES.includes(LF.router.parse()) && !typing) LF.router.render();
 });
 
+// Đổi sáng/tối chỉ cập nhật các nút, không vẽ lại màn hình để giữ bài đang làm.
+window.addEventListener("lf-surface", () => {
+  const dark = document.documentElement.dataset.surface === "dark";
+  document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+    btn.innerHTML = LF.icon(dark ? "sun" : "moon");
+    btn.setAttribute("aria-label", dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
+  });
+  document.querySelectorAll("[data-appearance]").forEach(btn => {
+    const on = btn.dataset.appearance === window.LFSession.preference();
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+  });
+});
+
 window.addEventListener("DOMContentLoaded", () => {
   if (document.documentElement.dataset.memberAccess !== "allowed") return;
   LF.store.load();
@@ -1240,7 +1282,6 @@ window.addEventListener("DOMContentLoaded", () => {
       LF.store.setTheme(next);
       LF.ui.sfx("tap");
       LF.ui.toast(next === "dark" ? "Đã bật giao diện tối." : "Đã bật giao diện sáng.", { icon: next === "dark" ? "moon" : "sun" });
-      LF.router.render();
       return;
     }
 
@@ -1275,6 +1316,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (e.target.closest("[data-lumi]")) { openLumi(); return; }
 
-    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) panel.hidden = true;
+    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) {
+      panel.hidden = true;
+      document.querySelector("[data-notif-toggle]")?.setAttribute("aria-expanded", "false");
+    }
   });
 });

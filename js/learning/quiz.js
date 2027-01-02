@@ -14,7 +14,7 @@ import {
   searchable,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
-import { gradeQuiz } from "../domain/assessment.js";
+import { gradeQuiz, studyMinutes } from "../domain/assessment.js";
 import { refreshGamify } from "../components/gamify.js";
 
 const CATEGORY_LABELS = {
@@ -212,7 +212,8 @@ export function quizzes({ api, user, cleanup }) {
           studentId: user.id,
           kind: "quiz", attemptId,eventId:"quiz:"+attemptId,
           resourceId: current.id,
-          minutes: Math.max(1, Math.round((Date.now() - started) / 60000)),
+          // Nháp giữ được 7 ngày, tính nguyên khoảng đó thì máy chủ từ chối vì quá 1.440 phút.
+          minutes: studyMinutes(started, estimateMinutes(current) * 3),
           date: dayKey(Date.now()),
           status: "completed",
         });
@@ -344,6 +345,7 @@ export function quizzes({ api, user, cleanup }) {
   const requested=Number(new URLSearchParams(location.search).get("quiz"));
   const active=requested&&api.snapshot().quizzes.find(q=>q.id===requested&&q.status==="active");
   if(!planId && active)open(active);
+  else if(!planId && requested)toast("Đề này không còn mở. Hãy chọn đề khác trong danh sách.");
   if (planId) {
     const plan = api
       .snapshot()

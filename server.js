@@ -150,7 +150,8 @@ async function discover(channel) {
   if (typeof channel !== "string" || !channel.trim() || channel.length > 300) fail(400,"Thông tin kênh không hợp lệ.");
   let result;
   try {
-    const { stdout } = await runFile("python3",[path.join(root,"backend/youtube_feed.py"),channel],{timeout:20000});
+    // Trên Windows "python3" chỉ là lối tắt mở Microsoft Store.
+    const { stdout } = await runFile(process.platform==="win32"?"python":"python3",[path.join(root,"backend/youtube_feed.py"),channel],{timeout:20000});
     result=JSON.parse(stdout);
   } catch { fail(503,"Chưa đọc được kênh. Kiểm tra Python 3 và kết nối YouTube."); }
   if(result.error) fail(result.status,result.error);

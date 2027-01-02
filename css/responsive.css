@@ -72,3 +72,79 @@
   }
   .top-actions .btn-ghost { position: relative; }
 }
+
+/* Tên bài, đề bài và bài nộp do người dùng nhập có thể chứa đường dẫn hoặc chuỗi rất dài.
+   Cho phép ngắt giữa chuỗi khi không còn chỗ. Bảng giữ nguyên vì đã cuộn ngang được. */
+#app main,
+#modal {
+  overflow-wrap: anywhere;
+}
+:where(#app main, #modal) :where(.badge:not(.gray), .pill, table, .sr-only) {
+  overflow-wrap: normal;
+}
+/* Nhãn xám chứa tên bộ từ và tên chủ đề, dài quá thì xuống dòng. */
+#app main .badge.gray {
+  max-width: 100%;
+  white-space: normal;
+}
+#app .demo-select {
+  max-width: 220px;
+  text-overflow: ellipsis;
+}
+#app .demo-login .btn {
+  white-space: normal;
+}
+:is(#app main, #modal) fieldset {
+  min-width: 0;
+}
+:is(#app main, #modal) legend {
+  max-width: 100%;
+}
+#app .channel-pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .profile-greeting {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bảng quản lý đã cuộn ngang trên điện thoại, nên cột tên và cột nhãn giữ đủ rộng để đọc được.
+   Trước đây mỗi từ xuống một dòng và một hàng cao tới 300px. */
+@media (max-width: 760px) {
+  :is(#class-table, #content-table) td:first-child {
+    min-width: 180px;
+  }
+  :is(#config-table, #vocab-table) td:nth-child(2) {
+    min-width: 200px;
+  }
+  .table-wrap td .row {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Từ tra nhanh dùng đúng phông của đoạn đọc, không lẫn phông nút. */
+body #app button.word-tag {
+  font-family: inherit;
+}
+
+/* Ô tròn và ô vuông giữ đúng cỡ. Trên điện thoại chúng bị kéo cao 44px như ô nhập chữ,
+   đẩy dấu chọn lệch xuống dưới chữ. Cả nhãn đã bấm được nên vùng chạm vẫn đủ lớn. */
+body :is(#app, #modal) input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  min-height: 0;
+}
+body :is(#app, #modal) .option {
+  align-items: center;
+}
+
+/* Nút ở đầu thẻ và trong bảng giữ chữ trên một dòng, tiêu đề bên cạnh tự xuống dòng. */
+@media (max-width: 760px) {
+  :is(.card-head, .table-wrap td, td) > .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+}

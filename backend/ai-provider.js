@@ -132,8 +132,9 @@ export async function configureAI({action,key,vendor},send=fetch){
   try{
     const probe=await invoke(vendor,candidate,[{text:'Return exactly {"ok":true} as JSON.'}],AbortSignal.timeout(15000),send);
     if(probe?.ok!==true)throw Error();
-  }catch{
-    if(rev===revision && candidate===state.key&&vendor===state.vendor)replace({enabled:false,reason:"invalid"});
+  }catch(e){
+    // Chỉ bỏ khóa đã lưu khi nhà cung cấp từ chối. Mất mạng hoặc hết hạn mức tạm thời thì giữ lại.
+    if([400,401,402,403].includes(e.code)&&rev===revision&&candidate===state.key&&vendor===state.vendor)replace({enabled:false,reason:"invalid"});
     throw problem("Không xác minh được khóa. Kiểm tra khóa, hạn mức hoặc kết nối.");
   }
   if(rev!==revision)throw problem("Cấu hình đã thay đổi. Hãy tải lại.",409);

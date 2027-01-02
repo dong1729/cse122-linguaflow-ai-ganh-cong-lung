@@ -34,6 +34,9 @@ export function mountNotFound(host,{db,account,sharedBackend}) {
     </div>
   </section>`;
   $("#not-found-login")?.addEventListener("click", () => $("#login")?.click());
+  // Trang 404 đặt <base> về trang chủ nên "#main" sẽ rời khỏi trang này. Ghi rõ địa chỉ đang mở.
+  const skip = $(".skip");
+  if (skip) skip.href = location.pathname + location.search + "#main";
 }
 
 

@@ -35,12 +35,12 @@ export function skillArt(skill, options = {}) {
   return learningArt(`features/penci-${skill}.jpg`, { width: 480, height: 480, ...options });
 }
 
-export function skillBanner({ skill, label, title, description, detail = "" }) {
+export function skillBanner({ skill, label, title, description, detail = "", section = false }) {
   const tile={flashcards:0,quiz:2,writing:3,pronunciation:1,reading:0,grammar:3}[skill];
   return `<section class="skill-banner skill-banner-${esc(skill)}" aria-labelledby="skill-title">
     <div>
       <p class="eyebrow">${esc(label)}</p>
-      <h1 id="skill-title">${esc(title)}</h1>
+      <h1 id="skill-title"${section ? ' aria-level="2"' : ""}>${esc(title)}</h1>
       <p>${esc(description)}</p>
       ${detail ? `<span class="badge gray">${esc(detail)}</span>` : ""}
     </div>

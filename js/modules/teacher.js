@@ -15,17 +15,13 @@ import {
   date,
   badge,
   showEmpty,
-  link,
   heading,
-  stat,
   options,
   field,
   select,
   topicChoices,
   textarea,
-  chart,
   toast,
-  busy,
   toolbar,
   bindFilters,
   matches,
@@ -129,6 +125,8 @@ export async function renderTeacher(page, ctx) {
           ? r.ownerId === user.id
           : mine("vocabSets").some((s) => s.id === r.setId)),
     );
+    // Flashcard phải nằm trong một bộ từ đang dùng.
+    const needsSet = valid === "flashcards" && !mine("vocabSets").some((s) => s.status === "active");
     function edit(row = {}) {
       let body;
       if (valid === "topics")
@@ -230,13 +228,13 @@ export async function renderTeacher(page, ctx) {
           {
             noMatch: "Không có học liệu phù hợp",
             title: `Chưa có ${labels[valid].toLowerCase()}`,
-            text: "Bấm nút Thêm ở đầu trang để tạo mục đầu tiên.",
+            text: needsSet ? "Mở mục Bộ từ và tạo một bộ trước, rồi quay lại thêm flashcard." : "Bấm nút Thêm ở đầu trang để tạo mục đầu tiên.",
           },
           list,
         );
       manageActions(valid, rows, edit);
     }
-    $("#create").onclick = () => edit();
+    $("#create").onclick = () => needsSet ? toast("Hãy tạo một bộ từ trước khi thêm flashcard.") : edit();
     bindFilters(list);
     list();
   } else if (page === "teacher-content-build") {
@@ -333,10 +331,6 @@ export async function renderTeacher(page, ctx) {
             tab === "listeningLessons"
               ? {
                   transcript: data.transcript.trim(),
-                  sentences: data.transcript
-                    .trim()
-                    .match(/[^.!?]+[.!?]*/g)
-                    ?.map((s) => s.trim()),
                   audioMode: "speech-synthesis",
                 }
               : {};
@@ -366,7 +360,11 @@ export async function renderTeacher(page, ctx) {
         const written = writtenExplanations(q);
         box.innerHTML = `<legend>Câu hỏi</legend><label>${tab === "quizzes" ? "Nội dung câu hỏi" : "Câu điền từ (dùng _____)"}<input data-qtext required maxlength="500" value="${esc(q.question || q.prompt || "")}"></label>${tab === "quizzes" ? `${[0, 1, 2, 3].map((i) => `<label>Lựa chọn ${i + 1}<input data-option required maxlength="180" value="${esc(q.options?.[i] || "")}"></label><label>Giải thích lựa chọn ${i + 1}<textarea data-option-explain="${i}" maxlength="1000">${esc(written[i] || "")}</textarea></label>`).join("")}<label>Đáp án đúng<select data-answer>${[0, 1, 2, 3].map((i) => `<option value="${i}" ${q.answer === i ? "selected" : ""}>Lựa chọn ${i + 1}</option>`).join("")}</select></label><label>Giải thích<textarea data-explain required maxlength="1000">${esc(q.explain || "")}</textarea></label>` : `<label>Từ còn thiếu<input data-answer-text required maxlength="100" value="${esc(q.answer || "")}"></label>`}<button type="button" class="btn sm danger" data-remove-question>Xóa câu hỏi</button>`;
         container.append(box);
-        $("[data-remove-question]", box).onclick = () => box.remove();
+        $("[data-remove-question]", box).onclick = () => {
+          box.remove();
+          // Bản xem trước vẽ lại theo số câu còn lại.
+          container.dispatchEvent(new Event("change", { bubbles: true }));
+        };
       }
       (row.questions || [{}]).forEach(addQuestion);
       $("#add-question").onclick = () => addQuestion();

@@ -20,3 +20,8 @@ test("timestamped transcript accepts separate lines, preserves explicit duration
   for(const raw of ["0:04 Hi\n0:03 Bye","0:01\n0:05 Hi","0:61 Hi","0:03 Hello\n0:09 Goodbye"])
     assert.throws(()=>readCaptions(raw,8));
 });
+
+test("phụ đề đổi ký tự mã hóa về chữ thường", () => {
+  const [cue] = parseSubtitles("1\n00:00:01,000 --> 00:00:02,000\nSalt &amp; pepper, it&#39;s <i>good</i>.", 10);
+  assert.equal(cue.text, "Salt & pepper, it's good.");
+});
