@@ -2,7 +2,8 @@ const clean = s => typeof s === "string" ? s.normalize("NFC").trim().replace(/\s
 const key = s => clean(s).toLocaleLowerCase("vi");
 export const coreCode = (type, item) => type === "config" && item.id >= 1 && item.id <= 8;
 export const byOrder = (a,b) => (a.order ?? a.id) - (b.order ?? b.id) || a.id-b.id;
-const invalid = (message, status=400) => { throw Object.assign(Error(message),{status}); };
+// field là tên ô trong biểu mẫu, để giao diện đưa tiêu điểm về ô cần sửa.
+const invalid = (message, status=400, field) => { throw Object.assign(Error(message),{status,field}); };
 
 export function validateCategory(type,rows,old,input) {
   if (input.id != null && !old) invalid("Danh mục đã thay đổi. Hãy tải lại trang.",409);
@@ -15,16 +16,19 @@ export function validateCategory(type,rows,old,input) {
   const level = input.level ?? old?.level ?? 'A2';
   const status = input.status ?? old?.status ?? "active";
   const order = input.order ?? old?.order ?? old?.id ?? Math.max(0,...rows.map(r=>r.order ?? r.id))+1;
-  if (!name || name.length>(topics?80:50) || (!topics && !description) || description.length>300) invalid("Kiểm tra tên và mô tả danh mục.");
-  if (!Number.isSafeInteger(order) || order<0 || order>999999 || !["active","archived"].includes(status))
-    invalid("Thứ tự hoặc trạng thái chưa hợp lệ.");
+  if (!name) invalid(topics ? "Nhập tên chủ đề, không chỉ gồm khoảng trắng." : "Nhập mã định danh, không chỉ gồm khoảng trắng.",400,"name");
+  if (name.length>(topics?80:50)) invalid(topics ? "Tên chủ đề dài tối đa 80 ký tự." : "Mã định danh dài tối đa 50 ký tự.",400,"name");
+  if (!topics && !description) invalid("Nhập nhãn hiển thị, không chỉ gồm khoảng trắng.",400,"description");
+  if (description.length>300) invalid("Mô tả dài tối đa 300 ký tự.",400,"description");
+  if (!Number.isSafeInteger(order) || order<0 || order>999999) invalid("Thứ tự là số nguyên từ 0 đến 999999.",400,"order");
+  if (!["active","archived"].includes(status)) invalid("Trạng thái chưa hợp lệ.");
   if (topics) {
     if(!["A2","B1","B2","C1"].includes(level)) invalid("Chọn cấp độ trong lớp.");
   } else {
     if(!["level","practice"].includes(group) || old && (old.name !== name || old.category !== group)) invalid("Giữ nguyên nhóm và mã đã tạo.");
     if(old && coreCode(type,old) && status !== "active") invalid("Mã chuẩn luôn được sử dụng.");
   }
-  if (rows.some(r=>r.id!==old?.id && (topics || r.category===group) && key(r.name)===key(name))) invalid("Danh mục đã tồn tại. Kiểm tra cả mục đang lưu trữ.",409);
+  if (rows.some(r=>r.id!==old?.id && (topics || r.category===group) && key(r.name)===key(name))) invalid("Danh mục đã tồn tại. Kiểm tra cả mục đang lưu trữ.",409,"name");
   return {name,description,order,status,...topics?{level}:{category:group}};
 }
 

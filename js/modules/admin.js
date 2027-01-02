@@ -1,4 +1,8 @@
 import {mountTaxonomy} from "./taxonomy.js";
+import {tempPassword} from "../domain/temp-password.js";
+import {pageOf,sortUsers} from "../domain/user-list.js";
+import {activity,contentCounts,describe,happenedAt} from "../domain/admin-metrics.js";
+import {checkAccess,cleanUser} from "../domain/user-rules.js";
 import {
   $,
   $$,
@@ -17,6 +21,9 @@ import {
   toast,
   toolbar,
   bindFilters,
+  readFilters,
+  applyFilters,
+  focusAfterClose,
   matches,
   showModal,
   confirmAction,
@@ -31,6 +38,9 @@ const roles = [
     { id: "admin", name: "Quản trị viên" },
   ],
   levels = ["A1","A2", "B1", "B2", "C1","C2"];
+// Bộ lọc và trang đang xem ở màn Người dùng, chỉ giữ qua một lần lưu.
+const userFilters = ["#search", "#level-filter", "#role-filter", "#status-filter", "#user-sort"];
+let keptUsers = null;
 export async function renderAdmin(page, ctx) {
   const { api, user, db, refresh } = ctx,
     root = $("#content");
@@ -55,7 +65,7 @@ export async function renderAdmin(page, ctx) {
         entities.reduce((s, k) => s + db[k].length, 0),
         "Chủ đề, bộ từ, thẻ, nghe, quiz",
         "▤",
-      )}${stat("Lượt quiz", db.quizResults.length, "Đã hoàn thành", "✓")}${stat("Bài đã nộp", db.submissions.length, `${db.submissions.filter((s) => s.status === "pending").length} đang chờ chấm`, "▧")}</div><div class="dashboard-grid"><section class="card"><div class="card-head"><h2>Hoạt động toàn hệ thống</h2><span class="badge gray">7 ngày</span></div>${chart(db.progressLogs)}<h2 class="mt">Học liệu theo loại</h2><div class="table-wrap"><table><thead><tr><th>Loại</th><th>Tổng số</th><th>Hoạt động</th><th>Lưu trữ</th></tr></thead><tbody>${entities.map((k, i) => `<tr><td>${["Chủ đề", "Bộ từ", "Flashcard", "Bài nghe", "Quiz"][i]}</td><td>${db[k].length}</td><td>${db[k].filter((x) => x.status === "active").length}</td><td>${db[k].filter((x) => x.status === "archived").length}</td></tr>`).join("")}</tbody></table></div></section><aside class="stack"><section class="card"><h2>Phân bố vai trò</h2>${roles.map((r) => `<div class="task row between"><span>${r.name}</span><strong>${db.users.filter((u) => u.role === r.id).length}</strong></div>`).join("")}</section><section class="card"><h2>Mô hình lưu dữ liệu</h2>${sharedBackend
+      )}${stat("Lượt quiz", db.quizResults.length, "Đã hoàn thành", "✓")}${stat("Bài đã nộp", db.submissions.length, `${db.submissions.filter((s) => s.status === "pending").length} đang chờ chấm`, "▧")}</div><div class="dashboard-grid"><section class="card"><div class="card-head"><h2>Hoạt động toàn hệ thống</h2><span class="badge gray">7 ngày</span></div>${chart(db.progressLogs)}<h2 class="mt">Học liệu theo loại</h2><div class="table-wrap"><table><thead><tr><th>Loại</th><th>Tổng số</th><th>Hoạt động</th><th>Lưu trữ</th></tr></thead><tbody>${entities.map((k, i) => { const n = contentCounts(k, db[k]); return `<tr><td>${["Chủ đề", "Bộ từ", "Flashcard", "Bài nghe", "Quiz"][i]}</td><td>${n.total}</td><td>${n.active}</td><td>${n.archived}</td></tr>`; }).join("")}</tbody></table></div></section><aside class="stack"><section class="card"><h2>Phân bố vai trò</h2>${roles.map((r) => `<a class="task row between" href="admin-user-management.html?role=${r.id}"><span>${r.name}</span><strong>${db.users.filter((u) => u.role === r.id).length}</strong></a>`).join("")}</section><section class="card"><h2>Tài khoản đang khóa</h2>${[["disabled","Vô hiệu hóa"],["archived","Lưu trữ"]].map(([id,name]) => `<a class="task row between" href="admin-user-management.html?status=${id}"><span>${name}</span><strong>${db.users.filter((u) => u.status === id).length}</strong></a>`).join("")}</section><section class="card"><h2>Mô hình lưu dữ liệu</h2>${sharedBackend
         ? `<p>Tài khoản, phiên đăng nhập, bài giao và bài nộp lưu trong SQLite trên máy chủ.</p><p class="small">Tiến độ tự học và kết quả quiz được lưu theo tài khoản. Video đã tải và sổ từ cá nhân chỉ học viên xem được.</p>`
         : `<p>Mock API + LocalStorage. Thay đổi được lưu trên thiết bị hiện tại.</p><p class="small">Không có máy chủ xác thực hoặc đồng bộ giữa các thiết bị. Chạy <code>npm start</code> để dùng chế độ máy chủ.</p>`}${link("admin-config", "Cấu hình học tập")}</section></aside></div>`;
     if(sharedBackend){
@@ -73,13 +83,15 @@ export async function renderAdmin(page, ctx) {
       quick.innerHTML=`<div class="row between"><h2>Truy cập nhanh</h2><span class="badge">${["localhost","127.0.0.1"].includes(location.hostname)?"Máy cục bộ":esc(location.hostname)}</span>
         <a href="trial.html">Xem học thử →</a></div>
         <input type="search" id="ops-search" aria-label="Tìm công cụ quản trị" placeholder="Tìm hồ sơ, học liệu, Cambridge, phần thưởng…">
-        <div class="cambridge-list" id="ops-links"></div>
+        <p class="sr-only" role="status" id="ops-count"></p><div class="cambridge-list" id="ops-links"></div>
         <details><summary>Nhật ký thay đổi gần đây</summary><div role="status"></div></details>`;
       root.querySelector(".grid").before(quick);
       const filter=quick.querySelector("input"),log=quick.querySelector("details");
       const search=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replaceAll("đ","d");
       filter.oninput=()=>{
-        quick.querySelector("#ops-links").innerHTML=tools.filter(row=>search(row.join(" ")).includes(search(filter.value.trim())))
+        const found=tools.filter(row=>search(row.join(" ")).includes(search(filter.value.trim())));
+        quick.querySelector("#ops-count").textContent=found.length+" công cụ phù hợp";
+        quick.querySelector("#ops-links").innerHTML=found
           .map(([label,slug,tip])=>`<a href="${slug}.html"><strong>${label} ↗</strong><span>${tip}</span></a>`).join("")||"<p>Không có công cụ phù hợp.</p>";
       };
       filter.oninput();
@@ -103,18 +115,21 @@ export async function renderAdmin(page, ctx) {
       <details class="mt"><summary>Tình trạng hệ thống</summary><p>Độ trễ dịch vụ và hàng đợi nhập chưa được thu thập.</p></details>`;
     root.querySelector(".grid").after(scope);
     function report() {
-      const days=Number($("#metric-period").value);
-      const recent=r=>!days || Date.parse(r.completedAt||r.submittedAt||r.createdAt)>=Date.now()-days*86400000;
-      const submitted=db.submissions.filter(recent);
-      const groups=[["Lượt quiz",db.quizResults.filter(recent)],["Bài nộp",submitted],["Chờ chấm",submitted.filter(s=>s.status==="pending")]];
+      const groups=activity(db,Number($("#metric-period").value));
       $("#metric-details").replaceChildren();
-      $("#metric-list").innerHTML=groups.map(([k,rows],i)=>`<button class="btn sm" data-count="${i}">${k} · ${rows.length}</button>`).join("");
+      $("#metric-list").innerHTML=groups.map(({name,rows},i)=>`<button class="btn sm" aria-pressed="false" data-count="${i}">${name} · ${rows.length}</button>`).join("");
       $$("[data-count]",scope).forEach(b=>b.onclick=()=>{
-        const [name,rows]=groups[b.dataset.count];
-        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.map(r=>`<p>#${esc(r.id)} · ${esc((at=>at?dateTime(at):"Chưa rõ thời gian")(r.completedAt||r.submittedAt||r.createdAt))}</p>`).join(""):empty("Chưa có hoạt động trong kỳ", "Chọn khoảng thời gian dài hơn để xem thêm."));
+        const {name,rows}=groups[b.dataset.count];
+        $$("[data-count]",scope).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+        $("#metric-details").innerHTML=`<h3 class="mt">${name}</h3>`+(rows.length?rows.slice(0,20).map(r=>`<p>#${esc(r.id)} · ${esc(describe(db,r))} · ${esc(happenedAt(r)?dateTime(happenedAt(r)):"Chưa rõ thời gian")}</p>`).join("")+(rows.length>20?`<p class="small">Hiện 20 mục mới nhất trong ${rows.length} mục.</p>`:""):empty("Chưa có hoạt động trong kỳ"));
       });
     }
-    $("#metric-period").onchange=report;
+    // Đổi kỳ thì vẫn mở mục đang xem, chỉ cập nhật số liệu.
+    $("#metric-period").onchange=()=>{
+      const open=$("[data-count][aria-pressed=true]",scope)?.dataset.count;
+      report();
+      if(open)$(`[data-count="${open}"]`,scope).click();
+    };
     report();
     mountStatus(root);
     if(sharedBackend)mountAISettings(root);
@@ -129,37 +144,12 @@ export async function renderAdmin(page, ctx) {
         `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option>${sharedBackend?'<option value="pending_activation">Chờ kích hoạt</option>':""}</select>`,
         levels,
       ) +
-      `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
-      <section class="card table-wrap" id="users-table"></section><div id="user-audit" aria-live="polite"></div>`;
-    function validateAdmin(row, data) {
-      if (
-        row.id === user.id &&
-        (data.role !== "admin" || data.status !== "active")
-      )
-        throw Error(
-          "Không thể tự thu hồi quyền hoặc khóa tài khoản đang sử dụng.",
-        );
-      if (
-        row.role === "admin" &&
-        row.status === "active" &&
-        (data.role !== "admin" || data.status !== "active") &&
-        db.users.filter((u) => u.role === "admin" && u.status === "active")
-          .length <= 1
-      )
-        throw Error("Hệ thống cần ít nhất một quản trị viên hoạt động.");
-      if (
-        row.id &&
-        data.role !== row.role &&
-        (db.assignments.some(
-          (a) => a.teacherId === row.id || a.studentIds.includes(row.id),
-        ) ||
-          db.submissions.some((s) => s.studentId === row.id) ||
-          db.quizResults.some((r) => r.studentId === row.id) ||
-          db.vocabSets.some((s) => s.ownerId === row.id))
-      )
-        throw Error(
-          "Tài khoản có lịch sử học tập hoặc sở hữu học liệu. Hãy tạo tài khoản mới cho vai trò khác.",
-        );
+      `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row" role="group" aria-label="Phân trang người dùng"></div></div>
+      <section class="card table-wrap" id="users-table"></section><p id="users-count" class="sr-only" role="status"></p><h2 id="user-audit-name" class="mt" hidden></h2><div id="user-audit" aria-live="polite"></div>`;
+    async function refreshUsers(id) {
+      keptUsers = {filters:readFilters(userFilters), page:currentPage};
+      await refresh();
+      focusAfterClose(`[data-edit="${id}"]`);
     }
     function edit(row = {}) {
       showModal(
@@ -182,7 +172,7 @@ export async function renderAdmin(page, ctx) {
           // Chế độ máy chủ: tài khoản mới cần mật khẩu tạm (băm ở server). Chế độ demo không dùng mật khẩu.
           (sharedBackend && !row.id
             ? field("password", "Mật khẩu tạm thời (10–200 ký tự)", "", "password", 'required minlength="10" maxlength="200" autocomplete="new-password"') +
-              `<p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
+              `<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="show-password" style="margin:0"> Hiện mật khẩu</label><button type="button" class="btn sm" id="make-password">Tạo mật khẩu ngẫu nhiên</button><p class="small">Gửi mật khẩu này cho người dùng qua kênh riêng; không gửi kèm email tài khoản.</p>`
             : "") +
           select(
             "status",
@@ -195,41 +185,44 @@ export async function renderAdmin(page, ctx) {
             row.status || "active",
           ),
         async (data) => {
-          data.name = data.name.trim();
-          data.email = data.email.trim().toLowerCase();
-          if (data.name.length < 2) throw Error("Tên cần ít nhất 2 ký tự.");
-          if (
-            db.users.some(
-              (u) => u.id !== row.id && u.email.toLowerCase() === data.email,
-            )
-          )
-            throw Error("Email này đã tồn tại.");
-          validateAdmin(row, data);
+          data = cleanUser(db.users, row.id, data);
+          checkAccess(db, user.id, row, data);
           if (!sharedBackend) delete data.password;
           if(row.id && (data.role!==row.role || data.status!==row.status) &&
               !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?"))
             throw Error("Chưa lưu. Kiểm tra lại vai trò và trạng thái rồi bấm lưu khi sẵn sàng.");
           await api.save("users", { id: row.id, ...data, expectedRevision:row.accountRevision });
           toast("Đã lưu người dùng.");
-          await refresh();
+          // Tài khoản mới có thể không khớp bộ lọc, nên bỏ lọc và xếp mới nhất lên đầu.
+          if (!row.id) keptUsers = {filters:[["#user-sort","id"]], page:1};
+          await (row.id ? refreshUsers(row.id) : refresh());
         },
       );
+      $("#show-password")?.addEventListener("change", (event) => {
+        $("#modal [name=password]").type = event.target.checked ? "text" : "password";
+      });
+      $("#make-password")?.addEventListener("click", () => {
+        const input = $("#modal [name=password]");
+        input.value = tempPassword();
+        input.type = "text";
+        $("#show-password").checked = true;
+        input.select();
+      });
     }
     let currentPage=1;
     function list(event) {
       if (event) currentPage=1;
-      const filtered = db.users.filter(
+      const filtered = sortUsers(db.users.filter(
         (u) =>
           matches(u, u.name + " " + u.email) &&
           (!$("#role-filter").value || u.role === $("#role-filter").value),
-      );
-      filtered.sort((a,b)=>$("#user-sort").value==="name"?a.name.localeCompare(b.name,"vi"):b.id-a.id);
-      const pages = Math.max(1,Math.ceil(filtered.length/10));
-      currentPage=Math.min(currentPage,pages);
-      const rows=filtered.slice((currentPage-1)*10,currentPage*10);
-      $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" ${currentPage===1?"disabled":""}>Trước</button>
-        <span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
-        <button class="btn sm" id="user-next" ${currentPage>=pages?"disabled":""}>Sau</button>`;
+      ), $("#user-sort").value);
+      const {pages,page,rows}=pageOf(filtered,currentPage);
+      currentPage=page;
+      $("#users-count").textContent=filtered.length+" tài khoản phù hợp";
+      $("#users-pager").innerHTML=`<button class="btn sm" id="user-prev" aria-label="Trang trước" ${currentPage===1?"disabled":""}>Trước</button>
+        <span><span class="sr-only">Trang </span>${currentPage}/${pages} · ${filtered.length} tài khoản</span>
+        <button class="btn sm" id="user-next" aria-label="Trang sau" ${currentPage>=pages?"disabled":""}>Sau</button>`;
       $("#user-prev").onclick=()=>{currentPage--;list()};
       $("#user-next").onclick=()=>{currentPage++;list()};
       // Máy chủ chỉ cho kích hoạt qua liên kết trong hồ sơ đầu vào, nên không hiện nút sẽ bị từ chối.
@@ -271,19 +264,44 @@ export async function renderAdmin(page, ctx) {
               "Cập nhật quyền truy cập?",
               `${row.name}: ${status === "active" ? "kích hoạt lại" : status === "disabled" ? "vô hiệu hóa" : "lưu trữ"} tài khoản. Khi bị khóa, các phiên sẽ kết thúc. Lịch sử học vẫn được giữ.`,
               async () => {
-                validateAdmin(row, { ...row, status });
+                checkAccess(db, user.id, row, { ...row, status });
                 await api.save("users", { id, status, expectedRevision:row.accountRevision });
                 toast("Đã cập nhật tài khoản.");
-                await refresh();
+                await refreshUsers(id);
               },
+              { active: "Kích hoạt", disabled: "Vô hiệu hóa", archived: "Lưu trữ" }[status],
             );
           }),
       );
+      // Nút khóa ở dòng của chính mình bị tắt, nên ghi rõ lý do.
+      $(`[data-user-log="${user.id}"]`)?.insertAdjacentHTML("afterend", '<small data-self>Tài khoản bạn đang dùng, không thể tự khóa.</small>');
     }
     $("#create").onclick = () => edit();
+    $("#search").placeholder = "Tìm theo tên hoặc email…";
     bindFilters(list);
     $("#user-sort").onchange=list;
     $("#role-filter").onchange = list;
+    // Lịch sử nằm dưới bảng: ghi rõ của ai và đưa vào tầm nhìn.
+    $("#users-table").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-user-log]"), title = $("#user-audit-name");
+      if (!button) return;
+      title.textContent = "Lịch sử · " + button.textContent;
+      title.hidden = false;
+      title.scrollIntoView({ block: "center" });
+    });
+    // Chuyển trang vẽ lại hai nút, nên đặt lại tiêu điểm cho người dùng bàn phím.
+    $("#users-pager").addEventListener("click", (event) => {
+      if (!event.target.id) return;
+      const button = $("#" + event.target.id);
+      (button.disabled ? $("#users-pager button:not(:disabled)") : button)?.focus();
+    });
+    // Tổng quan mở màn này kèm ?role=teacher để xem đúng nhóm đã đếm.
+    const query = new URLSearchParams(location.search), role = query.get("role"), status = query.get("status");
+    if (roles.some((r) => r.id === role)) $("#role-filter").value = role;
+    if (["active", "disabled", "archived"].includes(status)) $("#status-filter").value = status;
+    applyFilters(keptUsers?.filters);
+    currentPage = keptUsers?.page ?? 1;
+    keptUsers = null;
     list();
   } else {
     mountTaxonomy(root, ctx);
@@ -328,6 +346,7 @@ function mountAISettings(root){
       (saved?.temporary?" Lớp demo dùng dữ liệu tạm. Chỉ dùng khóa thử có giới hạn, khóa có thể mất khi Render khởi động lại.":"");
   };
   select.onchange=()=>{key.value="";help()};
+  key.onkeydown=e=>{if(e.key==="Enter")act("enable")};
   function render(data){
     saved=data;
     if(data.vendor)select.value=data.vendor;
@@ -341,6 +360,7 @@ function mountAISettings(root){
     const buttons=panel.querySelectorAll("button,select,input");
     const error=find("[data-error]");
     error.textContent="";
+    const pressed=document.activeElement;
     const payload=action==="refresh"?undefined:action==="enable"?{action,vendor:select.value,key:key.value.trim()}:{action};
     key.value="";
     buttons.forEach(b=>b.disabled=true);
@@ -352,6 +372,8 @@ function mountAISettings(root){
     }finally{
       buttons.forEach(b=>b.disabled=false);
       find("[data-action=remove]").disabled=!saved?.managed;
+      // Các ô bị khóa lúc chờ nên mất tiêu điểm. Chỉ trả lại nếu người dùng chưa chuyển sang chỗ khác.
+      if(panel.contains(pressed)&&document.activeElement===document.body)(pressed.disabled?find("[data-action=enable]"):pressed).focus();
     }
   }
   panel.querySelectorAll("button").forEach(b=>b.onclick=()=>act(b.dataset.action));

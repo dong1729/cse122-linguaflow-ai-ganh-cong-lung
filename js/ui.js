@@ -242,6 +242,7 @@ export function showFormError(form, message) {
 }
 export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi") {
   const dialog = $("#modal");
+  dialog.setAttribute("aria-label", title);
   $("#modal-body").innerHTML =
     `<div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" type="button" data-close aria-label="Đóng">×</button></div><form id="editor">${body}<p class="form-error" role="alert"></p><div class="modal-actions"><button class="btn" type="button" data-close>Hủy</button><button class="btn primary" type="submit">${esc(submitLabel)}</button></div></form>`;
   $$("[data-close]", dialog).forEach((b) => (b.onclick = () => dialog.close()));
@@ -249,23 +250,33 @@ export function showModal(title, body, onSubmit, submitLabel = "Lưu thay đổi
     event.preventDefault();
     const form = event.currentTarget,
       button = $("[type=submit]", form);
+    let failed;
     if(button.disabled)return;
     button.disabled = true;
+    button.textContent = "Đang xử lý…";
     try {
       await onSubmit(Object.fromEntries(new FormData(form)), form);
       dialog.close();
     } catch (error) {
+      failed = error;
       showFormError(form, error.message);
     } finally {
+      button.textContent = submitLabel;
       button.disabled = false;
     }
+    // Nút bị khóa lúc chờ nên mất tiêu điểm. Trả về ô sai nếu biết, không thì về nút.
+    if (failed) (form.elements[failed.field] || button).focus();
   };
   dialog.showModal();
 }
-export function confirmAction(title, description, action) {
+// Vẽ lại trang làm mất nút vừa bấm. Đóng hộp thoại xong thì đưa tiêu điểm về nút tương ứng.
+export function focusAfterClose(selector, fallback = "#search") {
+  $("#modal").addEventListener("close", () => ($(selector) || $(fallback))?.focus(), { once: true });
+}
+export function confirmAction(title, description, action, submitLabel) {
   showModal(title, `<p>${esc(description)}</p>`, async () => {
     await action();
-  });
+  }, submitLabel);
 }
 export function chart(logs) {
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -305,6 +316,13 @@ export function bindFilters(render) {
   ["#search", "#level-filter", "#status-filter"].forEach((s) => {
     const el = $(s);
     if (el) el.addEventListener(s === "#search" ? "input" : "change", render);
+  });
+}
+// Lưu rồi vẽ lại trang sẽ tạo ô lọc mới. Đọc giá trị trước khi vẽ lại để đặt lại sau đó.
+export const readFilters = (selectors) => selectors.map((s) => [s, $(s)?.value ?? ""]);
+export function applyFilters(saved = []) {
+  saved.forEach(([s, value]) => {
+    if ($(s)) $(s).value = value;
   });
 }
 export function searchable(text) {

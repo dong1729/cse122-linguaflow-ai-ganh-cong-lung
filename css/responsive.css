@@ -147,4 +147,30 @@ body :is(#app, #modal) .option {
     flex: none;
     white-space: nowrap;
   }
+
+/* Màn Người dùng: ở điện thoại mỗi tài khoản thành một khối, để nút thao tác không nằm ngoài màn hình. */
+@media (max-width: 640px) {
+  #app #users-table :is(table, tbody, td) { display: block; }
+  #app #users-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #app #users-table tr { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px 14px; padding: 16px 0; border-bottom: 1px solid var(--line, #dce5f5); }
+  #app #users-table td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  #app #users-table td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+}
+
+/* Màn Cấu hình: mã và trạng thái một hàng, nhãn một hàng, nơi dùng và thao tác một hàng. */
+@media (max-width: 640px) {
+  #app #config-table :is(table, tbody, td) { display: block; }
+  #app #config-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #app #config-table tr { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "code status" "label label" "refs actions"; align-items: center; gap: 10px 14px; padding: 16px 0; border-bottom: 1px solid var(--line, #dce5f5); }
+  #app #config-table td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  #app #config-table td:nth-child(1) { grid-area: code; }
+  #app #config-table td:nth-child(2) { grid-area: label; }
+  #app #config-table td:nth-child(3) { grid-area: status; }
+  #app #config-table td:nth-child(4) { grid-area: refs; }
+  #app #config-table td:nth-child(5) { grid-area: actions; }
+}
+
+/* Tổng quan: bảng học liệu bốn cột vừa màn hình điện thoại, không phải cuộn ngang. */
+@media (max-width: 480px) {
+  #app .dashboard-grid .table-wrap :is(th, td) { padding-inline: 5px; font-size: 12px; }
 }

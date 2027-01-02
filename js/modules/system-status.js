@@ -28,6 +28,9 @@ export function mountStatus(root){
       status.innerHTML=rows.map(([name,state,note])=>`<div class="task"><strong>${name}</strong><div>${esc(state)} · ${esc(note)}</div></div>`).join("");
       button.textContent="Kiểm tra lại";
     }catch(e){status.textContent=e.message;}
-    finally{button.disabled=false;}
+    finally{
+      button.disabled=false;
+      if(document.activeElement===document.body)button.focus();
+    }
   };
 }
