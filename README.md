@@ -33,7 +33,8 @@
 - [Kiểm thử và triển khai](#kiểm-thử-và-triển-khai)
 - [Phân công và quy trình đóng góp](#phân-công-và-quy-trình-đóng-góp)
 - [Biểu đồ commit của 3 thành viên](#biểu-đồ-commit-theo-ngày-của-3-thành-viên)
-- [Tài liệu & giới hạn](#tài-liệu-và-giới-hạn)
+- [Tài liệu và minh chứng](#tài-liệu-và-minh-chứng)
+- [Giới hạn và lưu ý khi đánh giá](#giới-hạn-và-lưu-ý-khi-đánh-giá)
 
 ## Tổng quan & chức năng
 
@@ -142,7 +143,7 @@ Sơ đồ và quy tắc dữ liệu chi tiết: [Kiến trúc](docs/architecture
 
 ## Tính năng AI (tùy chọn)
 
-Các chức năng AI đã được đưa vào nhánh tích hợp `dev` qua PR #42, nhưng **không đồng nghĩa đã phát hành trên `main` hay Render**. Đây là khả năng tùy chọn và phải xác minh cấu hình thực tế.
+Các chức năng AI được tích hợp qua [PR #42](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pull/42). Việc mã nguồn có tính năng AI **không đồng nghĩa bản Render đang chạy đã được cập nhật hoặc có khóa API**. AI là tùy chọn và chỉ hoạt động sau khi máy chủ triển khai đúng phiên bản, cấu hình khóa hợp lệ và người dùng đồng ý gửi nội dung.
 
 | Vai trò | Hỗ trợ AI | Quyền quyết định cuối cùng |
 |---|---|---|
@@ -168,7 +169,7 @@ Các chức năng AI đã được đưa vào nhánh tích hợp `dev` qua PR #4
 4. Thử media, microphone, phụ đề và AI live bằng tài khoản/khóa thử riêng nếu môi trường cho phép.
 5. Chỉ phát hành `dev → main` sau khi CI của đúng commit tích hợp đạt, reviewer xác nhận và smoke test xong.
 
-**Phân biệt trạng thái:** mã trong `dev` là bản tích hợp đang nghiệm thu; `main` là bản công bố ổn định hơn. GitHub Pages và Render có quy trình triển khai riêng, **không mặc định** cập nhật ngay khi một PR vào `dev`. Xem [các PR](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pulls) và [mốc commit](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/commits/main).
+**Phân biệt trạng thái:** `dev` là nhánh tích hợp và kiểm thử, `main` là nhánh phát hành qua pull request. GitHub Pages và Render có quy trình triển khai riêng, **không mặc định** đồng bộ cùng thời điểm với commit trên GitHub. Xem [các PR](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/pulls), [CI](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/actions) và [lịch sử main](https://github.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/commits/main) để biết tình trạng tại thời điểm kiểm tra.
 
 ## Phân công và quy trình đóng góp
 
@@ -179,7 +180,7 @@ Các chức năng AI đã được đưa vào nhánh tích hợp `dev` qua PR #4
 | **SV3 · Nguyễn Anh Dương** | [@duongdatvn8-cmd](https://github.com/duongdatvn8-cmd) | Phát triển và kiểm thử | Quản trị, điều hướng, giao diện dùng chung, AI |
 
 ```text
-dev → feature/<task> → commit → push → pull request vào dev
+tạo feature/<task> từ dev → commit → push → pull request vào dev
                                                ↓
                                     review + CI + sửa lỗi
                                                ↓
@@ -206,7 +207,7 @@ Ba bảng dưới đây thể hiện **commit thực tế của từng người 
 
 ![Biểu đồ commit theo ngày của Nguyễn Anh Dương](https://raw.githubusercontent.com/dong1729/cse122-linguaflow-ai-ganh-cong-lung/activity-graphs/assets/readme/contributions/sv3.svg)
 
-*GitHub Actions cập nhật biểu đồ hằng ngày lúc 08:30 (giờ Việt Nam) và cho phép cập nhật thủ công qua workflow [Update team contribution heatmaps](.github/workflows/contribution-heatmaps.yml). Ảnh chỉ hiển thị sau lần chạy workflow thành công đầu tiên trên `main`.*
+*Ba ảnh SVG đã được tạo thành công từ lịch sử Git trên nhánh `activity-graphs`. Workflow [Update team contribution heatmaps](.github/workflows/contribution-heatmaps.yml) cập nhật lúc 08:30 hằng ngày (giờ Việt Nam), hỗ trợ chạy thủ công và làm mới khi tài liệu/script thay đổi trên `dev` hoặc `main`. Thống kê có thể chậm hơn commit mới nhất đến lần chạy kế tiếp.*
 
 ## Tài liệu và minh chứng
 
