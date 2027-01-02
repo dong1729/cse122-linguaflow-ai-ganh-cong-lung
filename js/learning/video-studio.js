@@ -139,6 +139,8 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
       if(file.files[0]&&(!typed||typed===suggested))
         el("title").value=suggested=file.files[0].name.replace(/\.\w+$/,"").slice(0,120).trim();
     };
+    // Mở hộp chọn là bỏ tệp cũ, để sửa phụ đề rồi chọn lại cùng tệp vẫn được nạp.
+    el("sub").onclick=()=>{el("sub").value=""};
     el("sub").onchange=async()=>{
       const f=el("sub").files[0];
       if(!f)return;

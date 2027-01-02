@@ -91,7 +91,7 @@ LF.views.listening = (function () {
               <span class="pill pill-primary pill-sm">${esc(step.chip)}</span>
               <span class="tiny muted">${state.idx + 1} / ${total}</span>
             </div>
-            <p class="practice-instruction">${esc(step.instruction)}</p>
+            <p class="practice-instruction" ${state.checked ? "" : 'tabindex="-1" data-landing'}>${esc(step.instruction)}</p>
             ${audioHTML(step)}
             ${isMcq
               ? `<p class="pl-prompt">${esc(step.question)}</p>`
@@ -101,7 +101,7 @@ LF.views.listening = (function () {
             <div class="practice-foot">
               <button class="btn btn-ghost btn-sm" data-hint>${LF.icon("lightbulb")} Gợi ý</button>
               ${state.checked
-                ? `<button class="btn btn-primary" data-next>${state.idx + 1 >= total ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>`
+                ? `<button class="btn btn-primary" data-next data-landing>${state.idx + 1 >= total ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>`
                 : `<button class="btn btn-primary" data-check data-label="Kiểm tra">${LF.icon("check")} Kiểm tra</button>`}
             </div>
             ${state.hint ? `<p class="hint-box">${LF.icon("info")} ${esc(step.hint)}</p>` : ""}
@@ -174,7 +174,7 @@ LF.views.listening = (function () {
         <div class="result-card card">
           ${LF.ui.ring(pct, { size: 128, stroke: 10, label: `${state.correct}/${total}`, sub: "câu đúng" })}
           <span class="eyebrow mt-12"><span class="dot"></span>${state.saved?"Hoàn thành bài nghe":"Luyện với bản chữ"}</span>
-          <h2 class="display">${pct === 100 ? "Tuyệt vời — bạn nghe rất tốt!" : pct >= 66 ? "Bạn đã bắt được ý chính." : "Cần thêm một lượt luyện nữa."}</h2>
+          <h2 class="display" tabindex="-1" data-landing>${pct === 100 ? "Tuyệt vời — bạn nghe rất tốt!" : pct >= 66 ? "Bạn đã bắt được ý chính." : "Cần thêm một lượt luyện nữa."}</h2>
           <p class="muted small">${state.saved?"Đã ghi lượt nghe trên máy.":"Bạn cần nghe hết từng đoạn để ghi lượt nghe. Bạn vẫn có thể ôn các câu bên dưới."}</p>
           <div class="result-stats">
             <div><b>${state.correct}/${total}</b><span>câu đúng</span></div>
@@ -199,7 +199,7 @@ LF.views.listening = (function () {
   }
 
   function draw(root) {
-    root.innerHTML = state.phase === "result" ? resultHTML() : stepHTML();
+    LF.ui.keepFocus(root, () => { root.innerHTML = state.phase === "result" ? resultHTML() : stepHTML(); });
   }
 
   function finish(root) {

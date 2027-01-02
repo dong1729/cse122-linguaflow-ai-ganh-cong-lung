@@ -217,7 +217,12 @@ LF.views.onboarding = {
     };
 
     const draw = () => { save();
-      root.innerHTML = page();
+      LF.ui.keepFocus(root, () => {
+        root.innerHTML = page();
+        const title = root.querySelector(".ob-head h1");
+        title.tabIndex = -1;
+        title.setAttribute("data-landing", "");
+      });
       const input = root.querySelector("#obName");
       if (input) {
         input.addEventListener("input", () => {

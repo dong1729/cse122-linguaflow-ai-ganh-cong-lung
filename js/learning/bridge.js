@@ -115,7 +115,7 @@ function review(host,user,db){
     </section>`).join("");
   host.querySelectorAll("section").forEach((item,i)=>{
     const {answer,problem,key}=rows[i],msg=item.querySelector("[role=status]");
-    const norm=x=>x.trim().toLowerCase().replace(/\s+/g," ").replace(/[.!?]$/,"");
+    const norm=x=>x.toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g," ").replace(/[\s.!?]+$/,"").trim();
     item.querySelector("[data-lab=check]").onclick=()=>{
       const text=item.querySelector("input").value;
       if(!text.trim()){msg.textContent="Nhập câu trả lời trước khi đối chiếu.";return}

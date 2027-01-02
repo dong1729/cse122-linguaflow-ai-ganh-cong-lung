@@ -82,9 +82,12 @@ LF.util = (function () {
     };
     requestAnimationFrame(step);
   };
+  // Bàn phím điện thoại tự gõ dấu nháy cong: "I’d" phải khớp với "I'd".
+  const plainWords = (text) => String(text).toLowerCase().replace(/[‘’]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
   const similarity = (a, b) => {
-    const s1 = String(a).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
-    const s2 = String(b).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const s1 = plainWords(a);
+    const s2 = plainWords(b);
     if (!s1.length || !s2.length) return 0;
     const dp = Array.from({ length: s1.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= s2.length; j++) dp[0][j] = j;
@@ -103,7 +106,7 @@ LF.util = (function () {
   const XP_PER_LEVEL = 250;
   const levelFromXp = (xp) => Math.max(1, Math.floor(xp / XP_PER_LEVEL) + 1);
   const xpToNext = (xp) => XP_PER_LEVEL - (xp % XP_PER_LEVEL);
-  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
+  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, plainWords, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
 })();
 
 /* ================================= Store ================================= */
@@ -659,7 +662,9 @@ LF.ui = (function () {
       if (closed) return;
       closed = true;
       document.removeEventListener("keydown", onKey);
-      if (overlay.contains(document.activeElement) && opener?.isConnected) opener.focus({ preventScroll: true });
+      // Nút đã mở hộp thoại có thể bị vẽ lại; khi đó về phần đầu của màn mới.
+      const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector("[data-landing]");
+      if (overlay.contains(document.activeElement)) back?.focus({ preventScroll: true });
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
     };
@@ -690,6 +695,20 @@ LF.ui = (function () {
     const focusable = overlay.querySelector("button, input, textarea, a[href]");
     if (focusable) setTimeout(() => focusable.focus(), 40);
     return { close, root: overlay };
+  }
+
+  // Vẽ lại cả màn làm mất tiêu điểm bàn phím. Trả tiêu điểm về đúng nút vừa dùng;
+  // nếu nút đó không còn hoặc bị khóa thì về phần tử có data-landing.
+  function keepFocus(root, paint) {
+    const el = document.activeElement;
+    const inside = !!el && el !== root && root.contains(el);
+    const selector = !inside ? "" : el.id ? "#" + CSS.escape(el.id) : [...el.attributes]
+      .filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("");
+    paint();
+    if (!inside) return;
+    const same = selector && root.querySelector(selector);
+    const target = same && !same.disabled ? same : root.querySelector("[data-landing]");
+    target?.focus({ preventScroll: true });
   }
 
   function ring(pct, opts) {
@@ -852,7 +871,7 @@ LF.ui = (function () {
     } catch (e) {}
   }
 
-  return { avatar, toast, modal, ring, radar, busy, confetti, sfx, esc };
+  return { avatar, toast, modal, keepFocus, ring, radar, busy, confetti, sfx, esc };
 })();
 
 /* =============================== Speech ================================= */

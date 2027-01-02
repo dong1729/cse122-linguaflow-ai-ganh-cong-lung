@@ -71,7 +71,7 @@ LF.views.focus = (function () {
 
   function paint() {
     saveClock();
-    if (rootEl) rootEl.innerHTML = body();
+    if (rootEl) LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function clearTimer() {

@@ -98,6 +98,7 @@ export function lookupWord(word, db) {
     .toLowerCase()
     .trim()
     .replace(/\s+/g, " ")
+    .replace(/[‘’]/g, "'")
     .replace(/[^a-z '-]/g, "");
   const card = db?.flashcards.find((c) => c.word.toLowerCase() === key);
   if (card?.context_examples)

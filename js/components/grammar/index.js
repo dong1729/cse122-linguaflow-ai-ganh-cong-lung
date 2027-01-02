@@ -188,6 +188,9 @@ export async function mountGrammar({ user, api, cleanup }) {
       changed();
     } catch (err) {
       warn(err);
+    } finally {
+      // Bỏ tệp đã chọn, nếu không sửa tệp rồi chọn lại cùng tên sẽ không có gì xảy ra.
+      input.value = "";
     }
   };
   async function task(fn) {
