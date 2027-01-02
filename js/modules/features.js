@@ -48,6 +48,8 @@ async function render(d){
     $("#schedule").hidden=!scheduled()||removing;
     f.starts.required=f.ends.required=!$("#schedule").hidden;
     f.limit.closest("label").hidden=!["*","guest"].includes(scope);
+    // Ô đang ẩn mà sai giá trị sẽ chặn nút Lưu nhưng không hiện lỗi nào.
+    if(f.limit.closest("label").hidden&&!f.limit.checkValidity())f.limit.value=f.limit.max;
     $("#effect").textContent=(scope==="guest"?"Chỉ áp dụng cho khách. ":n+" học viên trong phạm vi. ")+
       (locked?groups[f.module.value][0]+" đang bị khóa toàn hệ thống. Cần mở lại ở * trước.":removing?
         (scheduled()?"Gỡ lịch tạm và giữ chính sách thường trực.":"Gỡ chính sách thường trực tại phạm vi này."):"Chính sách dự kiến · "+names[f.mode.value]);
@@ -63,7 +65,10 @@ async function render(d){
   }
   // Đang soạn chính sách mới thì gõ mã lớp không được xóa chế độ và thông báo đã nhập.
   f.scope.oninput=()=>find()||loaded?set():effect();
-  f.module.onchange=f.timed.onchange=set;set();
+  f.module.onchange=f.timed.onchange=set;
+  // Lưu xong vẫn ở đúng phạm vi và tính năng vừa sửa.
+  if(d){f.scope.value=d.scope;f.module.value=d.module;f.timed.checked=d.timed}
+  set();
   all.forEach((r,i)=>on('[data-row="'+i+'"]',()=>{f.scope.value=r.scope;f.module.value=r.module;f.timed.checked=!!r.starts;set();f.mode.focus()}));
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
   $("#search-rule").oninput=e=>{
@@ -74,11 +79,13 @@ async function render(d){
     $("#empty").hidden=count>0;
   };
   on("#settings",async el=>{
+    f.scope.value=f.scope.value.trim();
     const d=Object.fromEntries(new FormData(el));d.limit=Number(d.limit);d.timed=scheduled();d.rev=rev;
     if(d.timed&&d.mode!=="inherit"){
       d.starts=+new Date(d.starts);d.ends=+new Date(d.ends);
       if(d.ends<=d.starts||d.ends<=Date.now())throw Error("Chọn thời điểm kết thúc sau giờ bắt đầu và sau hiện tại.");
     }else{delete d.starts;delete d.ends}
+    if(d.mode==="inherit"&&!find())throw Error("Phạm vi này chưa có "+(d.timed?"lịch tạm":"chính sách thường trực")+" để gỡ.");
     if(["*","@students"].includes(d.scope)&&!confirm("Áp dụng thay đổi này cho "+total+" học viên"+(d.scope==="*"?" và khách":"")+"?"))return;
     if(d.timed&&find()&&!confirm(d.mode==="inherit"?"Gỡ lịch tạm này?":"Thay thế lịch hiện có?"))return;
     await render(d);

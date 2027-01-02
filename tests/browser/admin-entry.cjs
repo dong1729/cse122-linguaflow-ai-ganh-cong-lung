@@ -215,7 +215,8 @@ const load=file=>import(pathToFileURL(join(root,file)).href);
         await a.goto(url+'/pages/reader.html');
         await a.locator('#compose [name=code]').fill('bai-'+width);
         await a.locator('#compose [type=submit]').click();
-        await a.locator('[id^=edit0]').waitFor();
+        // Lần chạy thứ hai đã có sẵn #edit0, nên phải chờ đúng thông báo của lần lưu này.
+        await a.getByText('Đã lưu bản nháp.').waitFor();
         await a.locator('#compose [name=title]').fill('Tên chưa lưu');
         a.once('dialog',d=>d.dismiss());
         await a.locator('#edit0').click();
@@ -238,7 +239,7 @@ const load=file=>import(pathToFileURL(join(root,file)).href);
         await a.locator('#preview').click();
         await a.locator('#decide').click();
         await a.locator('#decision').waitFor({state:'detached'});
-        assert.match(await a.locator('#detail').innerText(),/Đã duyệt/);
+        await a.locator('#detail').filter({hasText:'Đã duyệt'}).waitFor();
       });
       await check('không có lỗi JavaScript trên trang',async()=>assert.deepEqual(errors,[]));
       await a.context().close();await t.context().close();

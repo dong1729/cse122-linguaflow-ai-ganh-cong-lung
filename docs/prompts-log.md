@@ -312,3 +312,11 @@
 - AI (Claude) — Đọc khu tự học của sinh viên và sửa lỗi trên nhánh `feature/sv2-luyen-tap-3012` nối tiếp PR 34, mỗi lỗi một commit. Nhóm lỗi chính: biểu đồ tuần dời sai chiều, thưởng tuần nhận lại mỗi ngày, mốc ngày theo múi giờ của máy, mất phần đã nhận giọng, nháp viết bị ghi đè, thông báo nêu số liệu mẫu, tên bộ thẻ bị dựng thành HTML. Ở danh mục bài học, xóa ô tìm bằng nút × nay bỏ luôn bộ lọc. Bản sửa đầu của biểu đồ tuần tính sai số ngày nghỉ, kịch bản trình duyệt phát hiện và đã sửa ở commit sau. Thêm `tests/browser/practice-tools.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `practice-tools.cjs` đạt 50/50 bước ở 390 và 1440 px với micro giả; 46 bước đầu đều hỏng trên dev cũ, 4 bước thêm sau chưa chạy trên dev cũ.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại với micro thật và giải thích được trước khi gộp.
+
+<a id="prompt-173"></a>
+## Prompt 173 · 31/12/2026 02:12 +0700 (ghi nhận) · Mốc 4 · Rà soát công cụ quản trị
+
+- Nguyên văn — "ccommit tiêp cho tk luuphu".
+- AI (Claude) — Ba màn Tổng quan, Người dùng, Cấu hình đã có PR 36, 37, 38 nên không làm trùng. Đọc sáu công cụ còn lại (Hồ sơ đầu vào, Điều hành, Xưởng Lumi, Biên tập bài đọc, Hướng dẫn Lumi, Nguồn học liệu) và sửa 18 lỗi trên nhánh `feature/sv2-cong-cu-quan-tri-3112` nối tiếp PR 35, mỗi lỗi một commit. Nhóm lỗi chính: mất ghi chú hoặc gói đang soạn mà không hỏi, lưu xong nhảy về mục đầu, nút Lưu bị chặn mà không báo lỗi, báo đã gỡ khi không có gì để gỡ, sao chép hỏng khi mở web qua http trong mạng lớp, mất tiêu điểm bàn phím. Biên tập bài đọc không sửa gì. Thêm `tests/browser/admin-tools.cjs` và sửa hai bước chờ sai trong `admin-entry.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `admin-tools.cjs` đạt 28/28 bước ở 390 và 1440 px với máy chủ và dữ liệu tạm; trên bản trước khi sửa thì 26 bước hỏng (bước gộp nhiều lỗi dừng ở lỗi đầu tiên). `admin-entry.cjs` trước đó lúc đạt lúc hỏng, sau khi sửa đạt 6/6 lần chạy; `teacher-edits.cjs` đạt.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Sao chép qua http được thử bằng cách tắt bộ nhớ tạm của trình duyệt, chưa thử trên máy khác trong mạng lớp.

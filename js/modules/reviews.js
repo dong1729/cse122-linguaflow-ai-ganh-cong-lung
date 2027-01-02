@@ -9,6 +9,10 @@ const plain=s=>String(s).trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu
 const date=v=>new Date(v).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
 const local=v=>new Date(Date.parse(v)+7*3600000).toISOString().slice(0,10);
 const mail=a=>esc(mailNames[a.mail?.state]||"Chưa có thư");
+// Ghi chú và lời nhắn chỉ nằm trên biểu mẫu, nên hỏi trước khi vẽ lại hồ sơ.
+const typed=()=>["note","message"].some(name=>$("#decision")?.elements[name].value.trim());
+const leave=()=>!typed()||confirm("Ghi chú hoặc lời nhắn chưa gửi. Bỏ nội dung đã nhập?");
+window.addEventListener("beforeunload",e=>{if(typed()){e.preventDefault();e.returnValue=true}});
 async function load(id){
   data=await api("reviews");
   $("#back").href=(data.admin?"admin":"teacher")+"-dashboard.html";
@@ -21,7 +25,7 @@ async function load(id){
     <section class="split"><div class="stack panel">
       <form id="filters"><label>Tìm theo tên, email, mã hoặc lớp<input name="find" type="search" value="${esc(filter.find)}"></label>
       <select aria-label="Trạng thái" name="state">${options([["","Mọi trạng thái"],...Object.entries(stateNames)],filter.state)}</select>
-      <details><summary>Lọc thêm</summary>
+      <details ${filter.level||filter.after||filter.hours||filter.teacher?"open":""}><summary>Lọc thêm</summary>
         <label>Trình độ<select name="level">${options([["","Tất cả"],...levels],filter.level)}</select></label>
         <label>Gửi từ ngày<input type="date" name="after" value="${esc(filter.after)}"></label>
         <label>Số giờ chờ tối thiểu<input type="number" name="hours" min="0" value="${esc(filter.hours)}"></label>
@@ -41,9 +45,9 @@ async function load(id){
       if(e.target.open)renderMap(panel,report);
     }catch(err){panel.textContent=err.message}
   };
-  on("#reload",()=>load(current));
-  on("#grant",async form=>{await api("reviews/grant",{teacher:Number(form.elements.teacher.value),classId:form.elements.classId.value});await load()});
-  data.grants.forEach((g,i)=>on('[data-revoke="'+i+'"]',async()=>{await api("reviews/grant",{...g,remove:true});await load()}));
+  on("#reload",()=>leave()&&load(current));
+  on("#grant",async form=>{if(!leave())return;await api("reviews/grant",{teacher:Number(form.elements.teacher.value),classId:form.elements.classId.value});await load(current)});
+  data.grants.forEach((g,i)=>on('[data-revoke="'+i+'"]',async()=>{if(!leave())return;await api("reviews/grant",{...g,remove:true});await load(current)}));
   $("#filters").oninput=list;
   $("#filters").onsubmit=e=>e.preventDefault();
   list();
@@ -56,7 +60,7 @@ function list(){
     (!filter.hours||Date.now()-Date.parse(r.created)>=Number(filter.hours)*3600000)&&(!filter.teacher||Number(filter.teacher)===(r.reviewer||0)));
   $("#rows").innerHTML=rows.map(r=>`<button data-file="${r.id}" aria-current="${current===r.id}"><b>${esc(r.name)} · ${r.level}</b>
     <br>${stateNames[r.state]} · ${esc(r.classId||"Chưa phân lớp")}<br><small>${esc(r.email)} · ${esc(r.phone)}<br>${date(r.created)}</small></button>`).join("")||"<p>Không có hồ sơ phù hợp.</p>";
-  rows.forEach(r=>on('[data-file="'+r.id+'"]',()=>detail(r.id)));
+  rows.forEach(r=>on('[data-file="'+r.id+'"]',()=>leave()&&detail(r.id)));
 }
 async function detail(id){
   const a=await api("reviews?id="+id);
@@ -87,7 +91,7 @@ async function detail(id){
     await api("reviews/"+id+"/decision",{...extra,action,expectedRevision:a.revision,requestId:key});
     await load(id);
   }
-  on("#assign",f=>decide("assign",{teacher:Number(f.elements.teacher.value)||null,classId:f.elements.classId.value}));
+  on("#assign",f=>leave()&&decide("assign",{teacher:Number(f.elements.teacher.value)||null,classId:f.elements.classId.value}));
   on("#reopen",()=>decide("reopen"));
   const form=$("#decision");
   if(!form)return;
