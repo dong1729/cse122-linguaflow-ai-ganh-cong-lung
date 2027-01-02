@@ -1,3 +1,5 @@
+import {aiUsage} from "./ai-usage.js";
+import {aiStore} from "./ai-store.js";
 import {reader} from "./reader.js";
 import {admissionStats} from "./admission-stats.js";
 import {packages} from "./packages.js";
@@ -204,6 +206,7 @@ export function sharedStore(dir) {
     preferences: prefs,
     courses: coursework(db),
     curriculum: grammarCMS(db),
+    aiUsage: aiUsage(db),aiStore: aiStore(db),audit,
     exams: exams(db),
     create,
     saveAccount,

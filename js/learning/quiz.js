@@ -1,5 +1,7 @@
 import { dayKey } from "../domain/week.js";
 import {coachPanel} from "../services/coach.js";
+import {sharedBackend} from "../services/shared-backend.js";
+import {mountMistakePractice} from "./mistake-practice.js";
 import {
   $,
   $$,
@@ -94,7 +96,7 @@ export function quizzes({ api, user, cleanup }) {
       <option value="USSH – ĐHQGHN">ĐH KHXH và Nhân văn · ĐHQGHN</option>
     </select><input id="quiz-search" aria-label="Tìm đề" placeholder="Tìm đề…"><select id="quiz-level" aria-label="Cấp độ đề"><option value="">Tất cả cấp độ</option>${options(LEVELS)}</select></div>
     <p class="exam-note small muted">Đề theo trường là bài đọc VSTEP rút gọn do LinguaFlow soạn, mỗi đề 5 câu. Điểm /10 chỉ dùng để luyện tập. Tham khảo định dạng của <a href="https://daotao.ulis.vnu.edu.vn/files/uploads/2023/08/Q%C4%90-1748-ban-h%C3%A0nh-H%C6%B0%E1%BB%9Bng-d%E1%BA%ABn-h%E1%BB%8Dc-ngo%E1%BA%A1i-ng%E1%BB%AF-kh%C3%B4ng-chuy%C3%AAn-t%E1%BA%A1i-%C4%90HNN-%C4%90HQGHN-2082023.pdf#page=12" target="_blank" rel="noopener">ULIS</a> và <a href="https://ussh.vnu.edu.vn/uploads/ussh/dao-tao/2023_03/1011.pdf#page=10" target="_blank" rel="noopener">USSH</a>.</p>
-    <div class="exam-grid" id="quiz-list"></div></div>
+    <div id="quiz-mistakes" class="mb"></div><div class="exam-grid" id="quiz-list"></div></div>
     <section class="card mt" id="quiz-work" hidden></section>`;
 
   const draftKeyOf = (quiz) =>
@@ -117,6 +119,7 @@ export function quizzes({ api, user, cleanup }) {
     track(null);
     showWork(false);
     list();
+    void refreshPractice?.();
     scrollTo(0, 0);
   }
 
@@ -337,6 +340,7 @@ export function quizzes({ api, user, cleanup }) {
     scrollTo(0, 0);
   }
 
+  const refreshPractice=sharedBackend?mountMistakePractice($("#quiz-mistakes")):null;
   $("#quiz-school").onchange = list;
   $("#quiz-search").oninput = list;
   $("#quiz-level").onchange = list;

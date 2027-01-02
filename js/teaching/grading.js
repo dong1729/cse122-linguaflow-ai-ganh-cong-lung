@@ -20,6 +20,8 @@ import { SKILLS, studentName } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
 import { isLate } from "../domain/assessment.js";
 import { mountAI } from "../components/ai-panel.js";
+import { mountRubric } from "./rubric.js";
+import { sharedBackend } from "../services/shared-backend.js";
 import {recordingBox} from "../components/recording.js";
 import { mountPlayer } from "../components/player.js";
 export function teacherGrading({ api, user, cleanup }) {
@@ -97,7 +99,7 @@ export function teacherGrading({ api, user, cleanup }) {
       ${(sub.earlier||[]).map(x=>`<p>Lần ${Number(x.attempt)} · ${when(x.submittedAt)} · ${Number(x.chars)} ký tự</p>`).join("")}</details>
       <p class="small">Lần nộp ${Number(sub.attempt)||1} · ${when(sub.submittedAt)}</p>
       <div class="reader-box" id="grade-passage">${esc(sub.text) || "Không có nội dung văn bản/kịch bản."}</div><button id="grade-quote" type="button" class="btn">Trích đoạn đã chọn để nhận xét</button>
-      ${a.type === "speaking" ? sub.audioMeta?.fileId ? recordingBox(sub.audioMeta,true) : `<p class="note">${esc(sub.audioMeta?.name || sub.fileName || "Chưa có audio metadata")} · Bản phát dưới đây đọc kịch bản bằng giọng máy, không phải bản thu của sinh viên.</p><div id="grading-player"></div>` : ""}<p class="small muted mt">Từ khóa: ${esc(a.keywords.join(", ") || "Không bắt buộc")} · Mục tiêu ${a.targetWords} từ</p><div id="grading-ai"></div><hr class="divider"><form id="grading-form">${field("score", "Điểm chính thức (0–10)", sub.score ?? "", "number", 'required min="0" max="10" step="0.1"')}${textarea("feedback", "Phản hồi công bố cho sinh viên", sub.feedback, 'required minlength="10" maxlength="3000"')}${sub.status==="graded"?textarea("reason","Lý do chỉnh sửa (người học sẽ thấy)","","required maxlength=500"):""}<p class="form-error" role="alert"></p><button class="btn primary" type="submit">Công bố điểm & phản hồi</button></form>`;
+      ${a.type === "speaking" ? sub.audioMeta?.fileId ? recordingBox(sub.audioMeta,true) : `<p class="note">${esc(sub.audioMeta?.name || sub.fileName || "Chưa có audio metadata")} · Bản phát dưới đây đọc kịch bản bằng giọng máy, không phải bản thu của sinh viên.</p><div id="grading-player"></div>` : ""}<p class="small muted mt">Từ khóa: ${esc(a.keywords.join(", ") || "Không bắt buộc")} · Mục tiêu ${a.targetWords} từ</p><div id="rubric-ai"></div><div id="grading-ai"></div><hr class="divider"><form id="grading-form">${field("score", "Điểm chính thức (0–10)", sub.score ?? "", "number", 'required min="0" max="10" step="0.1"')}${textarea("feedback", "Phản hồi công bố cho sinh viên", sub.feedback, 'required minlength="10" maxlength="3000"')}${sub.status==="graded"?textarea("reason","Lý do chỉnh sửa (người học sẽ thấy)","","required maxlength=500"):""}<p class="form-error" role="alert"></p><button class="btn primary" type="submit">Công bố điểm & phản hồi</button></form>`;
     if (a.type === "speaking"&&!sub.audioMeta?.fileId)
       player = mountPlayer($("#grading-player"), {
         text: sub.text || "No transcript available.",
@@ -147,6 +149,12 @@ export function teacherGrading({ api, user, cleanup }) {
       if(f.value.length+patch.length>3000)return toast("Phản hồi tối đa 3.000 ký tự.");
       f.value+=patch;f.focus();form.oninput();quote="";
     };
+    if(sharedBackend&&sub.text?.trim())mountRubric($("#rubric-ai"),{submissionId:id,apply:({score,feedback})=>{
+      if((form.elements.score.value||form.elements.feedback.value)&&!confirm("Thay điểm và phản hồi đang có trong phiếu chấm?"))return;
+      form.elements.score.value=score;form.elements.feedback.value=feedback;form.oninput();
+      form.elements.score.focus();
+      toast("Đã đưa gợi ý vào phiếu chấm. Chưa công bố.");
+    }});
     mountAI($("#grading-ai"), {
       remote:input=>({name:"review",text:JSON.stringify({instructions:a.description,text:input.text}),
         apply:r=>({feedback:r.feedback})}),
