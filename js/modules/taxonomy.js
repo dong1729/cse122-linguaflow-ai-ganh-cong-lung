@@ -1,6 +1,9 @@
 import {$,$$,badge,bindFilters,confirmAction,showEmpty,esc,field,heading,matches,select,showModal,textarea,toast,toolbar} from "../ui.js";
 import {byOrder,coreCode,references,validateCategory} from "../domain/taxonomy.js";
+import {applyFilters,focusAfterClose,readFilters} from "../ui.js";
 
+// Bộ lọc đang dùng, chỉ giữ qua một lần lưu.
+let keptFilters = [];
 export function mountTaxonomy(root,{db,api,refresh}) {
   const topics=new URLSearchParams(location.search).get("tab")==="topics";
   const tab=topics?"topics":"config", rows=[...db[tab]].sort(byOrder);
@@ -17,7 +20,10 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     validateCategory(tab,rows,row.id?row:null,body);
     await api.save(tab,body);
     toast("Đã lưu danh mục.");
+    // Mục mới có thể không khớp bộ lọc, nên chỉ giữ bộ lọc khi sửa mục đã có.
+    if(row.id) keptFilters=readFilters(["#search","#level-filter","#status-filter"]);
     await refresh();
+    if(row.id) focusAfterClose(`#config-table [data-edit="${row.id}"]`);
   }
   function edit(row={}) {
     const code=topics ? field("name","Tên chủ đề",row.name,"text",'required maxlength="80"')+select("level","Cấp độ trong lớp",["A2","B1","B2","C1"],row.level)
@@ -42,6 +48,7 @@ export function mountTaxonomy(root,{db,api,refresh}) {
   }
   function list() {
     const visible=rows.filter(r=>matches(r,[r.name,r.description,r.id].join(" ")));
+    $("#config-count").textContent=visible.length+"/"+rows.length+" mục";
     $("#config-table").innerHTML=visible.length?`<table><thead><tr><th>Mã · Thứ tự</th><th>Nhãn</th><th>Trạng thái</th><th>Đang dùng</th><th>Thao tác</th></tr></thead>
       <tbody>${visible.map(r=>`<tr data-code="${r.id}"><td><strong>${topics?"#"+r.id:esc(r.name)}</strong><small>Thứ tự ${r.order??r.id}</small></td>
       <td>${esc(label(r))}<small>${esc(r.level||groups.find(g=>g.id===r.category)?.name)} · v${r.revision||0}</small></td><td>${badge(r.status)}</td>
@@ -53,14 +60,20 @@ export function mountTaxonomy(root,{db,api,refresh}) {
     $$("[data-code]",$("#config-table")).forEach(line=>{
       const row=rows.find(r=>r.id===Number(line.dataset.code)), refs=usage.get(row.id);
       $("[data-edit]",line).onclick=()=>edit(row);
-      $("[data-refs]",line).onclick=()=>showModal("Nơi sử dụng · "+row.name,refs.length?`<ul>${refs.map(ref=>`<li>${esc(ref.label)} #${ref.id} · ${esc(ref.title)}</li>`).join("")}</ul>`:"<p>Chưa có học liệu liên kết.</p>",()=>{},"Đóng");
+      $("[data-refs]",line).onclick=()=>{showModal("Nơi sử dụng · "+row.name,refs.length?`<ul>${refs.map(ref=>`<li>${esc(ref.label)} #${ref.id} · ${esc(ref.title)}</li>`).join("")}</ul>`:"<p>Chưa có học liệu liên kết.</p>",()=>{},"Đóng");
+        $("#modal .modal-actions [data-close]").remove();};
       const button=$("[data-store]",line);
       if(button) button.onclick=()=>confirmAction(button.textContent+" · "+row.name,
         `${refs.length} liên kết được giữ nguyên. ${row.status==="active"?"Ẩn khỏi danh sách lựa chọn mới.":"Cho phép lựa chọn lại."}`,
-        ()=>save(row,{status:row.status==="active"?"archived":"active"}));
+        ()=>save(row,{status:row.status==="active"?"archived":"active"}),button.textContent);
     });
   }
+  $("#config-table").insertAdjacentHTML("beforebegin",'<p id="config-count" class="small" role="status"></p>');
+  $(".tabs .active",root).setAttribute("aria-current","page");
   $("#create").onclick=()=>edit();
+  $("#search").placeholder=topics?"Tìm theo tên, mô tả hoặc mã số…":"Tìm theo mã hoặc nhãn…";
   bindFilters(list);
+  applyFilters(keptFilters);
+  keptFilters=[];
   list();
 }

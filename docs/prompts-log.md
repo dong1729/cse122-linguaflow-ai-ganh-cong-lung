@@ -336,3 +336,27 @@
 - AI (Claude) — Tìm và sửa lỗi trên nhánh `feature/sv2-ra-soat-0101` nối tiếp PR 40, 30 commit sửa lỗi và kiểm thử, không thêm tính năng. Nhóm lỗi chính: khu tự học làm mất tiêu điểm bàn phím sau mỗi thao tác; câu trả lời đúng bị chấm sai vì dấu nháy cong hoặc khoảng trắng trước dấu chấm; hết giờ kiểm tra đầu vào khi đang hỏi thoát thì dễ mất kết quả; trắc nghiệm thẻ từ có thể thiếu hoặc trùng đáp án; bộ thẻ mới không đúng bốn từ đã hiện; nút Phát kẹt ở audio dự phòng; chọn lại cùng một tệp không được nạp.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 341/341. Kịch bản mới `tests/browser/keyboard-focus.cjs` đạt 11/11 phần; 8 phần viết đầu tiên khi chạy trên bản trước khi sửa đều không đạt. Các kịch bản `member-core`, `practice-tools`, `student-flow`, `study-review`, `long-content`, `teacher-edits`, `sample-content`, `grammar-cms` đều đạt. Chưa thử trên trình duyệt: bảng so sánh cài đặt hai thiết bị, nạp lại tệp JSON ngữ pháp và tệp phụ đề, ôn lỗi quiz với dấu nháy cong.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp, nhất là các phần chưa thử trên trình duyệt ở trên.
+
+<a id="prompt-173-sv3"></a>
+## Prompt 173-SV3 · 31/12/2026 00:50 +0700 (ghi nhận) · Mốc 4 · Quản trị: bộ lọc, xác nhận và bảng trên điện thoại
+
+- Nguyên văn — "làm theo" kèm hướng dẫn GitHub và VS Code cho SV3, sau đó "commit được càng nhiều càng tốt".
+- AI (Claude) — Chạy bản máy chủ, thử A01, A02, A03, tái hiện từng lỗi rồi sửa, mỗi lỗi một commit: lưu xong mất bộ lọc ở Người dùng và Cấu hình; chuyển trang mất tiêu điểm bàn phím; nút xác nhận chỉ ghi "Lưu thay đổi"; lỗi danh mục không nêu ô sai; lưu danh mục xóa thông báo đang soạn; lịch sử tài khoản không ghi tên và nằm ngoài tầm nhìn; nút thao tác nằm ngoài màn hình ở 390 px. Thêm `tests/taxonomy-messages.test.mjs` và `tests/browser/admin-screens.cjs`.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Thử giữ thông báo đang soạn bằng tay trên bản máy chủ, chưa có kiểm thử tự động.
+- Nhóm kiểm chứng — SV3 tự lặp lại, đọc và giải thích được từng commit. SV1 review trước khi gộp. Số 171 và 172 đã dùng ở nhánh của SV2.
+
+<a id="prompt-174-sv3"></a>
+## Prompt 174-SV3 · 31/12/2026 01:05 +0700 (ghi nhận) · Mốc 4 · Quản trị: đợt cải tiến thứ hai
+
+- Nguyên văn — "trên 60 commit nhé". Chỉ commit thay đổi có nội dung, không tạo commit rỗng để đủ số.
+- AI (Claude) — Rà lại Tổng quan, Người dùng và Cấu hình: hộp thoại có tên và báo đang xử lý; lưu xong tiêu điểm về đúng dòng; tài khoản mới đứng đầu danh sách; xem được mật khẩu tạm; Tổng quan dẫn tới đúng nhóm vai trò; chi tiết số liệu ghi tên học viên và bài; hỏi lại khi rời trang có thông báo chưa lưu; đếm mục khi lọc.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Mật khẩu tạm, phím Enter ở ô khóa API và câu hỏi khi rời trang được thử trên bản máy chủ, chưa có kiểm thử tự động.
+- Nhóm kiểm chứng — SV3 đọc, tự thử và giải thích được từng commit. SV1 review trước khi gộp.
+
+<a id="prompt-175-sv3"></a>
+## Prompt 175-SV3 · 31/12/2026 01:55 +0700 (ghi nhận) · Mốc 4 · Quản trị: tách quy tắc, sửa tiêu điểm và kiểm thử trên máy chủ
+
+- Nguyên văn — "thế thêm cho tôi pull requests và commit nốt đi".
+- AI (Claude) — Tách quy tắc tài khoản, chia trang và số liệu Tổng quan khỏi giao diện để kiểm thử được. Sửa lỗi tái hiện được: mất tiêu điểm sau khi lưu lỗi, lưu thông báo, dùng Trợ lý AI và kiểm tra máy chủ; đổi kỳ làm đóng mục đang xem; bản mẫu đếm 0 flashcard hoạt động; email thiếu tên miền chỉ báo lỗi chung. Thêm mật khẩu tạm ngẫu nhiên, bỏ thay đổi và đếm ký tự thông báo, số tài khoản đang khóa. Thêm `tests/browser/admin-server.cjs` cho bốn phần ở Prompt 174 còn thiếu kiểm thử tự động.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 328/328. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. `admin-server.cjs` đạt ở 1440 px.
+- Nhóm kiểm chứng — SV3 thử theo `docs/admin-manual-check.md`, đọc và giải thích được từng commit. SV1 review trước khi gộp.

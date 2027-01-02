@@ -116,3 +116,9 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [174](prompts-log.md#prompt-174) · 31/12/2026 07:13 +0700 · Claude rà soát qua đêm 44 đợt, 159 commit sửa lỗi và kiểm thử, `npm test` đạt 340/340. Nhóm cần tự đọc và thử lại trước khi gộp.
 
 - [175](prompts-log.md#prompt-175) · 01/01/2027 23:27 +0700 · Claude sửa lỗi khu tự học, 30 commit kèm kịch bản bàn phím, `npm test` đạt 341/341. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [173-SV3](prompts-log.md#prompt-173-sv3) · 31/12/2026 00:50 +0700 · Claude tái hiện và sửa lỗi ở màn Người dùng và Cấu hình, mỗi lỗi một commit kèm kiểm thử. SV3 cần tự thử lại và giải thích trước khi gộp.
+
+- [174-SV3](prompts-log.md#prompt-174-sv3) · 31/12/2026 01:05 +0700 · Claude cải tiến thêm ba màn quản trị, mỗi việc một commit, mở rộng kiểm thử trình duyệt. SV3 cần tự thử lại và giải thích trước khi gộp.
+
+- [175-SV3](prompts-log.md#prompt-175-sv3) · 31/12/2026 01:55 +0700 · Claude tách quy tắc quản trị khỏi giao diện, sửa lỗi tiêu điểm và số liệu, thêm kiểm thử trên máy chủ thật. SV3 cần tự thử lại và giải thích trước khi gộp.
