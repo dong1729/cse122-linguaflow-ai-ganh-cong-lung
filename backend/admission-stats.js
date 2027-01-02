@@ -14,7 +14,7 @@ export function admissionStats(db,user,params){
   const stage=Number(params.get("stage")??0),page=Number(params.get("page")??1);
   if(lo>=hi||!Number.isInteger(stage)||stage<0||stage>5||!Number.isSafeInteger(page)||page<1||page>100000)invalid();
   const cohort=`WITH cohort AS (
-    SELECT p.created,p.rowid seq,a.id application,e.class_id classId,
+    SELECT p.created,p.rowid seq,a.id application,COALESCE(e.class_id,NULLIF(a.class_id,'')) classId,
       CASE WHEN p.submitted IS NULL THEN 0
       WHEN a.id IS NULL THEN 1
       WHEN e.account IS NULL THEN 2

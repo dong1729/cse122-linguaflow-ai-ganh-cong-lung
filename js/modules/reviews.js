@@ -1,5 +1,6 @@
 import {api,esc,$,show,on,problem,stateNames,mailNames,score,labels} from "./entry-ui.js";
 import {course as lessons} from "../domain/grammar-course.js";
+import {auditLabel} from "../domain/audit-labels.js";
 const options=(rows,selected)=>rows.map(([k,v])=>`<option value="${esc(k)}" ${String(k)===String(selected)?"selected":""}>${esc(v)}</option>`).join("");
 const levels=["A1","A2","B1","B2","C1","C2"].map(l=>[l,l]);
 let data,filter={find:new URLSearchParams(location.search).get("application")||""},current,session;
@@ -79,7 +80,7 @@ async function detail(id){
     </form>`:""}
     ${a.enrollment?`<p>Lớp ${esc(a.enrollment.classId)} · ${a.enrollment.level} · ${date(a.enrollment.startAt)}</p>`:""}
     ${a.state==="rejected"&&data.admin?'<button id="reopen">Mở lại hồ sơ</button>':""}
-    <details><summary>Lịch sử · ${a.history.length} thay đổi</summary>${a.history.map(h=>`<p>${date(h.at)} · ${esc(h.action)} · ${h.actor||"Học viên"}<br>${esc(h.note)} ${esc(h.message)}</p>`).join("")}</details>`;
+    <details><summary>Lịch sử · ${a.history.length} thay đổi</summary>${a.history.map(h=>`<p>${date(h.at)} · ${esc(auditLabel("admission."+h.action))} · ${h.actor?esc(h.actorName||"Tài khoản #"+h.actor):"Học viên"}<br>${esc(h.note)} ${esc(h.message)}</p>`).join("")}</details>`;
   if(innerWidth<=760)host.focus();
   let key=crypto.randomUUID();
   async function decide(action,extra={}){
@@ -99,8 +100,23 @@ async function detail(id){
     $("#fields").hidden=action!=="changes";
     $("#public").hidden=action==="approve";
   };
+  // Kiểm tra trước những gì máy chủ bắt buộc, để không mở bản xem trước trống rồi mới báo lỗi.
+  function missing(d){
+    if(d.action==="approve"&&!d.classId.trim())
+      return [data.admin?"classId":"action",data.admin?"Hãy nhập mã lớp.":"Hồ sơ chưa có lớp. Nhờ quản trị viên phân công lớp trước khi duyệt."];
+    if(d.action==="approve"&&d.level!==a.result.level&&!d.note.trim())return ["note","Ghi lý do điều chỉnh trình độ vào ghi chú nội bộ."];
+    if(d.action==="reject"&&!d.note.trim())return ["note","Ghi lý do không cấp vào ghi chú nội bộ."];
+    if(d.action==="changes"&&!form.querySelector("[name=fields]:checked"))return ["action","Chọn ít nhất một trường cần học viên sửa."];
+    if(d.action!=="approve"&&!d.message.trim())return ["message","Viết lời nhắn gửi học viên."];
+  }
   on("#preview",()=>{
-    const d=read();
+    const d=read(),gap=missing(d);
+    if(gap){
+      $("#confirmation").hidden=true;
+      form.elements[gap[0]].focus();
+      $("#problem").textContent=gap[1];
+      return;
+    }
     $("#summary").textContent=d.action==="approve"?
       `Gửi tới ${a.email} · LinguaFlow đã duyệt tài khoản học của bạn. Lớp ${d.classId||"(chưa chọn)"} · ${d.level} · Quyền học viên sau khi kích hoạt. Bài đầu tiên là Lumi ở thư viện. Liên kết dùng một lần trong 24 giờ.`:d.message;
     $("#confirmation").hidden=false;
@@ -110,8 +126,8 @@ async function detail(id){
     return decide(read().action,{...read(),fields:new FormData(form).getAll("fields")});
   });
 }
-load().catch(problem);
-
+// Liên kết "Xem hồ sơ" ở trang Điều hành mang theo mã, mở luôn hồ sơ đó.
+load(filter.find||undefined).catch(problem);
 
 function renderMap(panel,{groups,minimum}){
   const labels={low:"Dưới 25%",medium:"25 đến dưới 50%",high:"Từ 50%",null:"Chưa đủ mẫu"};

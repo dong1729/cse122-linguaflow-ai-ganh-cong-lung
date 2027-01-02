@@ -1,6 +1,6 @@
 import {request,sharedBackend} from "../services/shared-backend.js";
 import {pageGroup} from "../domain/trial.js";
-import {esc} from "../ui.js";
+import {esc,toast} from "../ui.js";
 
 import {guides} from "../domain/tour-content.js";
 const slug=link=>link.pathname.split("/").pop().replace(/^student-|\.[^.]+$/g,"");
@@ -31,6 +31,11 @@ export async function guide(page,features,user,member){
   if(member&&!member.main.isConnected)return;
   const edition=state.editions?.[path];
   const save=async (page,phase,idx=0,extra={})=>state=await tours({page,state:phase,step:idx,version:page===path&&edition?edition.version:1,...extra});
+  // Mất kết nối vẫn phải đóng được hộp hướng dẫn. Chưa lưu thì lần mở trang sau sẽ hỏi lại.
+  const keep=async(...args)=>{
+    try{await save(...args);return true}
+    catch{(member?window.LF.ui.toast:toast)("Chưa lưu được lựa chọn hướng dẫn. Trang sẽ hỏi lại lần sau.");return false}
+  };
   const button=document.createElement("button");
   button.className="btn sm";button.textContent="?";button.title="Hướng dẫn cùng Lumi";
   button.setAttribute("aria-label",button.title);
@@ -54,7 +59,7 @@ export async function guide(page,features,user,member){
   function pop(content){
     close();dialog=document.createElement("dialog");dialog.className="lf-guide";
     dialog.setAttribute("aria-label","Hướng dẫn cùng Lumi");dialog.innerHTML=content;document.body.append(dialog);
-    dialog.oncancel=e=>{e.preventDefault();save(path,"skipped",step);close()};
+    dialog.oncancel=e=>{e.preventDefault();keep(path,"skipped",step);close()};
     dialog.showModal();
   }
   async function run(i){
@@ -82,12 +87,12 @@ export async function guide(page,features,user,member){
       window.removeEventListener("resize",place);current.remove();
       if(current===dialog)el.classList.remove("lf-highlight");
     };
-    const finish=async phase=>{await save(path,phase,step);close();el.focus?.({preventScroll:true})};
+    const finish=async phase=>{await keep(path,phase,step);close();el.focus?.({preventScroll:true})};
     dialog.querySelector("#next").onclick=()=>last?finish("done"):run(step+1);
     dialog.querySelector("#prev").onclick=()=>run(step-1);
     dialog.querySelector("#skip").onclick=()=>finish("skipped");
-    dialog.querySelector("#off").onclick=async()=>{await save("all","off");close()};
-    await save(path,"active",step);
+    dialog.querySelector("#off").onclick=async()=>{await keep("all","off");close()};
+    await keep(path,"active",step);
   }
   button.onclick=()=>run(0);
   if(member&&new URLSearchParams(location.hash.split("?")[1]).has("guide")){
@@ -114,8 +119,8 @@ export async function guide(page,features,user,member){
       <div class="row"><button id="tour" class="btn primary">Khám phá cùng Lumi</button><button id="free" class="btn">Tự khám phá</button></div>`);
     dialog.oncancel=e=>{e.preventDefault();dialog.querySelector("#free").click()};
     for(const key of ["tour","free"])dialog.querySelector("#"+key).onclick=async()=>{
-      if(state.canImport)await save("all","active",0,{import:dialog.querySelector("#carry").checked?"yes":"no"});
-      await save("all",key==="free"?"off":"active");
+      if(!state.canImport||await keep("all","active",0,{import:dialog.querySelector("#carry").checked?"yes":"no"}))
+        await keep("all",key==="free"?"off":"active");
       close();showImports();if(key==="tour")run(0);
     };
   }else if(pref.state!=="off"&&edition?.trigger!=="manual"&&(!seen||seen.state==="active")){

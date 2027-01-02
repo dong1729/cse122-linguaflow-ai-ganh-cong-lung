@@ -5,6 +5,10 @@ $("#back").href="features.html";$("#back").textContent="Điều hành";
 const json=o=>JSON.stringify(o,null,2);
 const call=(action,data)=>api("admin/packages/"+action,data);
 let timer,revision=0,preview,history=[];
+function parse(text){
+  try{return JSON.parse(text)}
+  catch{throw Error("JSON chưa đúng cú pháp. Kiểm tra dấu ngoặc, dấu phẩy và dấu nháy kép, không dán kèm Markdown.")}
+}
 function draw(){
   const pack=preview?.pack;
   if(!pack)return;
@@ -20,7 +24,7 @@ async function check(){
   const seq=++revision;
   $("#publish").disabled=true;preview=null;
   try{
-    const pack=validate(JSON.parse($("#json").value));
+    const pack=validate(parse($("#json").value));
     const {checksum}=await call("preview",{pack});
     if(seq!==revision)return;
     preview={pack,checksum};
@@ -70,13 +74,13 @@ async function boot(){
       <b id="outcome" role="status"></b></section></div>
     <h2>Lịch sử phiên bản</h2><div id="versions" class="stack"></div></div>`);
   on("#example",()=>fill(example));
-  on("#format",()=>fill(JSON.parse($("#json").value)));
+  on("#format",()=>fill(parse($("#json").value)));
   on("#copy",async el=>{
     await navigator.clipboard.writeText(`Hãy tạo một gói LinguaFlow theo ý tưởng ${$("#idea").value} cho linh vật Lumi. Chỉ trả về một JSON hợp lệ, không kèm Markdown. Tuân thủ schema được đính kèm. Chỉ dùng assetId, điểm neo, màu, lớp và hiệu ứng đã hỗ trợ. Giữ mặt, mắt, tai nghe và cánh rõ ràng. Đảm bảo chữ tiếng Việt đọc được ở sáng và tối. Ưu tiên mode lắp ghép để dán là xem được. Không bịa tài nguyên. Nếu cần thêm hình, trả danh sách tài nguyên còn thiếu theo mẫu yêu cầu tệp trước khi tạo gói cuối.\n${json({schema,assets})}`);
     el.textContent="Đã sao chép";
   });
   on("#export",()=>{
-    const data=validate(JSON.parse($("#json").value));
+    const data=validate(parse($("#json").value));
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json(data)],{type:"application/json"}));
     a.download=data.packageId+"-v"+data.version+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   });

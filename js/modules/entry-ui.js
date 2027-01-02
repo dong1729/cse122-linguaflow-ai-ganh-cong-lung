@@ -1,7 +1,7 @@
 import {esc,icon,$} from "../ui.js";
 export {esc,icon,$};
 export const stateNames={pending_verification:"Chờ xác minh",pending:"Chờ duyệt",changes:"Cần bổ sung",approved:"Đã duyệt · Chờ kích hoạt",activated:"Đã kích hoạt",rejected:"Chưa được duyệt"};
-export const mailNames={test:"Hộp thư thử",unconfigured:"Chưa gửi được · Chưa cấu hình thư",waiting:"Chờ gửi",temporary:"Lỗi tạm thời",attention:"Cần xử lý",sending:"Đang gửi",bounced:"Thư bị trả lại",accepted:"Dịch vụ thư đã tiếp nhận",opened:"Đã mở thư thử"};
+export const mailNames={test:"Hộp thư thử",unconfigured:"Chưa gửi được · Chưa cấu hình thư",waiting:"Chờ gửi",temporary:"Lỗi tạm thời",attention:"Cần xử lý",sending:"Đang gửi",bounced:"Thư bị trả lại",replaced:"Đã thay bằng thư mới",accepted:"Dịch vụ thư đã tiếp nhận",opened:"Đã mở thư thử"};
 export const skillNames={language:"Ngôn ngữ",reading:"Đọc hiểu",listening:"Nghe hiểu"};
 export const labels={name:"Họ và tên",phone:"Điện thoại",email:"Email"};
 export const flow=$("#flow");
@@ -38,9 +38,13 @@ export function on(selector,fn){
   };
 }
 export async function api(path,data,method=data?"POST":"GET"){
-  const res=await fetch(new URL("../../api/"+path,import.meta.url),{method,cache:"no-store",
-    ...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
-  const value=await res.json();
+  let res,value;
+  // Bản tĩnh hoặc máy chủ tắt trả về trang HTML, không phải JSON.
+  try{
+    res=await fetch(new URL("../../api/"+path,import.meta.url),{method,cache:"no-store",
+      ...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
+    value=await res.json();
+  }catch{throw Error("Chưa nhận được phản hồi từ máy chủ. Trang này cần bản máy chủ đang chạy, kiểm tra kết nối rồi thử lại.")}
   if(!res.ok)throw Object.assign(Error(value.error),{status:res.status});
   return value;
 }

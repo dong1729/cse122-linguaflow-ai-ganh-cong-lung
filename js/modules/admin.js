@@ -3,10 +3,10 @@ import {
   $,
   $$,
   esc,
-  date,
   dateTime,
   badge,
   empty,
+  showEmpty,
   link,
   heading,
   stat,
@@ -23,6 +23,7 @@ import {
   confirmAction,
 } from "../ui.js";
 import {mountStatus} from "./system-status.js";
+import {auditLabel} from "../domain/audit-labels.js";
 import { contentSources } from "./content-sources.js";
 import { request,sharedBackend } from "../services/shared-backend.js";
 const roles = [
@@ -89,7 +90,7 @@ export async function renderAdmin(page, ctx) {
         target.textContent="Đang tải…";
         try{
           const {entries}=await request("admin/audit?limit=12");
-          target.innerHTML=entries.map(e=>`<p>${new Date(e.at).toLocaleString("vi-VN")} · ${esc(e.action)} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
+          target.innerHTML=entries.map(e=>`<p>${new Date(e.at).toLocaleString("vi-VN")} · ${esc(auditLabel(e.action))} · ${e.actorId?"Tài khoản #"+Number(e.actorId):"Hệ thống"}</p>`).join("")||"<p>Chưa có thay đổi được ghi nhận.</p>";
         }catch(e){target.textContent=e.message}
       };
     }
@@ -126,7 +127,8 @@ export async function renderAdmin(page, ctx) {
         `<button class="btn primary" id="create">+ Thêm người dùng</button>`,
       ) +
       toolbar(
-        `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option></select>`,
+        `<select id="role-filter" aria-label="Lọc vai trò"><option value="">Mọi vai trò</option>${options(roles)}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="disabled">Vô hiệu hóa</option><option value="archived">Lưu trữ</option>${sharedBackend?'<option value="pending_activation">Chờ kích hoạt</option>':""}</select>`,
+        levels,
       ) +
       `<div class="row between mb"><label>Sắp xếp <select id="user-sort"><option value="name">Tên A–Z</option><option value="id">Mới thêm trước</option></select></label><div id="users-pager" class="row"></div></div>
       <section class="card table-wrap" id="users-table"></section><div id="user-audit" aria-live="polite"></div>`;
@@ -206,7 +208,8 @@ export async function renderAdmin(page, ctx) {
           validateAdmin(row, data);
           if (!sharedBackend) delete data.password;
           if(row.id && (data.role!==row.role || data.status!==row.status) &&
-              !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?")) return;
+              !confirm("Đổi quyền hoặc khóa tài khoản sẽ kết thúc phiên hoạt động. Lịch sử học và bài giao vẫn được giữ. Tiếp tục?"))
+            throw Error("Chưa lưu. Kiểm tra lại vai trò và trạng thái rồi bấm lưu khi sẵn sàng.");
           await api.save("users", { id: row.id, ...data, expectedRevision:row.accountRevision });
           toast("Đã lưu người dùng.");
           await refresh();
@@ -230,18 +233,28 @@ export async function renderAdmin(page, ctx) {
         <button class="btn sm" id="user-next" ${currentPage>=pages?"disabled":""}>Sau</button>`;
       $("#user-prev").onclick=()=>{currentPage--;list()};
       $("#user-next").onclick=()=>{currentPage++;list()};
+      // Máy chủ chỉ cho kích hoạt qua liên kết trong hồ sơ đầu vào, nên không hiện nút sẽ bị từ chối.
+      const userActions = (u) => u.status === "pending_activation"
+        ? `<a class="btn sm" href="reviews.html">Xem hồ sơ đầu vào</a>`
+        : `<button class="btn sm" data-edit="${u.id}">Sửa</button><button class="btn sm" data-status="${u.id}" data-next="${u.status === "active" ? "disabled" : "active"}" ${u.id === user.id ? "disabled" : ""}>${u.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button><button class="btn sm danger" data-archive="${u.id}" ${u.id === user.id || u.status === "archived" ? "disabled" : ""}>Lưu trữ</button>`;
       $("#users-table").innerHTML = rows.length
-        ? `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u) => `<tr><td><button type="button" class="btn sm" data-user-log="${u.id}">${esc(u.name)}</button><small>${esc(u.email)}</small></td><td>${roles.find((r) => r.id === u.role)?.name}</td><td>${esc(u.level)}</td><td>${badge(u.status)}</td><td><div class="row"><button class="btn sm" data-edit="${u.id}">Sửa</button><button class="btn sm" data-status="${u.id}" data-next="${u.status === "active" ? "disabled" : "active"}" ${u.id === user.id ? "disabled" : ""}>${u.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button><button class="btn sm danger" data-archive="${u.id}" ${u.id === user.id || u.status === "archived" ? "disabled" : ""}>Lưu trữ</button></div></td></tr>`).join("")}</tbody></table><p class="note">Xóa logic bằng “Lưu trữ” để bảo toàn bài nộp và lịch sử học tập.</p>`
-        : empty("Không có người dùng phù hợp");
+        ? `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map((u) => `<tr><td><button type="button" class="btn sm" data-user-log="${u.id}">${esc(u.name)}</button><small>${esc(u.email)}</small></td><td>${roles.find((r) => r.id === u.role)?.name}</td><td>${esc(u.level)}</td><td>${badge(u.status)}</td><td><div class="row">${userActions(u)}</div></td></tr>`).join("")}</tbody></table><p class="note">Xóa logic bằng “Lưu trữ” để bảo toàn bài nộp và lịch sử học tập.</p>`
+        : "";
+      if (!rows.length)
+        showEmpty($("#users-table"), ["#search", "#level-filter", "#status-filter", "#role-filter"], {
+          noMatch: "Không có người dùng phù hợp",
+          title: "Chưa có người dùng",
+          text: "Bấm Thêm người dùng để tạo tài khoản đầu tiên.",
+        }, list);
       $$("[data-user-log]").forEach(b=>b.onclick=async()=>{
         const log=$("#user-audit"),uid=Number(b.dataset.userLog);
         log.textContent=sharedBackend?"Đang đọc lịch sử…":"Bản mẫu không có nhật ký máy chủ.";
         if(!sharedBackend)return;
         try {
-          const response=await fetch("/api/admin/audit?limit=100");
+          const response=await fetch("/api/admin/audit?limit=100&account="+uid);
           if(!response.ok)throw Error();
-          const events=(await response.json()).entries.filter(e=>e.targetId===uid);
-          log.textContent=events.length?events.map(e=>`${date(e.at)} · Quản trị viên #${e.actorId} · ${e.action}`).join(" | "):"Chưa có thay đổi trong 100 mục gần nhất.";
+          const events=(await response.json()).entries;
+          log.textContent=events.length?events.map(e=>`${dateTime(e.at)} · Quản trị viên #${e.actorId} · ${auditLabel(e.action)}`).join(" | "):"Tài khoản chưa có thay đổi nào.";
         } catch {log.textContent="Không đọc được lịch sử. Kiểm tra phiên và thử lại."}
       });
       $$("[data-edit]").forEach(
