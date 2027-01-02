@@ -1,5 +1,7 @@
 import { dayKey } from "../domain/week.js";
 import {coachPanel} from "../services/coach.js";
+import {sharedBackend} from "../services/shared-backend.js";
+import {mountMistakePractice} from "./mistake-practice.js";
 import {
   $,
   $$,
@@ -14,7 +16,7 @@ import {
   searchable,
 } from "../ui.js";
 import { skillArt, skillBanner, topicCover } from "../components/learning-art.js";
-import { gradeQuiz } from "../domain/assessment.js";
+import { gradeQuiz, studyMinutes } from "../domain/assessment.js";
 import { refreshGamify } from "../components/gamify.js";
 
 const CATEGORY_LABELS = {
@@ -94,7 +96,7 @@ export function quizzes({ api, user, cleanup }) {
       <option value="USSH – ĐHQGHN">ĐH KHXH và Nhân văn · ĐHQGHN</option>
     </select><input id="quiz-search" aria-label="Tìm đề" placeholder="Tìm đề…"><select id="quiz-level" aria-label="Cấp độ đề"><option value="">Tất cả cấp độ</option>${options(LEVELS)}</select></div>
     <p class="exam-note small muted">Đề theo trường là bài đọc VSTEP rút gọn do LinguaFlow soạn, mỗi đề 5 câu. Điểm /10 chỉ dùng để luyện tập. Tham khảo định dạng của <a href="https://daotao.ulis.vnu.edu.vn/files/uploads/2023/08/Q%C4%90-1748-ban-h%C3%A0nh-H%C6%B0%E1%BB%9Bng-d%E1%BA%ABn-h%E1%BB%8Dc-ngo%E1%BA%A1i-ng%E1%BB%AF-kh%C3%B4ng-chuy%C3%AAn-t%E1%BA%A1i-%C4%90HNN-%C4%90HQGHN-2082023.pdf#page=12" target="_blank" rel="noopener">ULIS</a> và <a href="https://ussh.vnu.edu.vn/uploads/ussh/dao-tao/2023_03/1011.pdf#page=10" target="_blank" rel="noopener">USSH</a>.</p>
-    <div class="exam-grid" id="quiz-list"></div></div>
+    <div id="quiz-mistakes" class="mb"></div><div class="exam-grid" id="quiz-list"></div></div>
     <section class="card mt" id="quiz-work" hidden></section>`;
 
   const draftKeyOf = (quiz) =>
@@ -117,6 +119,7 @@ export function quizzes({ api, user, cleanup }) {
     track(null);
     showWork(false);
     list();
+    void refreshPractice?.();
     scrollTo(0, 0);
   }
 
@@ -212,7 +215,8 @@ export function quizzes({ api, user, cleanup }) {
           studentId: user.id,
           kind: "quiz", attemptId,eventId:"quiz:"+attemptId,
           resourceId: current.id,
-          minutes: Math.max(1, Math.round((Date.now() - started) / 60000)),
+          // Nháp giữ được 7 ngày, tính nguyên khoảng đó thì máy chủ từ chối vì quá 1.440 phút.
+          minutes: studyMinutes(started, estimateMinutes(current) * 3),
           date: dayKey(Date.now()),
           status: "completed",
         });
@@ -336,6 +340,7 @@ export function quizzes({ api, user, cleanup }) {
     scrollTo(0, 0);
   }
 
+  const refreshPractice=sharedBackend?mountMistakePractice($("#quiz-mistakes")):null;
   $("#quiz-school").onchange = list;
   $("#quiz-search").oninput = list;
   $("#quiz-level").onchange = list;
@@ -344,6 +349,7 @@ export function quizzes({ api, user, cleanup }) {
   const requested=Number(new URLSearchParams(location.search).get("quiz"));
   const active=requested&&api.snapshot().quizzes.find(q=>q.id===requested&&q.status==="active");
   if(!planId && active)open(active);
+  else if(!planId && requested)toast("Đề này không còn mở. Hãy chọn đề khác trong danh sách.");
   if (planId) {
     const plan = api
       .snapshot()

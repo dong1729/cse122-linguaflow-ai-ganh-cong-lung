@@ -113,6 +113,17 @@ test("phân lớp, chuyển lớp và phiên bản đề đang mở",async()=>{
     write(a,"submissions",{...work,assignmentId:audioAssignment.id,audioMeta:{fileId}});
     const play=who=>c.speech.serve({method:"HEAD",headers:{}},{writeHead:s=>assert.equal(s,200),end(){}},who,fileId);
     play(t);play(a);
+    const part=range=>{
+      const out={};
+      c.speech.serve({method:"GET",headers:{range}},{setHeader(k,v){out[k]=v},writeHead(s,h){out.status=s;Object.assign(out,h)},end(data){out.size=data?.length}},a,fileId);
+      return [out.status,out["Content-Range"],out.size];
+    };
+    assert.deepEqual(part("bytes=0-43"),[206,"bytes 0-43/32044",44]);
+    assert.deepEqual(part("bytes=32000-"),[206,"bytes 32000-32043/32044",44]);
+    assert.deepEqual(part("bytes=-500"),[206,"bytes 31544-32043/32044",500]);
+    assert.deepEqual(part("bytes=-99999"),[206,"bytes 0-32043/32044",32044]);
+    for(const bad of ["bytes=-","bytes=-0","bytes=32044-","bytes=9-3"])
+      assert.deepEqual(part(bad),[416,"bytes */32044",undefined]);
     assert.throws(()=>play(u),{status:404});
     db.prepare("UPDATE enrollment SET class_id='B' WHERE account=?").run(a.id);
     assert.throws(()=>play(t),{status:404});

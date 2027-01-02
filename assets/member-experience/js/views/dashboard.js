@@ -5,7 +5,7 @@ LF.views.dashboard = (function () {
   const { esc, fmt, clamp, levelFromXp, xpToNext, XP_PER_LEVEL, last7 } = LF.util;
 
   const dateLine = () => {
-    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    const d = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
     return d.charAt(0).toUpperCase() + d.slice(1);
   };
 
@@ -13,6 +13,13 @@ LF.views.dashboard = (function () {
     const out = [];
     LF.data.buildPath(profile).forEach(u => u.lessons.forEach(l => out.push(Object.assign({ unit: u }, l))));
     return out;
+  }
+
+  // Bảy ngày gần nhất, ô cuối là hôm nay; cùng nguồn với số ngày chuỗi nên hai chỗ luôn khớp.
+  function studiedDays() {
+    const week = LF.week, days = LF.official?.days || [];
+    const today = week?.dayKey(Date.now());
+    return Array.from({ length: 7 }, (_, i) => !!week && days.includes(week.shift(today, i - 6)));
   }
 
   function statCards(p) {
@@ -39,7 +46,7 @@ LF.views.dashboard = (function () {
         </div>
         <b class="stat-big"><span data-count="${p.streak}">0</span><small> ngày</small></b>
         <span class="stat-label">Chuỗi học hiện tại</span>
-        <div class="streak-dots mt-12">${Array.from({ length: 7 }, (_, i) => `<i class="${(p.week || [])[i] > 0 ? "on" : ""}"></i>`).join("")}</div>
+        <div class="streak-dots mt-12">${studiedDays().map(on => `<i class="${on ? "on" : ""}"></i>`).join("")}</div>
         <span class="stat-foot">Kỷ lục cá nhân: ${p.bestStreak} ngày</span>
       </div>
       <div class="card card-pad stat-card">
@@ -63,7 +70,7 @@ LF.views.dashboard = (function () {
         <span class="stat-label">Điểm quiz trung bình</span>
         <span class="stat-foot">${hasAccuracy ? `Trung bình ${quizCount} bài quiz đã nộp` : "Chưa đủ dữ liệu: hãy nộp một bài quiz"}</span>
       </div>
-      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ máy của bạn).</p>`;
+      <p class="metrics-source muted tiny" style="grid-column:1/-1">${LF.icon("info")} ${esc(LF.store.metricsSource())}. XP = 10 × thẻ đã nhớ + 25 × quiz + 15 × ngày chuỗi + XP lượt luyện; chuỗi tính theo ngày có hoạt động (giờ Việt Nam).</p>`;
   }
 
   function continueCard(profile, p) {
@@ -73,7 +80,8 @@ LF.views.dashboard = (function () {
     const type = lesson.type;
     const label = { listen: "Nghe", speak: "Nói", read: "Đọc", write: "Viết", chat: "Hội thoại AI", checkpoint: "Kiểm tra" }[type] || "Bài học";
     const route = type === "checkpoint" ? "path" : type;
-    const pct = Math.round((idx / lessons.length) * 100);
+    const done = clamp(p.stats.pathDone || 0, 0, lessons.length);
+    const pct = Math.round((done / lessons.length) * 100);
     return `
       <section class="card continue-card">
         <div class="continue-media ${LF.data.lessonTone(type)}">
@@ -87,7 +95,7 @@ LF.views.dashboard = (function () {
           <p class="muted small">${esc(lesson.meta)} · <b>${lesson.xp} XP</b> khi hoàn thành</p>
           <div class="continue-progress">
             <div class="progress sm"><span style="width:${pct}%"></span></div>
-            <span class="tiny muted">${idx} / ${lessons.length} bài</span>
+            <span class="tiny muted">${done} / ${lessons.length} bài</span>
           </div>
           <div class="continue-actions">
             <button class="btn btn-primary" data-continue data-route="${route}">${LF.icon("play")} Học tiếp ${lesson.xp} XP</button>
@@ -352,7 +360,7 @@ LF.views.dashboard = (function () {
       <div class="quick-grid">
         <a class="quick-tile" href="#/flashcards">
           <span class="icon-tile violet">${LF.icon("layers")}</span>
-          <span><b>Ôn ${due} thẻ</b><small>Hộp Leitner</small></span>
+          <span><b>${due ? `Ôn ${due} thẻ` : "Thẻ từ vựng"}</b><small>${due ? "Đến hạn hôm nay" : "Chưa có thẻ đến hạn"}</small></span>
         </a>
         <a class="quick-tile" href="#/pron">
           <span class="icon-tile warm">${LF.icon("volume")}</span>
@@ -479,7 +487,7 @@ LF.views.dashboard = (function () {
           <p class="vocab-example">“${esc(v.example)}”</p>
           <div class="flex gap-8 mt-16">
             <button class="btn btn-soft btn-sm" id="vmSpeak">${LF.icon("volume")} Nghe phát âm</button>
-            <span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>
+            ${(LF.store.getProgress().savedWords || []).includes(v.word) ? `<span class="pill pill-primary pill-sm">${LF.icon("check")} Đã có trong sổ tay</span>` : ""}
           </div>
         </div>`,
       actions: [

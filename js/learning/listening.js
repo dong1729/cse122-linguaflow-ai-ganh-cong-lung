@@ -5,15 +5,14 @@ import {
   esc,
   options,
   empty,
+  date,
   toast,
-  busy,
   speak,
   icon,
-  celebrate,
   searchable,
 } from "../ui.js";
 import { gapInputs } from "../components/learning-views.js";
-import { words, normalize, maskFirstLetters } from "../domain/assessment.js";
+import { words, maskFirstLetters, studyMinutes, cueMinutes } from "../domain/assessment.js";
 import { alignDictation, normalizeTokens } from "../domain/video-exercises.js";
 import { lookupWord } from "../domain/ai-mock.js";
 import { mountPlayer } from "../components/player.js";
@@ -182,7 +181,7 @@ export function listening({ api, user, cleanup }) {
           <div>
             <p class="eyebrow">Bài luyện gần nhất</p>
             <h2>${esc(target.title)}</h2>
-            <p class="small muted">${esc(target.level)} · lần luyện ${esc(latest.date)}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}</p>
+            <p class="small muted">${esc(target.level)} · lần luyện ${esc(date(latest.date))}${latest.total ? ` · ${latest.correct}/${latest.total} đạt` : ""}</p>
           </div>
         </div>
         <button class="btn primary" type="button" data-resume="${target.id}">Mở lại bài</button>`;
@@ -331,6 +330,7 @@ export function listening({ api, user, cleanup }) {
 
     function mountActivePlayer(singleIndex) {
       player?.dispose();
+      $("#listen-play-full").textContent = playFull ? "Nghe câu hiện tại" : "Nghe toàn bài";
       const index = singleIndex ?? (listenMode === "step" && !playFull ? stepIndex : null);
       const segment = index === null ? null : segs[index];
       if (index !== null) highlight(index);
@@ -411,7 +411,7 @@ export function listening({ api, user, cleanup }) {
             ? `<p lang="en"><b>${esc(lesson.check.choices[lesson.check.answer])}</b> · “${esc(lesson.check.evidence)}”</p>`
             : `<ol lang="en">${segs.map((seg,i)=>`<li>${picks[i]===i?"✓":"✗"} ${esc(seg.text)}</li>`).join("")}</ol>`;
           await api.save("progressLogs",{studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-            date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"});
+            date:dayKey(Date.now()),minutes:studyMinutes(started,30),status:"completed"});
           if(!button.isConnected)return;
           completed=true;
           started=Date.now();
@@ -431,7 +431,7 @@ export function listening({ api, user, cleanup }) {
         }
         const accuracy=Math.round(gap?100*correct/total:result.accuracy);
         const log={studentId:user.id,kind:"listening",resourceId:id,mode,correct,total,accuracy,
-          date:dayKey(Date.now()),minutes:Math.max(1,Math.round((Date.now()-started)/60000)),status:"completed"};
+          date:dayKey(Date.now()),minutes:step?cueMinutes(started):studyMinutes(started,30),status:"completed"};
         if(step) {
           const prev=segmentRecord(seg);
           await saveStepState(seg,{draft,lastResult:{correct,total,accuracy,operations:result.operations},
@@ -605,9 +605,6 @@ export function listening({ api, user, cleanup }) {
     };
     $("#listen-play-full").onclick = () => {
       playFull = !playFull;
-      $("#listen-play-full").textContent = playFull
-        ? "Nghe câu hiện tại"
-        : "Nghe toàn bài";
       mountActivePlayer();
       player.play();
     };
@@ -635,8 +632,6 @@ export function listening({ api, user, cleanup }) {
     };
     $("#listen-full-transcript").onclick = () => {
       playFull = true;
-      const toggle = $("#listen-play-full");
-      if (toggle) toggle.textContent = "Nghe câu hiện tại";
       mountActivePlayer();
       player.play();
     };
@@ -687,12 +682,18 @@ export function listening({ api, user, cleanup }) {
         await api.transaction((current, put) => {
           const card = current.flashcards.find((item) =>
             item.status === "active" && item.word.toLowerCase() === word.toLowerCase());
-          if (card && meaning === entry.meaning && !saved) {
-            put("cardReviews", { studentId: user.id, cardId: card.id, status: "review", nextReviewAt: new Date().toISOString() });
+          // Đọc lại từ kho: từ có thể vừa được lưu hoặc ôn sau khi mở hộp này.
+          const old = current.personalWords.find((item) =>
+            item.studentId === user.id && item.word.toLowerCase() === word.toLowerCase());
+          if (card && meaning === entry.meaning && !old) {
+            const reviewed = current.cardReviews.some((item) =>
+              item.studentId === user.id && item.cardId === card.id);
+            if (!reviewed) put("cardReviews", { studentId: user.id, cardId: card.id, status: "review", nextReviewAt: new Date().toISOString() });
           } else {
-            put("personalWords", { studentId: user.id, word: word.toLowerCase(), meaning,
-              phonetic: saved?.phonetic || entry.phonetic || "", status: "review",
-              sourceLessonId: lessonId, nextReviewAt: new Date().toISOString() });
+            // Từ đã có thì chỉ đổi nghĩa, giữ lịch ôn và ví dụ.
+            put("personalWords", { ...old, studentId: user.id, word: word.toLowerCase(), meaning,
+              phonetic: old?.phonetic || entry.phonetic || "", status: old?.status || "review",
+              sourceLessonId: lessonId, nextReviewAt: old?.nextReviewAt || new Date().toISOString() });
           }
         });
         status.textContent = "Đã lưu vào sổ từ.";
@@ -721,4 +722,5 @@ export function listening({ api, user, cleanup }) {
       .listeningLessons.some((l) => l.id === requested && l.status === "active")
   )
     open(requested);
+  else if (requested) toast("Bài nghe này không còn mở. Hãy chọn bài khác trong danh sách.");
 }

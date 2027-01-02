@@ -1,7 +1,8 @@
 import {videos} from "../domain/trial-videos.js";
-import {api,esc,icon,$,show,on,problem} from "./entry-ui.js";
+import {api,esc,icon,$,show,on,onListen,problem} from "./entry-ui.js";
 import {groups,words,capabilities,record,modules,updateNotebook} from "../domain/trial.js";
 import {server} from "../runtime.js";
+import {readObject,remember} from "../services/device-memory.js";
 import {dialogue} from "../domain/plans.js";
 import {speakLines,stop} from "../services/speech.js";
 import {figure} from "../components/wardrobe.js";
@@ -11,7 +12,7 @@ let state,active;
 async function update(group,unit){
   if(server)state=await api("trial/usage",group?{group,unit}:null);
   else{
-    const data=JSON.parse(localStorage.getItem(sampleKey)||"{}");
+    const data=readObject(sampleKey)||{};
     if(group){
       record(data,group,unit);
       if(group==="planner"&&!data.focusUntil)data.focusUntil=Date.now()+300000;
@@ -20,18 +21,18 @@ async function update(group,unit){
     }
     state={data,features:capabilities(data)};
   }
-  if(group)localStorage.setItem("lf.trial.last",group);
+  if(group)remember("lf.trial.last",group);
 }
 async function saveNotebook(changes){
   const edit={rev:state.data.notebook?.rev||0,...changes};
   if(server)state=await api("trial/notebook",edit);
   else{
-    const data=JSON.parse(localStorage.getItem(sampleKey)||"{}");
+    const data=readObject(sampleKey)||{};
     updateNotebook(data,edit);
     localStorage.setItem(sampleKey,JSON.stringify(data));
     state={data,features:capabilities(data)};
   }
-  localStorage.setItem("lf.trial.last",state.data.last);
+  remember("lf.trial.last",state.data.last);
 }
 const choose='<a class="button primary" href="placement.html">Kiểm tra trình độ để đăng ký</a>';
 const more='<a href="trial.html">Thử kỹ năng khác</a>';
@@ -74,6 +75,7 @@ function home(){
   };
 }
 function body(html){
+  stop();
   show(`<div class="narrow panel stack"><div class="between"><a href="trial.html">← Học thử</a><span class="pill">${state.features[active].remaining} lượt còn lại</span></div>
     <h1>${groups[active][0]}</h1>${html}</div>`);
 }
@@ -83,7 +85,7 @@ function end(text=""){
     <p>Sau duyệt · ${groups[active][2]}</p>${choose}${more}<a href="../index.html?login=1">Đã có tài khoản</a>`);
 }
 function listen(lines){
-  on("#play",async()=>{
+  onListen("#play",async()=>{
     const ok=await speakLines(lines);
     if(ok===false)throw Error("Máy chưa có giọng đọc phù hợp. Mở lời thoại bên dưới.");
   });
@@ -119,8 +121,8 @@ function lexicon(){
     const i=Number(b.dataset.word);
     await update("dictionary",i);
     const [word,meaning]=words[i];
-    $("#term").innerHTML=`<div class="slab"><h2>${word}</h2><p>${meaning}</p><button id="play">Nghe</button> <button id="save">Lưu từ · Còn ${state.features.words.remaining} lượt</button></div>`;
-    listen([word]);on("#save",async()=>{await update("words",i);book();$("#save").textContent="Đã lưu";$("#save").disabled=true});
+    $("#term").innerHTML=`<div class="slab"><h2>${word}</h2><p>${meaning}</p><button id="play">Nghe</button> <button id="save" ${state.data.words?.includes(i)?"disabled":""}>${state.data.words?.includes(i)?"Đã lưu":"Lưu từ · Còn "+state.features.words.remaining+" lượt"}</button></div>`;
+    listen([word]);on("#save",async()=>{await update("words",i);book();$(".pill").textContent=state.features[active].remaining+" lượt còn lại";$("#save").textContent="Đã lưu";$("#save").disabled=true});
     $(".pill").textContent=state.features[active].remaining+" lượt còn lại";
   }));
 }
@@ -132,10 +134,10 @@ function cards(i=0){
 function video(unit){
   const {title,name,lines}=videos[unit];
   const key="lf.trial.clip."+unit;
-  const saved=JSON.parse(sessionStorage.getItem(key)||"{}");
+  const saved=readObject(key,()=>sessionStorage)||{};
   let i=Math.max(0,Math.min(lines.length-1,Number(saved.line)||0)),loop=false,hidden=false,bilingual=true;
   const drafts=saved.drafts||{};
-  const persist=()=>sessionStorage.setItem(key,JSON.stringify({line:i,drafts}));
+  const persist=()=>remember(key,{line:i,drafts},()=>sessionStorage);
   body(`<div class="between"><h2>${title}</h2><span class="pill">${unit+1}/2 · Giọng máy</span></div>
     <video id="film" controls playsinline preload="auto"></video>
     <div class="slab cue-rail"><div class="between"><b id="cue-count"></b><button id="hide">Ẩn phụ đề</button></div>
@@ -247,7 +249,7 @@ function practice(unit){
     try{
       state=await api("trial/coach",{provider:state.provider,group:active,unit,text,accepted:true});
       const r=state.result;
-      localStorage.setItem("lf.trial.last",active);
+      remember("lf.trial.last",active);
       body(`<p>Gợi ý AI · ${esc(r.source)}</p><p lang="en">${esc(text)}</p>
         <div class="slab" lang="en">${active==="chat"?esc(r.reply):esc(r.original)+" → "+esc(r.replacement)}</div>
         <p>${esc(r.reason||r.hint)}</p>
@@ -309,7 +311,7 @@ function planner(){
     const field=$("#time");
     if(!field.reportValidity())return;
     await update(active,0);
-    localStorage.setItem("lf.trial.time",field.value);
+    remember("lf.trial.time",field.value);
     resume();
   });
 }
@@ -343,7 +345,7 @@ async function start(){
     if(!rule.remaining){$("#buy").disabled=true;$("#buy").textContent=old?"Đã đổi · "+old:"Đã hết lượt";}
     on("#buy",async()=>{
       if(!modules.some(k=>k!=="rewards"&&state.features[k].used))throw Error("Hãy thử một nhóm học để nhận xu.");
-      await update(active,0);localStorage.setItem("lf.trial.item",item().title);end("Đã đổi "+item().title+". Còn "+(300-item().price)+" xu thử.");
+      await update(active,0);remember("lf.trial.item",item().title);end("Đã đổi "+item().title+". Còn "+(300-item().price)+" xu thử.");
     });return;
   }
   practice(unit);

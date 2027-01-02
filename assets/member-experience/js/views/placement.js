@@ -4,6 +4,7 @@ LF.views = LF.views || {};
 LF.views.placement = (function () {
   let timer = null;
   let state = null;
+  let dialog = null;
 
   const fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 
@@ -45,6 +46,8 @@ LF.views.placement = (function () {
 
   function submit(root, auto) {
     if (state.phase !== "quiz") return;
+    // Hết giờ khi đang hỏi "Thoát?": đóng hộp thoại để không lỡ tay bỏ mất kết quả.
+    dialog?.close(); dialog = null;
     clearTimer();
     LF.speech.stop();
     state.phase = "result";
@@ -134,10 +137,10 @@ LF.views.placement = (function () {
             <button class="btn btn-ghost btn-sm" data-act="flag" aria-pressed="${!!state.flags[state.index]}">⚑ ${state.flags[state.index]?"Bỏ cờ":"Đánh dấu"}</button><button class="btn btn-ghost btn-sm" data-act="quit">${LF.icon("x")} Thoát</button>
           </div>
           <div class="progress mt-12"><span style="width:${pct}%"></span></div>
-          <div class="pl-dots" role="tablist" aria-label="Danh sách câu hỏi">
+          <div class="pl-dots" role="group" aria-label="Danh sách câu hỏi">
             ${qs.map((item, i) => `
               <button class="pl-dot ${state.answers[i] !== null ? "answered" : ""} ${i === state.index ? "current" : ""}"
-                data-act="go" data-i="${i}" aria-label="Câu ${i + 1}" role="tab">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
+                data-act="go" data-i="${i}" ${i === state.index ? 'aria-current="true"' : ""} aria-label="Câu ${i + 1}${state.answers[i] !== null ? ", đã trả lời" : ", chưa trả lời"}${state.flags[i] ? ", đã đánh dấu" : ""}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
           </div>
         </div>
 
@@ -156,7 +159,7 @@ LF.views.placement = (function () {
               <button class="btn-icon" data-act="audio" aria-label="Nghe lại">${LF.icon("volume")}</button>
             </div>` : ""}
           ${q.passage ? `<div class="pl-passage serif">${LF.util.esc(q.passage)}</div>` : ""}
-          <h2 class="pl-prompt">${LF.util.esc(q.prompt)}</h2>
+          <h2 class="pl-prompt" tabindex="-1" data-landing>${LF.util.esc(q.prompt)}</h2>
           <div class="pl-options">
             ${q.options.map((opt, i) => `
               <button class="pl-option ${selected === i ? "sel" : ""}" data-act="option" data-i="${i}" aria-pressed="${selected === i}">
@@ -197,7 +200,7 @@ LF.views.placement = (function () {
           <div class="pl-result-hero">
             <div>
               <span class="eyebrow"><span class="dot"></span>Kết quả đầu vào</span>
-              <h1 class="display">Gợi ý điểm bắt đầu <span class="text-gradient">${r.level}</span>.</h1>
+              <h1 class="display" tabindex="-1" data-landing>Gợi ý điểm bắt đầu <span class="text-gradient">${r.level}</span>.</h1>
               <p class="lede">${info.note}</p>
               <div class="flex wrap gap-8 mt-16">
                 <span class="pill pill-primary">${LF.icon("target")} ${info.path}</span>
@@ -260,8 +263,10 @@ LF.views.placement = (function () {
   }
 
   function renderInto(root) {
+    if (state.phase === "quiz" && state.shown !== state.index) LF.speech.stop();
+    state.shown = state.index;
     if (state.phase === "quiz") LF.drafts.save("placement", { ...state, revision:JSON.stringify(LF.data.placement.questions) });
-    root.innerHTML = pageHTML();
+    LF.ui.keepFocus(root, () => { root.innerHTML = pageHTML(); });
   }
 
   function playAudio(root) {
@@ -335,7 +340,7 @@ LF.views.placement = (function () {
           state.index = Number(el.getAttribute("data-i"));
           renderInto(root);
         } else if (act === "quit") {
-          LF.ui.modal({
+          dialog = LF.ui.modal({
             title: "Thoát bài kiểm tra?",
             subtitle: "Kết quả chưa được lưu. Bạn có thể làm lại bất cứ lúc nào.",
             actions: [

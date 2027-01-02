@@ -71,7 +71,7 @@ LF.views.focus = (function () {
 
   function paint() {
     saveClock();
-    if (rootEl) rootEl.innerHTML = body();
+    if (rootEl) LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function clearTimer() {
@@ -183,11 +183,11 @@ LF.views.focus = (function () {
       title: room.name,
       subtitle: `${room.host} · ${room.level} · ${room.topic}`,
       body: `
-        <p class="tiny muted mt-12">${LF.icon("info")} Khi vào phòng, đồng hồ ${/LF-15/.test(code) ? 15 : /LF-50/.test(code) ? 50 : 25} phút sẽ bắt đầu ngay.</p>`,
+        <p class="tiny muted mt-12">${LF.icon("info")} Khi vào phòng, đồng hồ ${/^LF-15$/.test(code) ? 15 : /^LF-50$/.test(code) ? 50 : 25} phút sẽ bắt đầu ngay.</p>`,
       actions: [
         { label: "Để sau", class: "btn-ghost" },
         { label: "Vào phòng & bắt đầu", icon: "play", class: "btn-primary", onClick: () => {
-          const mins = /LF-15/.test(code) ? 15 : /LF-50/.test(code) ? 50 : 25;
+          const mins = /^LF-15$/.test(code) ? 15 : /^LF-50$/.test(code) ? 50 : 25;
           state.minutes = mins;
           state.remaining = mins * 60;
           state.running = true;
@@ -200,7 +200,10 @@ LF.views.focus = (function () {
   }
 
   function createRoom() {
-    const code = "LF-" + String(10 + Math.floor(Math.random() * 90));
+    // Mã 3 chữ số để không trùng phòng mẫu LF-15, LF-25, LF-50 vốn quy định số phút.
+    let code;
+    do code = "LF-" + (100 + Math.floor(Math.random() * 900));
+    while (LF.data.focusRooms.some(r => r.code === code));
     const room = {
       code,
       name: "Phòng của bạn",
@@ -210,7 +213,6 @@ LF.views.focus = (function () {
       topic: "Tự chọn"
     };
     LF.data.focusRooms.push(room);
-    state.remaining = state.minutes * 60;
     openRoom(code, room);
     paint();
   }

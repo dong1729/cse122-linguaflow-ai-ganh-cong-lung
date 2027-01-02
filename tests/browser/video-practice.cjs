@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch();try{
+(async()=>{const b=await chromium.launch({executablePath:process.env.LF_BROWSER||undefined});try{
 const page=await b.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const base='http://127.0.0.1:5179/pages/';
 await page.goto(base+'student-video.html');await page.locator('[data-login="1"]').click();await page.goto(base+'student-video.html');

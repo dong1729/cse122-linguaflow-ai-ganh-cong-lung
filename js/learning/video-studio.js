@@ -23,7 +23,7 @@ function downloadSrt(segments,duration,title) {
   const url=URL.createObjectURL(new Blob([toSrt(segments,duration)],{type:"text/plain;charset=utf-8"}));
   const link=document.createElement("a");
   link.href=url;
-  link.download=title.replace(/[^\p{L}\d _-]/gu,"").slice(0,80)+".en.srt";
+  link.download=(title.replace(/[^\p{L}\d _-]/gu,"").trim().slice(0,80)||"phu-de")+".en.srt";
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -97,7 +97,8 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
     const el=id=>$("#vs-"+id,editor);
     const status=text=>el("status").textContent=text;
     const file=el("file"), link=el("url"), method=el("method"), form=el("form");
-    let local=!url;
+    let local=!url,edited=false;
+    const leaveEdits=()=>!edited||confirm("Phụ đề đã sửa chưa lưu. Bỏ các thay đổi này?");
     function source(){
       const key=youtubeVideoId(link.value);
       el("source").hidden=local||!key;
@@ -130,14 +131,23 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
       method.value="auto";toggle(false);form.requestSubmit();
     };
     $$("[data-source]",editor).forEach(b=>b.onclick=()=>toggle(b.dataset.source==="file"));
-    file.onchange=()=>{reset();if(file.files[0])el("title").value=file.files[0].name.replace(/\.\w+$/,"").slice(0,120);};
+    let suggested="";
+    file.onchange=()=>{
+      reset();
+      const typed=el("title").value.trim();
+      // Giữ tên người dùng tự đặt, chỉ thay tên đã lấy từ tệp chọn trước.
+      if(file.files[0]&&(!typed||typed===suggested))
+        el("title").value=suggested=file.files[0].name.replace(/\.\w+$/,"").slice(0,120).trim();
+    };
+    // Mở hộp chọn là bỏ tệp cũ, để sửa phụ đề rồi chọn lại cùng tệp vẫn được nạp.
+    el("sub").onclick=()=>{el("sub").value=""};
     el("sub").onchange=async()=>{
       const f=el("sub").files[0];
       if(!f)return;
       if(f.size>600000)return status("Tệp phụ đề quá lớn.");
       el("text").value=await f.text();
     };
-    el("discard").onclick=()=>{reset();editor.hidden=true;editor.innerHTML="";$("#vs-start").focus();};
+    el("discard").onclick=()=>{if(!leaveEdits())return;reset();editor.hidden=true;editor.innerHTML="";$("#vs-start").focus();};
     form.onsubmit=async event=>{
       event.preventDefault();
       if(busy)return;
@@ -304,7 +314,16 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
         try {downloadSrt(cues(),clip.duration,el("title").value);}
         catch(e){status(e.message);}
       };
-      el("change").onclick=()=>{translations.stop();form.hidden=false;area.innerHTML="";status("");};
+      edited=false;
+      // Đánh số lại để lời báo lỗi "Câu 5…" chỉ đúng dòng đang thấy.
+      const renumber=()=>$$(".vs-cue",area).forEach((row,i)=>{
+        const n=i+1,[start,end,text,vietnamese]=$$("input",row),hear=$("[data-hear]",row);
+        hear.textContent="▶ "+n;
+        for(const [el,label] of [[hear,"Nghe câu "],[start,"Bắt đầu câu "],[end,"Kết thúc câu "],[text,"Câu "],[vietnamese,"Bản dịch câu "],[$("[data-del]",row),"Bỏ câu "]])
+          el.setAttribute("aria-label",label+n);
+      });
+      area.oninput=event=>{if(event.target.closest(".vs-cue"))edited=true};
+      el("change").onclick=()=>{if(!leaveEdits())return;edited=false;translations.stop();form.hidden=false;area.innerHTML="";status("");};
       $$(".vs-cue",area).forEach(row=>{
         const en=$("[lang=en]",row),vi=$("[lang=vi]",row);
         en.oninput=()=>{
@@ -312,7 +331,7 @@ export function mountStudio(host,{open,progress,onRemove,catalog}) {
           delete vi.dataset.machine;
         };
         vi.oninput=()=>{delete vi.dataset.machine;vi.removeAttribute("title");};
-        $("[data-del]",row).onclick=()=>{row.remove();batches();refresh();};
+        $("[data-del]",row).onclick=()=>{edited=true;row.remove();renumber();batches();refresh();};
         $("[data-hear]",row).onclick=()=>{
           const [start,end]=$$("input",row).map(x=>x.valueAsNumber);
           if(!Number.isFinite(start+end))return status("Kiểm tra lại mốc giây.");

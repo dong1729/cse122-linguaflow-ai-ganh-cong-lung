@@ -228,7 +228,7 @@ LF.views.path = (function () {
     const qs = LF.data.placement.questions.filter(q => ["B1", "B2"].includes(q.level)).slice(0, 3);
     const body = `
       <div class="checkpoint" id="ckWrap">
-        <p class="small muted mb-16">Ba câu hỏi tổng hợp nghe, đọc và ngữ pháp. Đạt 2/3 để nhận huy hiệu và XP.</p>
+        <p class="small muted mb-16">Ba câu hỏi về từ vựng, ngữ pháp và đọc hiểu. Đúng 2/3 câu để nhận XP.</p>
         ${qs.map((q, i) => `
           <div class="ck-q" data-q="${i}">
             <b class="ck-prompt">${i + 1}. ${esc(q.prompt || "Chọn đáp án đúng cho đoạn nghe.")}</b>
@@ -242,7 +242,7 @@ LF.views.path = (function () {
     LF.ui.modal({
       eyebrow: "Unit 5 · Thử thách",
       title: lesson.title,
-      subtitle: "15 phút · mở khoá huy hiệu",
+      subtitle: lesson.meta,
       body,
       actions: [
         { label: "Để sau", class: "btn-ghost" },
@@ -293,6 +293,8 @@ LF.views.path = (function () {
 
   function checkpointResult(correct, total, lesson) {
     const passed = correct >= 2;
+    // Trên máy chủ và bản học thử, xu chỉ đến từ nhiệm vụ trong ví.
+    const coins = document.querySelector('meta[name="lf-member"], meta[name="lf-trial"]') ? "" : " và +30 xu";
     if (passed) {
       LF.store.finishActivity("checkpoint", lesson.xp, 30);
       LF.ui.sfx("reward");
@@ -304,7 +306,7 @@ LF.views.path = (function () {
     LF.ui.modal({
       eyebrow: passed ? "Hoàn thành Unit 5" : "Chưa đạt",
       title: passed ? `${correct}/${total} câu đúng — xuất sắc!` : `${correct}/${total} câu đúng`,
-      subtitle: passed ? `+${lesson.xp} XP và +30 xu đã được cộng vào tài khoản.` : "Cần đạt 2/3 câu. Ôn lại Unit 2 rồi thử lại nhé.",
+      subtitle: passed ? `+${lesson.xp} XP${coins} đã được cộng vào tài khoản.` : "Cần đạt 2/3 câu. Ôn lại Unit 2 rồi thử lại nhé.",
       body: `
         <div class="ck-result ${passed ? "pass" : ""}">
           <div class="ck-result-ring">${LF.ui.ring(Math.round((correct / total) * 100), { size: 110, stroke: 9, label: `${correct}/${total}`, sub: "câu đúng" })}</div>
@@ -324,7 +326,8 @@ LF.views.path = (function () {
     const map = root.querySelector(".sky-map");
     const depth = root.querySelector("[data-depth]");
     const update=value=>{
-      document.documentElement.dataset.motion=value?"on":"off";
+      // Nút 3D chỉ đổi bản đồ, không bật lại chuyển động người học đã tắt trong Hồ sơ.
+      document.documentElement.dataset.motion=value&&LF.store.getProgress()?.motion!==false?"on":"off";
       map.classList.toggle("flat",!value);
       depth.setAttribute("aria-pressed",String(value));
       depth.textContent=value?"3D ✓":"Bật 3D";

@@ -4,7 +4,9 @@ import {course,trialLessons} from "./js/domain/grammar-course.js";
 import {placementLines} from "./js/domain/placement-bank.js";
 import {entry,approval,guestKey} from "./backend/entry.js";
 import {header as wavHeader} from "./backend/recordings.js";
-import {ai,aiStatus,configureAI,loadAI,hearSpeech} from "./backend/ai-provider.js";
+import {ai,aiStatus,configureAI,configureBackup,loadAI,hearSpeech} from "./backend/ai-provider.js";
+import {taskFeature} from "./backend/ai-usage.js";
+import {aiRoute} from "./backend/ai-routes.js";
 import {headers,secure,measure,allowed,gated,ready,diagnostics,hosted,clientAddress,limiter,report} from "./backend/operations.js";
 import {staticFiles,encodingFor,compress} from "./backend/static-files.js";
 import { createStudio } from "./backend/studio.js";
@@ -150,7 +152,8 @@ async function discover(channel) {
   if (typeof channel !== "string" || !channel.trim() || channel.length > 300) fail(400,"Thông tin kênh không hợp lệ.");
   let result;
   try {
-    const { stdout } = await runFile("python3",[path.join(root,"backend/youtube_feed.py"),channel],{timeout:20000});
+    // Trên Windows "python3" chỉ là lối tắt mở Microsoft Store.
+    const { stdout } = await runFile(process.platform==="win32"?"python":"python3",[path.join(root,"backend/youtube_feed.py"),channel],{timeout:20000});
     result=JSON.parse(stdout);
   } catch { fail(503,"Chưa đọc được kênh. Kiểm tra Python 3 và kết nối YouTube."); }
   if(result.error) fail(result.status,result.error);
@@ -180,7 +183,7 @@ const server = http.createServer(async (req, res) => {
         return json(res,200,visibleCoursework(shared.courses.publicCatalog(),rules));
       }
       function checkProvider(label){
-        if((aiStatus().managed||label)&&label!==aiStatus().provider)
+        if((label||aiStatus().providers.some(p=>p.vendor!=="custom"))&&label!==aiStatus().provider)
           fail(503,"AI đã đổi hoặc tắt. Hãy dùng chế độ thủ công hoặc tải lại trang.");
       }
       function requireRole(...roles) {
@@ -204,7 +207,7 @@ const server = http.createServer(async (req, res) => {
           const control=new AbortController();
           res.once("close",()=>control.abort());
           checkProvider(req.headers["x-lf-provider"]);
-          return json(res,200,await hearSpeech(Buffer.concat(chunks),control.signal));
+          return json(res,200,await shared.aiUsage.run(user,"voice",()=>hearSpeech(Buffer.concat(chunks),control.signal)));
         }
         if(hosted&&aiStatus().managed)fail(503,"Hãy nghe lại hoặc tự gõ.");
         return json(res,200,await studio.recognize(req,user.id));
@@ -232,8 +235,10 @@ const server = http.createServer(async (req, res) => {
         if(req.method==="GET")return json(res,200,aiStatus());
         if(req.method!=="POST")fail(405,"Thao tác không hợp lệ.");
         const data=await body(req);
-        if(data.action==="enable"&&!attempts.take("ai-settings:"+user.id,6,60000))fail(429,"Hãy thử lại sau một phút.");
-        return json(res,200,await configureAI(data));
+        if(["enable","backup-enable"].includes(data?.action)&&!attempts.take("ai-settings:"+user.id,6,60000))fail(429,"Hãy thử lại sau một phút.");
+        const saved=await (["backup-enable","backup-remove"].includes(data?.action)?configureBackup:configureAI)(data);
+        shared.audit(user.id,"ai.provider",null,{action:data.action,vendor:saved.vendor});
+        return json(res,200,saved);
       }
       const trialProvider=()=>(process.env.LF_TRIAL_AI==="1"||aiStatus().managed&&process.env.LF_TRIAL_AI!=="0")&&ai.credential()?ai.label:null;
       if(req.method==="POST"&&url.pathname==="/api/trial/coach"){
@@ -246,7 +251,7 @@ const server = http.createServer(async (req, res) => {
         const control=new AbortController();
         res.once("close",()=>control.abort());
         const out=await shared.journey.suggest(guest,d,async payload=>{
-          const result=await coach({id:"guest-"+guest,role:"student"},payload,control.signal);
+          const result=await shared.aiUsage.run(null,"trial",()=>coach({id:"guest-"+guest,role:"student"},payload,control.signal));
           if(control.signal.aborted)fail(409,"Đã hủy yêu cầu.");
           return result;
         });
@@ -310,6 +315,7 @@ const server = http.createServer(async (req, res) => {
       if (/^\/api\/studio(?:\/|$)/.test(url.pathname)) {
         requireRole("student");
         if(url.pathname==="/api/studio/suggest")checkProvider(req.headers["x-lf-provider"]);
+        if(url.pathname==="/api/studio/suggest")return await shared.aiUsage.run(user,"studio",()=>studio(req,res,url,user.id));
         return await studio(req,res,url,user.id);
       }
       if (req.method === "GET" && url.pathname === "/api/auth/session") return json(res,200,{user});
@@ -362,7 +368,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === "GET" && url.pathname === "/api/admin/audit") {
         requireRole("admin");
-        return json(res, 200, {entries: shared.auditLog(url.searchParams.get("limit"))});
+        const account = url.searchParams.has("account") ? Number(url.searchParams.get("account")) : null;
+        if (account !== null && !Number.isSafeInteger(account)) fail(400,"Mã tài khoản không hợp lệ.");
+        return json(res, 200, {entries: shared.auditLog(url.searchParams.get("limit"), account)});
       }
       if(url.pathname==="/api/voice"&&req.method==="GET"){
         requireRole("student");
@@ -393,7 +401,13 @@ const server = http.createServer(async (req, res) => {
         const d=await body(req);
         checkProvider(d.provider);
         if(user.role==="student"&&!shared.journey.caps(user)[({writing:"writing",draft:"writing",pronunciation:"pronunciation",vocab:"cards",explain:"quiz",next:"planner"})[d?.task]||"chat"].allowed)fail(403,"Tính năng này đang tạm khóa.");
-        return json(res,200,await coach(user,d,control.signal));
+        return json(res,200,await shared.aiUsage.run(user,taskFeature(d?.task),()=>coach(user,d,control.signal)));
+      }
+      if(url.pathname==="/api/ai"||url.pathname.startsWith("/api/ai/")){
+        requireRole("student","teacher","admin");
+        const control=new AbortController();
+        res.once("close",()=>control.abort());
+        return json(res,200,await aiRoute(req,url,{shared,user,body,attempts,signal:control.signal}));
       }
       if(url.pathname==="/api/grammar/curriculum"){
         requireRole("student","teacher","admin");

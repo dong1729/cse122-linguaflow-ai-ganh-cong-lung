@@ -18,7 +18,7 @@ export const normalized = (s) =>
     .trim()
     .toLowerCase()
     .replace(/’/g, "'")
-    .replace(/[.!?]+$/, "")
+    .replace(/[\s.!?]+$/, "")
     .replace(/\s+/g, " ");
 export const published = (groups) =>
   groups

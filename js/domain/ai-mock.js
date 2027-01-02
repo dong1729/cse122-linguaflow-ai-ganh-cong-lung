@@ -1,4 +1,5 @@
 import { analyzeDraft, words } from "./assessment.js";
+import { splitSentences } from "./sentences.js";
 /** Tất cả đầu ra là quy tắc và từ điển cục bộ, không gọi dịch vụ AI. */
 const lexicon = {
   routine: {
@@ -97,6 +98,7 @@ export function lookupWord(word, db) {
     .toLowerCase()
     .trim()
     .replace(/\s+/g, " ")
+    .replace(/[‘’]/g, "'")
     .replace(/[^a-z '-]/g, "");
   const card = db?.flashcards.find((c) => c.word.toLowerCase() === key);
   if (card?.context_examples)
@@ -168,11 +170,7 @@ export function draftVocabulary(word, level, context, db) {
 export function draftFromTranscript(text, kind) {
   if (words(text).length < 5 || text.length > 4000)
     throw Error("Transcript cần 5 từ trở lên và tối đa 4.000 ký tự.");
-  const sentences =
-    text
-      .match(/[^.!?]+[.!?]*/g)
-      ?.map((s) => s.trim())
-      .filter((s) => words(s).length >= 4) || [];
+  const sentences = splitSentences(text).filter((s) => words(s).length >= 4);
   const questions = sentences
     .slice(0, 3)
     .map((sentence, i) => {
@@ -268,10 +266,7 @@ export function evaluateWritingPractice(text, promptSpec = {}) {
   const targetMax = Number(promptSpec.targetMax) || 120;
   const keywords = Array.isArray(promptSpec.keywords) ? promptSpec.keywords : [];
   const base = analyzeDraft(raw, keywords, targetMax);
-  const sentences = raw
-    .split(/[.!?]+/)
-    .map((s) => s.trim())
-    .filter((s) => words(s).length > 0);
+  const sentences = splitSentences(raw).filter((s) => words(s).length > 0);
   const paragraphs = raw
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -283,16 +278,15 @@ export function evaluateWritingPractice(text, promptSpec = {}) {
   const errors = [...base.errors];
   if (/\b([a-z]{2,})\s+\1\b/i.test(raw))
     errors.push("Phát hiện từ bị lặp liên tiếp; hãy đọc lại để tránh gõ đúp.");
-  if (/(?:^|\s)i(?:\s|$|[.,!?])/.test(raw))
+  if (/(?:^|\s)i(?:\s|$|[.,!?'’])/.test(raw))
     errors.push("Đại từ “I” trong tiếng Anh cần viết hoa.");
-  if (!/[.!?]["”']?$/.test(raw))
-    errors.push("Câu kết nên có dấu kết câu (., ! hoặc ?).");
-
   const isEmail = promptSpec.genre === "email";
   const hasGreeting = /^(dear|hi|hello)\b/i.test(raw);
-  const hasClosing = /(regards|sincerely|thanks|thank you|best wishes)\s*[,!.]?\s*$/i.test(
-    raw,
-  );
+  // Sau lời kết được phép có một dòng ghi tên người viết.
+  const hasClosing =
+    /(regards|sincerely|thanks|thank you|best wishes)\s*[,!.]?\s*(?:\n\s*[^\n]{1,40})?$/i.test(raw);
+  if (!(isEmail && hasClosing) && !/[.!?]["”']?$/.test(raw))
+    errors.push("Câu kết nên có dấu kết câu (., ! hoặc ?).");
   const uniqueRatio = new Set(tokens).size / Math.max(1, tokens.length);
 
   const defaultRubric = [

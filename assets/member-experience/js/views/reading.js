@@ -22,7 +22,7 @@ LF.views.reading = (function () {
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>Luyện đọc · ${a.level} · ${topic.label}</span>
-          <h2>Đọc chủ đề bạn thích, nhớ từ lâu hơn</h2>
+          <h2 role="heading" aria-level="1">Đọc chủ đề bạn thích, nhớ từ lâu hơn</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} +25 XP</span>
@@ -43,7 +43,7 @@ LF.views.reading = (function () {
         </div>
         <div class="read-head-copy">
           <span class="eyebrow"><span class="dot"></span>Bài đọc cá nhân hóa</span>
-          <h2>${esc(a.title)}</h2>
+          <h2 tabindex="-1" data-landing>${esc(a.title)}</h2>
           <p>${esc(a.subtitle)}</p>
           <div class="read-meta">
             <span>${LF.icon("book")} ${a.words} từ</span>
@@ -120,7 +120,7 @@ LF.views.reading = (function () {
               <span class="pill pill-primary pill-sm">${LF.icon("book")} ${esc(a.title)}</span>
               <button class="btn btn-ghost btn-sm" data-back-read>${LF.icon("arrow-left")} Đọc lại</button>
             </div>
-            <p class="pl-prompt">${esc(q.q)}</p>
+            <p class="pl-prompt" ${state.checked ? "" : 'tabindex="-1" data-landing'}>${esc(q.q)}</p>
             <div class="pl-options">
               ${q.options.map((o, i) => {
                 const right = i === q.answer;
@@ -140,7 +140,7 @@ LF.views.reading = (function () {
             <div class="practice-foot">
               <button class="btn btn-ghost btn-sm" data-back-read>${LF.icon("book")} Xem lại bài</button>
               ${state.checked
-                ? `<button class="btn btn-primary" data-next-q>${idx + 1 >= a.questions.length ? "Xem kết quả" : "Câu tiếp"} ${LF.icon("arrow-right")}</button>`
+                ? `<button class="btn btn-primary" data-next-q data-landing>${idx + 1 >= a.questions.length ? "Xem kết quả" : "Câu tiếp"} ${LF.icon("arrow-right")}</button>`
                 : `<button class="btn btn-primary" data-check>${LF.icon("check")} Kiểm tra</button>`}
             </div>
           </div>
@@ -169,7 +169,7 @@ LF.views.reading = (function () {
         <div class="result-card card">
           ${LF.ui.ring(pct, { size: 128, stroke: 10, label: `${state.correct}/${total}`, sub: "câu đúng" })}
           <span class="eyebrow mt-12"><span class="dot"></span>Hoàn thành bài đọc</span>
-          <h2 class="display">${pct === 100 ? "Bạn hiểu bài rất sâu!" : "Đọc xong — thêm một bước tiến."}</h2>
+          <h2 class="display" tabindex="-1" data-landing>${pct === 100 ? "Bạn hiểu bài rất sâu!" : "Đọc xong — thêm một bước tiến."}</h2>
           <p class="muted small">Bạn đã lưu ${state.seen.size} từ mới từ bài “${esc(a.title)}”. Viết lại 2–3 câu tóm tắt sẽ giúp ghi nhớ lâu hơn.</p>
           <div class="result-stats">
             <div><b>${a.words}</b><span>từ đã đọc</span></div>
@@ -186,9 +186,11 @@ LF.views.reading = (function () {
   }
 
   function draw(root) {
-    if (state.phase === "quiz") root.innerHTML = quizHTML();
-    else if (state.phase === "result") root.innerHTML = resultHTML();
-    else root.innerHTML = articleHTML();
+    LF.ui.keepFocus(root, () => {
+      if (state.phase === "quiz") root.innerHTML = quizHTML();
+      else if (state.phase === "result") root.innerHTML = resultHTML();
+      else root.innerHTML = articleHTML();
+    });
   }
 
   function openVocab(key) {

@@ -291,7 +291,8 @@ export function admissions(db, options={}) {
       const app=find(id);
       if(!app||!owns(user,app))unavailable();
       return {...view(app),name:app.name,email:app.email,phone:app.phone,classId:app.class_id,reviewer:app.reviewer,
-        created:app.created,enrollment:enrolled(id),history:all("SELECT at,actor,action,note,message FROM review_events WHERE application=? ORDER BY revision",id)};
+        created:app.created,enrollment:enrolled(id),history:all(`SELECT e.at,e.actor,a.name actorName,e.action,e.note,e.message FROM review_events e
+          LEFT JOIN accounts a ON a.id=e.actor WHERE e.application=? ORDER BY e.revision`,id)};
     }
     const rows=all("SELECT * FROM applications WHERE purged=0 ORDER BY created").filter(a=>owns(user,a)).map(a=>({
       id:a.id,name:a.name,state:a.state,created:a.created,level:JSON.parse(a.result).level,reviewer:a.reviewer,classId:a.class_id,

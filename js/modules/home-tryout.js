@@ -135,13 +135,16 @@ export function mountTryout(host, db) {
       }
       lines.forEach(
         (b, j) =>
-          (b.onclick = () => {
+          (b.onclick = async () => {
             const cue = clip.segments[j];
+            await source;
+            if (!pane.contains(v)) return;
             playingUntil = cue.end;
             v.currentTime = cue.start;
             active = -1;
             highlight(j);
-            v.play().catch(() => {
+            v.play().catch((error) => {
+              if (error.name === "AbortError") return;
               get(pane, ".lf-viet").textContent = "Bấm Phát trên trình phát để nghe video.";
             });
           }),
@@ -197,9 +200,14 @@ export function mountTryout(host, db) {
         t = get(pane, "textarea"),
         note = get(pane, "[role=status]");
       attach(a);
-      get(pane, ".lf-audio").onclick = () => {
+      get(pane, ".lf-audio").onclick = async () => {
+        // Chờ tệp gắn xong, nếu không lần bấm đầu bị hủy và phát nhầm giọng máy.
+        await source;
+        if (!pane.contains(a)) return;
         a.currentTime = cue.start;
-        a.play().catch(() => speak(cue.text));
+        a.play().catch((error) => {
+          if (error.name !== "AbortError" && pane.contains(a)) speak(cue.text);
+        });
       };
       a.ontimeupdate = () => {
         if (a.currentTime >= cue.end) a.pause();

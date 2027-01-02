@@ -20,6 +20,8 @@ import { SKILLS, studentName } from "../domain/analytics.js";
 import { preliminaryGrade } from "../domain/ai-mock.js";
 import { isLate } from "../domain/assessment.js";
 import { mountAI } from "../components/ai-panel.js";
+import { mountRubric } from "./rubric.js";
+import { sharedBackend } from "../services/shared-backend.js";
 import {recordingBox} from "../components/recording.js";
 import { mountPlayer } from "../components/player.js";
 export function teacherGrading({ api, user, cleanup }) {
@@ -52,13 +54,16 @@ export function teacherGrading({ api, user, cleanup }) {
       $("#grade-list").innerHTML = rows
           .map((s) => {
             const a = db.assignments.find((a) => a.id === s.assignmentId);
-            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${new Date(s.submittedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
+            return `<button class="card lesson-choice ${selectedId === s.id ? "selected" : ""}" data-submission="${s.id}"><div class="row between"><strong>${esc(studentName(db, s.studentId))}</strong>${badge(s.status)}</div><h3 class="mt">${esc(a.title)}</h3><p class="small">${SKILLS[a.type]} · ${dateTime(s.submittedAt)} ${s.score != null ? `· ${s.score}/10` : ""}</p>${isLate(s, s.brief || a) ? '<span class="badge amber">Nộp muộn</span>' : ""}</button>`;
           })
           .join("");
-    else
+    else {
+      // Bộ lọc mặc định là "Chờ chấm": giảng viên chưa có bài nào thì không phải do bộ lọc.
+      const received = db.submissions.some((s) =>
+        db.assignments.some((a) => a.id === s.assignmentId && a.teacherId === user.id));
       showEmpty(
         $("#grade-list"),
-        ["#grade-search", "#grade-state", "#grade-skill"],
+        received ? ["#grade-search", "#grade-state", "#grade-skill"] : [],
         {
           noMatch: "Không có bài phù hợp",
           title: "Chưa có bài nộp",
@@ -66,6 +71,7 @@ export function teacherGrading({ api, user, cleanup }) {
         },
         list,
       );
+    }
     $$("[data-submission]").forEach(
       (b) => (b.onclick = () => {
         open(Number(b.dataset.submission));
@@ -76,11 +82,13 @@ export function teacherGrading({ api, user, cleanup }) {
   function open(id) {
     player?.dispose();
     selectedId = id;
+    $$("[data-submission]").forEach((b) =>
+      b.classList.toggle("selected", Number(b.dataset.submission) === id));
     const db = api.snapshot(),
       sub = db.submissions.find((s) => s.id === id),
       current = db.assignments.find((a) => a.id === sub?.assignmentId);
     if (!sub || current?.teacherId !== user.id) {
-      $("#grade-detail").innerHTML=empty("Không tìm thấy bài trong hàng chờ của bạn.")+'<a class="btn" href="?">Trở về hàng chờ</a>';
+      $("#grade-detail").innerHTML=empty("Không tìm thấy bài trong hàng chờ của bạn", "Bài có thể đã được thu hồi hoặc thuộc lớp của giảng viên khác.")+'<a class="btn" href="?">Trở về hàng chờ</a>';
       return;
     }
     const a={keywords:[],targetWords:80,...current,...sub.brief};
@@ -91,7 +99,7 @@ export function teacherGrading({ api, user, cleanup }) {
       ${(sub.earlier||[]).map(x=>`<p>Lần ${Number(x.attempt)} · ${when(x.submittedAt)} · ${Number(x.chars)} ký tự</p>`).join("")}</details>
       <p class="small">Lần nộp ${Number(sub.attempt)||1} · ${when(sub.submittedAt)}</p>
       <div class="reader-box" id="grade-passage">${esc(sub.text) || "Không có nội dung văn bản/kịch bản."}</div><button id="grade-quote" type="button" class="btn">Trích đoạn đã chọn để nhận xét</button>
-      ${a.type === "speaking" ? sub.audioMeta?.fileId ? recordingBox(sub.audioMeta,true) : `<p class="note">${esc(sub.audioMeta?.name || sub.fileName || "Chưa có audio metadata")} · Bản phát dưới đây đọc kịch bản bằng giọng máy, không phải bản thu của sinh viên.</p><div id="grading-player"></div>` : ""}<p class="small muted mt">Từ khóa: ${esc(a.keywords.join(", ") || "Không bắt buộc")} · Mục tiêu ${a.targetWords} từ</p><div id="grading-ai"></div><hr class="divider"><form id="grading-form">${field("score", "Điểm chính thức (0–10)", sub.score ?? "", "number", 'required min="0" max="10" step="0.1"')}${textarea("feedback", "Phản hồi công bố cho sinh viên", sub.feedback, 'required minlength="10" maxlength="3000"')}${sub.status==="graded"?textarea("reason","Lý do chỉnh sửa (người học sẽ thấy)","","required maxlength=500"):""}<p class="form-error" role="alert"></p><button class="btn primary" type="submit">Công bố điểm & phản hồi</button></form>`;
+      ${a.type === "speaking" ? sub.audioMeta?.fileId ? recordingBox(sub.audioMeta,true) : `<p class="note">${esc(sub.audioMeta?.name || sub.fileName || "Chưa có audio metadata")} · Bản phát dưới đây đọc kịch bản bằng giọng máy, không phải bản thu của sinh viên.</p><div id="grading-player"></div>` : ""}<p class="small muted mt">Từ khóa: ${esc(a.keywords.join(", ") || "Không bắt buộc")} · Mục tiêu ${a.targetWords} từ</p><div id="rubric-ai"></div><div id="grading-ai"></div><hr class="divider"><form id="grading-form">${field("score", "Điểm chính thức (0–10)", sub.score ?? "", "number", 'required min="0" max="10" step="0.1"')}${textarea("feedback", "Phản hồi công bố cho sinh viên", sub.feedback, 'required minlength="10" maxlength="3000"')}${sub.status==="graded"?textarea("reason","Lý do chỉnh sửa (người học sẽ thấy)","","required maxlength=500"):""}<p class="form-error" role="alert"></p><button class="btn primary" type="submit">Công bố điểm & phản hồi</button></form>`;
     if (a.type === "speaking"&&!sub.audioMeta?.fileId)
       player = mountPlayer($("#grading-player"), {
         text: sub.text || "No transcript available.",
@@ -99,15 +107,27 @@ export function teacherGrading({ api, user, cleanup }) {
       });
     history.replaceState(null,"","?submission="+id);
     const form = $("#grading-form");
-    const key=`lf.grade.2.${LFSession.scope}.${user.id}.${id}.${sub.revision||0}`;
+    const keyFor=revision=>`lf.grade.2.${LFSession.scope}.${user.id}.${id}.${revision}`;
+    const key=keyFor(sub.revision||0);
     let draft;
-    try{draft=JSON.parse(sessionStorage.getItem(key))}catch{}
+    try{
+      draft=JSON.parse(sessionStorage.getItem(key));
+      // Sinh viên nộp bản mới khi đang chấm: giữ lại nhận xét đã viết, còn điểm thì phải chấm lại.
+      for(let old=(sub.revision||0)-1;!draft&&old>=0;old--){
+        const saved=JSON.parse(sessionStorage.getItem(keyFor(old)));
+        if(!saved)continue;
+        sessionStorage.removeItem(keyFor(old));
+        if(sub.status==="graded"||!saved.feedback)continue;
+        draft={...saved,score:"",moved:true};
+        sessionStorage.setItem(key,JSON.stringify(draft));
+      }
+    }catch{}
     if(draft){form.elements.score.value=draft.score;form.elements.feedback.value=draft.feedback;if(form.elements.reason)form.elements.reason.value=draft.reason||"";}
     const notes=document.createElement("section");
     notes.innerHTML=`<details><summary>Tiêu chí và lịch sử công bố (${sub.gradeHistory?.length||0})</summary>
       <p>Đáp ứng đề 3 · tổ chức 2 · ngữ pháp 3 · từ vựng 2. Ghi rõ minh chứng và một việc có thể sửa.</p>
       ${(sub.gradeHistory||[]).map(g=>`<p>${esc(g.score)}/10 · ${when(g.gradedAt)} · ${esc(g.feedback)} ${g.reason?" · "+esc(g.reason):""}</p>`).join("")}</details>
-      <small role="status">${draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
+      <small role="status">${draft?.moved?"Sinh viên đã nộp bản mới. Nhận xét cũ được giữ lại, hãy đọc bài và chấm lại điểm.":draft?"Đã khôi phục nhận xét riêng":"Nháp trong tab này, sinh viên chưa thấy."}</small>`;
     form.prepend(notes);
     form.oninput=()=>{
       try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(new FormData(form))));
@@ -129,6 +149,12 @@ export function teacherGrading({ api, user, cleanup }) {
       if(f.value.length+patch.length>3000)return toast("Phản hồi tối đa 3.000 ký tự.");
       f.value+=patch;f.focus();form.oninput();quote="";
     };
+    if(sharedBackend&&sub.text?.trim())mountRubric($("#rubric-ai"),{submissionId:id,apply:({score,feedback})=>{
+      if((form.elements.score.value||form.elements.feedback.value)&&!confirm("Thay điểm và phản hồi đang có trong phiếu chấm?"))return;
+      form.elements.score.value=score;form.elements.feedback.value=feedback;form.oninput();
+      form.elements.score.focus();
+      toast("Đã đưa gợi ý vào phiếu chấm. Chưa công bố.");
+    }});
     mountAI($("#grading-ai"), {
       remote:input=>({name:"review",text:JSON.stringify({instructions:a.description,text:input.text}),
         apply:r=>({feedback:r.feedback})}),
@@ -145,9 +171,12 @@ export function teacherGrading({ api, user, cleanup }) {
         `<div class="draft-stats"><span><strong>${r.wordCount}</strong> từ</span><span>Từ khóa: ${r.found.length}/${a.keywords.length}</span><span>Khung ${r.suggestedRange.join("–")}/10</span></div><p class="small">Lỗi mẫu tìm thấy: ${r.errors.length ? esc(r.errors.join(" ")) : "Không phát hiện trong tập quy tắc, không có nghĩa là không có lỗi."}</p>${field("aiScore", "Điểm theo quy tắc, có thể sửa", r.score, "number", 'min="0" max="10" step="0.1"')}${textarea("aiFeedback", "Nhận xét đề xuất", r.feedback, 'maxlength="3000"')}`,
       acceptLabel: "Chấp nhận vào form chấm",
       onAccept: async (_r, state) => {
-        const score = Number($("[name=aiScore]", state).value),
+        // Ô trống đổi sang số sẽ thành 0, nên phải chặn trước khi điền vào form chấm.
+        const typedScore = $("[name=aiScore]", state).value.trim(),
+          score = Number(typedScore),
           feedback = $("[name=aiFeedback]", state).value.trim();
         if (
+          !typedScore ||
           !Number.isFinite(score) ||
           score < 0 ||
           score > 10 ||

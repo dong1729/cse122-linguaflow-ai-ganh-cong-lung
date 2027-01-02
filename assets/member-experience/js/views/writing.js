@@ -17,6 +17,7 @@ LF.views.writing = (function () {
     if (!iso) return "";
     try {
       return new Date(iso).toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
         hour: "2-digit",
         minute: "2-digit",
         day: "2-digit",
@@ -121,7 +122,7 @@ LF.views.writing = (function () {
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>Luyện viết tự do · ${esc(state.prompt.level)} · Không tính điểm lớp</span>
-          <h2>${esc(state.prompt.title)}</h2>
+          <h2 role="heading" aria-level="1">${esc(state.prompt.title)}</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} +${state.prompt.xp} XP</span>
@@ -362,7 +363,7 @@ LF.views.writing = (function () {
           <span><b>Vì sao có kết quả này?</b> ${esc(a.explanation)} ${esc(a.disclaimer)}</span>
         </div>
 
-        ${isStale ? `<p class="tiny mt-8" style="color:var(--accent-ink)"><b>Nội dung bài viết vừa thay đổi.</b> Hãy bấm “Phân tích lại” trước khi lưu vào lịch sử.</p>` : ""}
+        <p data-stale ${isStale ? "" : "hidden"} class="tiny mt-8" style="color:var(--accent-ink)"><b>Nội dung bài viết vừa thay đổi.</b> Hãy bấm “Phân tích lại” trước khi lưu vào lịch sử.</p>
 
         <div class="flex wrap gap-8 mt-16">
           <button type="button" class="btn btn-primary btn-sm" data-ai-accept ${isStale || state.savedAttemptId ? "disabled" : ""}>${LF.icon("check")} ${state.savedAttemptId ? "Đã lưu vào lịch sử" : "Lưu vào lịch sử luyện viết"}</button>
@@ -576,6 +577,8 @@ LF.views.writing = (function () {
           const acceptBtn = root.querySelector("[data-ai-accept]");
           const isStale = state.text.trim() !== state.inputSnapshot.trim();
           if (acceptBtn) acceptBtn.disabled = isStale || Boolean(state.savedAttemptId);
+          const note = root.querySelector("[data-stale]");
+          if (note) note.hidden = !isStale;
         }
       }
     });
@@ -755,16 +758,34 @@ LF.views.writing = (function () {
         if (!entry) return;
         const targetPrompt =
           (LF.data.writingPrompts && LF.data.writingPrompts[entry.promptId]) || state.prompt;
-        state.prompt = targetPrompt;
-        state.text = entry.text || "";
-        state.aiStatus = "idle";
-        state.analysis = null;
-        state.savedAttemptId = null;
-        const saved = LF.store.saveWritingDraft(targetPrompt, state.text);
-        state.savedAt = saved ? saved.updatedAt : null;
-        draw(root);
-        LF.ui.toast("Đã nạp bản viết cũ vào trình soạn thảo.", { icon: "check" });
-        root.querySelector("#writeArea")?.focus();
+        saveDraftNow(root, true);
+        clearTimeout(draftTimer);
+        const load = () => {
+          requestToken++;
+          clearTimeout(aiTimer);
+          state.prompt = targetPrompt;
+          state.text = state.baseline = entry.text || "";
+          state.aiStatus = "idle";
+          state.analysis = null;
+          state.savedAttemptId = null;
+          const saved = LF.store.saveWritingDraft(targetPrompt, state.text);
+          state.savedAt = saved ? saved.updatedAt : null;
+          draw(root);
+          LF.ui.toast("Đã nạp bản viết cũ vào trình soạn thảo.", { icon: "check" });
+          root.querySelector("#writeArea")?.focus();
+        };
+        // Nháp chưa có trong lịch sử sẽ mất hẳn khi bị ghi đè, nên hỏi trước.
+        const draft = (LF.store.getWritingDraft(targetPrompt.id)?.text || "").trim();
+        const kept = !draft || LF.store.getWritingHistory(targetPrompt.id).some((row) => (row.text || "").trim() === draft);
+        if (kept) { load(); return; }
+        LF.ui.modal({
+          title: "Thay bản nháp đang viết?",
+          subtitle: "Bản nháp của đề này chưa lưu vào lịch sử và sẽ mất khi nạp bản cũ.",
+          actions: [
+            { label: "Giữ bản nháp", class: "btn-ghost" },
+            { label: "Nạp bản cũ", class: "btn-primary", onClick: load },
+          ],
+        });
         return;
       }
 
@@ -780,7 +801,10 @@ LF.views.writing = (function () {
               label: "Xóa",
               class: "btn-danger",
               onClick: () => {
-                LF.store.deleteWritingAttempt(state.prompt, attemptId);
+                // Lịch sử có thể đang hiện mọi đề: đồng bộ đúng đề của lượt vừa xóa.
+                const item = LF.store.getWritingHistory().find((row) => row.id === attemptId);
+                LF.store.deleteWritingAttempt(LF.data.writingPrompts?.[item?.promptId] || state.prompt, attemptId);
+                if (state.savedAttemptId === attemptId) state.savedAttemptId = null;
                 draw(root);
                 LF.ui.toast("Đã xóa khỏi lịch sử luyện viết.", { icon: "trash" });
               },

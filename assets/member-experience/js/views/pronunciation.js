@@ -7,6 +7,7 @@ LF.views.pronunciation = (function () {
   let completed = [];
   let recWord = null;
   let recBusy = false;
+  let recording = null;
   let recResult = null;
   let rootEl = null;
 
@@ -17,7 +18,7 @@ LF.views.pronunciation = (function () {
           <div class="section-head">
             <div>
               <a class="btn btn-primary" href="student-pronunciation.html">Luyện 44 âm IPA →</a>
-              <h3 class="section-title">Bảng âm cần luyện</h3>
+              <h3 class="section-title mt-16" tabindex="-1" data-landing>Bảng âm cần luyện</h3>
               <p class="section-sub">Chọn một âm, nghe mẫu ở 3 tốc độ rồi ghi âm để so sánh.</p>
             </div>
             <span class="pill pill-primary pill-sm">${LF.icon("volume")} IPA</span>
@@ -26,7 +27,7 @@ LF.views.pronunciation = (function () {
             <input class="input" data-find-sound type="search" placeholder="ship, sheep, /ɪ/…" />
           </label>
           <p role="status" data-empty-sound hidden>Chưa có âm phù hợp. <button class="btn btn-ghost" data-clear-sound>Xóa lọc</button></p>
-          <div class="ipa-grid">
+          <div class="ipa-grid mt-16">
             ${LF.data.pronunciationGroups.map(g => `
               <button class="ipa-card" data-sound="${g.id}" data-vocab="${esc(g.words.map(w=>w.word).join(" "))}">
                 <span class="tiny">${esc(g.group)}</span>
@@ -73,7 +74,7 @@ LF.views.pronunciation = (function () {
               <span class="icon-tile">${LF.icon("volume")}</span>
               <div class="grow">
                 <span class="eyebrow" style="margin-bottom:3px">${esc(g.group)}</span>
-                <h3>${esc(g.title)}</h3>
+                <h3 tabindex="-1" data-landing>${esc(g.title)}</h3>
                 <span class="ipa-big">${esc(g.ipa)}</span>
               </div>
               ${done ? `<span class="pill pill-success pill-sm">${LF.icon("check")} Đã luyện</span>` : ""}
@@ -88,7 +89,7 @@ LF.views.pronunciation = (function () {
                     <span>${esc(w.ipa)} · ${esc(w.vi)}</span>
                   </div>
                   <div class="speed-btns" role="group" aria-label="Tốc độ đọc">
-                    <button data-say="${esc(w.word)}" data-rate="0.6" title="Chậm">0.6×</button>
+                    <button data-say="${esc(w.word)}" data-rate="0.6" title="Chậm">0,6×</button>
                     <button data-say="${esc(w.word)}" data-rate="0.85" title="Vừa">0,85×</button>
                     <button data-say="${esc(w.word)}" data-rate="1.1" title="Nhanh">1,1×</button>
                   </div>
@@ -98,7 +99,7 @@ LF.views.pronunciation = (function () {
             <div class="rec-panel">
               <h4>${recWord ? `Đang so sánh: “${esc(recWord)}”` : "Ghi âm và so sánh"}</h4>
               <p>${recWord ? "Bấm micro, đọc to từ trong 2–3 giây." : "Chọn micro ở một từ bên trên để bắt đầu."}</p>
-              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="Bắt đầu ghi âm">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
+              ${recWord ? `<button class="mic-btn ${recBusy ? "rec" : ""}" data-rec-start aria-label="${recBusy ? "Dừng ghi âm" : "Bắt đầu ghi âm"}">${LF.icon(recBusy ? "pause" : "mic")}</button>` : ""}
               <div class="rec-result" id="recResult">${recResultHTML()}</div>
             </div>
             <div class="flex gap-10 wrap mt-20">
@@ -137,13 +138,22 @@ LF.views.pronunciation = (function () {
 
   function paint() {
     if (!rootEl) return;
-    rootEl.innerHTML = body();
+    LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
   }
 
   function nextSound() {
     const list = LF.data.pronunciationGroups;
     const idx = list.findIndex(g => g.id === (active && active.id));
     return list[(idx + 1) % list.length];
+  }
+
+  // Rời âm đang luyện thì hủy lượt thu, nếu không kết quả cũ hiện nhầm ở âm mới.
+  function resetRec() {
+    LF.speech.stopRecognition();
+    recording = null;
+    recWord = null;
+    recResult = null;
+    recBusy = false;
   }
 
   function startRec(word) {
@@ -157,7 +167,7 @@ LF.views.pronunciation = (function () {
       paint();
     };
     if (!LF.speech.recognitionAvailable()) { fallback(); return; }
-    const rec = LF.speech.listen({
+    const rec = recording = LF.speech.listen({
       onEnd: (text) => {
         recBusy = false;
         if (!text) { recResult = { note: "Chưa nghe thấy giọng. Thử lại gần micro hơn." }; paint(); return; }
@@ -202,15 +212,15 @@ LF.views.pronunciation = (function () {
       const sound = t.closest("[data-sound]");
       if (sound) {
         active = LF.data.pronunciationGroups.find(g => g.id === sound.dataset.sound) || null;
-        recWord = null; recResult = null; recBusy = false;
+        resetRec();
         LF.ui.sfx("tap");
         paint();
         return;
       }
-      if (t.closest("[data-pron-back]")) { active = null; paint(); return; }
+      if (t.closest("[data-pron-back]")) { active = null; resetRec(); paint(); return; }
       if (t.closest("[data-pron-next]")) {
         active = nextSound();
-        recWord = null; recResult = null; recBusy = false;
+        resetRec();
         LF.ui.sfx("tap");
         paint();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -226,6 +236,7 @@ LF.views.pronunciation = (function () {
       }
       const rec = t.closest("[data-rec]");
       if (rec) { LF.ui.sfx("tap"); startRec(rec.dataset.rec); return; }
+      if (t.closest("[data-rec-start]") && recBusy) { recording?.stop(); return; }
       if (t.closest("[data-rec-start]") && recWord) { LF.ui.sfx("tap"); startRec(recWord); return; }
       const done = t.closest("[data-pron-done]");
       if (done && active) {

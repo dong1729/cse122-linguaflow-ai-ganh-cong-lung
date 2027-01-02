@@ -142,7 +142,7 @@ body[data-role=student] :is(.video-tile,.stat,.shortcut-card) {box-shadow:0 4px 
 .sky-map .path-row.current .path-card {border-color:#699aff;box-shadow:0 5px #b7cefe}
 .sky-map .path-row .path-title {font-size:17px;font-weight:750}
 .sky-map .path-row .path-type {font-size:13px}
-.sky-map .path-start {color:#2257ca}
+.sky-map .path-start {color:var(--primary-ink)}
 .sky-map .path-week .on i {color:white;font-style:normal}
 .sky-map.flat .path-node,.sky-map.flat .path-card,.sky-map.flat .sky-scene img,.sky-map.flat .sky-tabs button {transform:none!important;box-shadow:none!important}
 html[data-member-access=allowed] :is(.nav-item.active,.btn-primary) {box-shadow:0 3px #487ec535}
@@ -258,6 +258,8 @@ html[data-member-access=allowed] :is(.icon-tile,.card-pad) {box-shadow:0 4px #80
 #video-library .video-shelf-track {grid-auto-flow:row;grid-auto-columns:auto}
 .sky-map .path-row:nth-child(even) .path-card {text-align:left;align-items:stretch}
 .sky-map .path-row:nth-child(even) .path-card-top {flex-direction:row}
+.sky-map .path-row:nth-child(even) :is(.path-title,.path-sub) {text-align:left}
+.sky-map .path-row:nth-child(even) :is(.path-start,.path-state) {align-self:flex-start}
 .sky-map .sky-tabs {margin:10px 0 15px}
 .sky-scene img {height:91%}
 #studio .vs-cues .vs-cue>div {min-width:0}
@@ -506,7 +508,7 @@ html[data-motion=off] .sky-map.flat .path-node {transform:none}
 .lf-block summary{font-size:13px;padding-block:7px;color:var(--primary-ink)}
 .lf-plan-reminder form,.lf-deadline{display:grid;gap:14px;margin-top:14px}
 .lf-deadline{background:var(--sun-soft);color:var(--sun-ink);border-radius:15px;padding:14px;overflow-wrap:anywhere}
-.lf-plan-reminder summary svg{width:20px;height:20px;vertical-align:middle}
+.lf-plan-reminder summary svg{display:inline-block;width:20px;height:20px;vertical-align:middle}
 .lf-plan-reminder input[type=time]{display:block;padding:9px;margin-top:6px;border-radius:10px;font:inherit;border:1px solid var(--line);color:inherit;background:var(--bg-soft)}
 .lf-plan-reminder [role=alert]{color:var(--sun-ink)}
 .lf-plan-reminder input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--primary)}

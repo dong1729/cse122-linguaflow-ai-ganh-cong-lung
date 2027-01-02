@@ -30,7 +30,7 @@ module.exports=async({p,visit,size,q,click,snap,ctx,base,errors,admin,invite,sle
  const data={invite,name:"Học viên",email:"ref@example.test",level:"B1",password:require("node:crypto").randomUUID()};
  assert.ok((await ctx.request.post(base+"/api/auth/register",{data})).ok());
  await visit("student-dashboard");await click("#cambridge summary");await q("[data-cambridge]").waitFor();
- await visit("student-dictionary");await q("[data-cambridge]").waitFor();
+ await visit("student-dictionary");await click(".lex-options summary");await q("[data-cambridge]").waitFor();
  assert.equal((await ctx.request.get(stats)).status(),403);
  assert.deepEqual(errors,[]);console.log("operations OK");
 };

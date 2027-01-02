@@ -34,24 +34,34 @@ LF.util = (function () {
     const d = new Date();
     return d.toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
   };
+  // Cùng quy tắc với máy chủ (backend/preferences.js) để tên lưu được trên mọi thiết bị.
+  const validName = (name) => {
+    const text = String(name || "").trim();
+    return text.length >= 2 && text.length <= 24 && !/[<>\u0000-\u001f]/.test(text);
+  };
   const initials = (name) => {
     const parts = String(name || "Bạn").trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return "B";
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
   };
   const weekdayLabels = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-  const dateKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  // Mọi mốc ngày giờ tính theo Việt Nam, không theo múi giờ của máy.
+  const dayAfter = (days) => {
+    const d = new Date(todayKey());
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  const hourNow = () => new Date(Date.now() + 7 * 36e5).getUTCHours();
   const last7 = () => {
     const out = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      out.push({ label: weekdayLabels[d.getDay()], date: d.getDate(), iso: dateKey(d), today: i === 0 });
+      const iso = dayAfter(-i), d = new Date(iso);
+      out.push({ label: weekdayLabels[d.getUTCDay()], date: d.getUTCDate(), iso, today: i === 0 });
     }
     return out;
   };
   const greeting = () => {
-    const h = new Date().getHours();
+    const h = hourNow();
     if (h < 11) return "Chào buổi sáng";
     if (h < 14) return "Chào buổi trưa";
     if (h < 18) return "Chào buổi chiều";
@@ -72,9 +82,12 @@ LF.util = (function () {
     };
     requestAnimationFrame(step);
   };
+  // Bàn phím điện thoại tự gõ dấu nháy cong: "I’d" phải khớp với "I'd".
+  const plainWords = (text) => String(text).toLowerCase().replace(/[‘’]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
   const similarity = (a, b) => {
-    const s1 = String(a).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
-    const s2 = String(b).toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const s1 = plainWords(a);
+    const s2 = plainWords(b);
     if (!s1.length || !s2.length) return 0;
     const dp = Array.from({ length: s1.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= s2.length; j++) dp[0][j] = j;
@@ -93,7 +106,7 @@ LF.util = (function () {
   const XP_PER_LEVEL = 250;
   const levelFromXp = (xp) => Math.max(1, Math.floor(xp / XP_PER_LEVEL) + 1);
   const xpToNext = (xp) => XP_PER_LEVEL - (xp % XP_PER_LEVEL);
-  return { $, $$, esc, fmt, clamp, todayKey, dateKey, initials, last7, greeting, countUp, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
+  return { $, $$, esc, fmt, clamp, todayKey, dayAfter, hourNow, validName, initials, last7, greeting, countUp, plainWords, similarity, levelFromXp, xpToNext, XP_PER_LEVEL };
 })();
 
 /* ================================= Store ================================= */
@@ -164,15 +177,20 @@ LF.store = (function () {
     if (!p) return;
     const today = LF.util.todayKey();
     if (p.today !== today) {
+      const gap = Math.round((Date.parse(today) - Date.parse(p.today)) / 864e5);
       p.today = today;
-      p.week = [0].concat((p.week || []).slice(0, 6));
+      // Phần tử cuối là hôm nay: dời trái đúng số ngày đã qua, kể cả những ngày không mở web.
+      const shift = LF.util.clamp(gap || 1, 1, 7);
+      p.week = (p.week || []).concat(Array(shift).fill(0)).slice(-7);
       p.dailyXp = 0;
       p.stats.todayListen = 0;
       p.stats.todaySpeak = 0;
       p.stats.todayRead = 0;
       p.stats.todayChat = 0;
       p.stats.todayWrite = 0;
-      p.claimed = [];
+      // Thưởng tuần chỉ mở lại sau 7 ngày, không theo nhiệm vụ ngày.
+      const weekly = Date.parse(today) - Date.parse(p.weeklyClaimedOn) < 7 * 864e5;
+      p.claimed = weekly ? ["weekly"] : [];
       save();
     }
   };
@@ -268,8 +286,20 @@ LF.store = (function () {
     }
   };
 
+  // Tab khác vừa lưu: nhận bản mới, nếu không lần lưu sau ở tab này sẽ xóa nháp và từ đã lưu bên kia.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !e.newValue || !state.profile) return;
+    try {
+      const next = JSON.parse(e.newValue);
+      if (!next?.profile || !next.progress) return;
+      state = next;
+      if (LF.shell) LF.shell.refresh();
+    } catch (err) { /* dữ liệu lạ: giữ bản đang có */ }
+  });
+
   const getProfile = () => state.profile;
-  const getProgress = () => state.progress;
+  // Trang mở qua nửa đêm: sang ngày mới trước khi đọc hoặc cộng số liệu của hôm nay.
+  const getProgress = () => { ensureToday(); return state.progress; };
 
   const createProfile = (data) => {
     const isNew = !state.profile;
@@ -305,7 +335,7 @@ LF.store = (function () {
   };
 
   const addXp = (amount, opts) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     const beforeLevel = LF.util.levelFromXp(p.xp);
     const beforeDaily = p.dailyXp;
@@ -329,13 +359,13 @@ LF.store = (function () {
   };
 
   const finishActivity = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
     const todayKey = "today" + kind.charAt(0).toUpperCase() + kind.slice(1);
     if (typeof p.stats[todayKey] === "number") p.stats[todayKey] += 1;
-    if (new Date().getHours() >= 22) p.stats.night += 1;
+    if (LF.util.hourNow() >= 22) p.stats.night += 1;
     const steps = LF.data.buildPath(state.profile).flatMap(unit=>unit.lessons);
     if (steps[p.stats.pathDone || 0]?.type === kind) p.stats.pathDone = (p.stats.pathDone || 0) + 1;
     const res = addXp(xp, { coins: coins || 0 });
@@ -348,6 +378,7 @@ LF.store = (function () {
     const p = state.progress;
     if (!p || p.claimed.includes(id)) return false;
     p.claimed.push(id);
+    if (id === "weekly") p.weeklyClaimedOn = LF.util.todayKey();
     p.coins += coins;
     save();
     if (LF.shell) LF.shell.refresh();
@@ -384,7 +415,7 @@ LF.store = (function () {
 
   // shared completion for the tool modules (pron / flash / exam / grammar / focus)
   const logTool = (kind, xp, coins) => {
-    const p = state.progress;
+    const p = getProgress();
     if (!p) return;
     p.stats.lessons += 1;
     p.stats[kind] = (p.stats[kind] || 0) + 1;
@@ -420,9 +451,7 @@ LF.store = (function () {
     if (!p || !p.mistakes) return;
     const item = p.mistakes.find(m => m.id === id);
     if (!item) return;
-    const d = new Date();
-    d.setDate(d.getDate() + (days || 1));
-    item.due = LF.util.dateKey(d);
+    item.due = LF.util.dayAfter(days || 1);
     save();
   };
 
@@ -598,7 +627,7 @@ LF.ui = (function () {
     if (!wrap) return;
     const el = document.createElement("div");
     el.className = "toast " + (opts.type || "");
-    el.innerHTML = `${LF.icon(opts.icon || (opts.type === "reward" ? "gift" : "check"))}<span>${message}</span>`;
+    el.innerHTML = `${LF.icon(opts.icon || (opts.type === "reward" ? "gift" : "check"))}<span>${esc(message)}</span>`;
     wrap.appendChild(el);
     setTimeout(() => {
       el.classList.add("out");
@@ -615,9 +644,9 @@ LF.ui = (function () {
     overlay.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(opts.title || "")}">
         <div class="modal-head">
-          <div>${opts.eyebrow ? `<div class="eyebrow" style="margin-bottom:6px">${opts.eyebrow}</div>` : ""}
-            <h3>${opts.title || ""}</h3>
-            ${opts.subtitle ? `<p>${opts.subtitle}</p>` : ""}
+          <div>${opts.eyebrow ? `<div class="eyebrow" style="margin-bottom:6px">${esc(opts.eyebrow)}</div>` : ""}
+            <h3>${esc(opts.title || "")}</h3>
+            ${opts.subtitle ? `<p>${esc(opts.subtitle)}</p>` : ""}
           </div>
           <button class="btn-icon modal-close" aria-label="Đóng">${LF.icon("x")}</button>
         </div>
@@ -626,18 +655,37 @@ LF.ui = (function () {
       </div>`;
     document.body.appendChild(overlay);
 
+    // Hộp thoại mờ dần trong 160 ms; bấm đúp không được chạy thao tác lần hai.
+    const opener = document.activeElement;
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
       document.removeEventListener("keydown", onKey);
+      // Nút đã mở hộp thoại có thể bị vẽ lại; khi đó về phần đầu của màn mới.
+      const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector("[data-landing]");
+      if (overlay.contains(document.activeElement)) back?.focus({ preventScroll: true });
       overlay.style.animation = "fadeIn .18s reverse";
       setTimeout(() => overlay.remove(), 160);
     };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const onKey = (e) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      // Giữ phím Tab trong hộp thoại, không để tiêu điểm rơi xuống trang phía sau.
+      const items = [...overlay.querySelectorAll("button, input, select, textarea, a[href]")].filter(el => !el.disabled && el.offsetParent);
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && (document.activeElement === edge || !overlay.contains(document.activeElement))) {
+        e.preventDefault();
+        (e.shiftKey ? items.at(-1) : items[0]).focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
     overlay.querySelector(".modal-close").addEventListener("click", close);
     (opts.actions || []).forEach((a, i) => {
       const btn = overlay.querySelector(`[data-action="${i}"]`);
       if (btn) btn.addEventListener("click", () => {
+        if (closed) return;
         if (a.onClick) {
           const keep = a.onClick(close);
           if (keep !== false) close();
@@ -647,6 +695,20 @@ LF.ui = (function () {
     const focusable = overlay.querySelector("button, input, textarea, a[href]");
     if (focusable) setTimeout(() => focusable.focus(), 40);
     return { close, root: overlay };
+  }
+
+  // Vẽ lại cả màn làm mất tiêu điểm bàn phím. Trả tiêu điểm về đúng nút vừa dùng;
+  // nếu nút đó không còn hoặc bị khóa thì về phần tử có data-landing.
+  function keepFocus(root, paint) {
+    const el = document.activeElement;
+    const inside = !!el && el !== root && root.contains(el);
+    const selector = !inside ? "" : el.id ? "#" + CSS.escape(el.id) : [...el.attributes]
+      .filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("");
+    paint();
+    if (!inside) return;
+    const same = selector && root.querySelector(selector);
+    const target = same && !same.disabled ? same : root.querySelector("[data-landing]");
+    target?.focus({ preventScroll: true });
   }
 
   function ring(pct, opts) {
@@ -809,7 +871,7 @@ LF.ui = (function () {
     } catch (e) {}
   }
 
-  return { avatar, toast, modal, ring, radar, busy, confetti, sfx, esc };
+  return { avatar, toast, modal, keepFocus, ring, radar, busy, confetti, sfx, esc };
 })();
 
 /* =============================== Speech ================================= */
@@ -850,7 +912,8 @@ LF.speech = (function () {
           if (e.results[i].isFinal) finalText += t + " ";
           else interim += t;
         }
-        if (opts.onInterim) opts.onInterim(interim);
+        // Gửi cả phần đã chốt, nếu không chữ vừa nhận sẽ biến mất khỏi màn hình.
+        if (opts.onInterim) opts.onInterim((finalText + interim).trim());
       };
       const session=recog;
       recog.onerror = (e) => {
@@ -1122,7 +1185,11 @@ LF.router = (function () {
   }
 
   function start() {
-    window.addEventListener("hashchange", render);
+    window.addEventListener("hashchange", () => {
+      // Bấm Quay lại khi hộp thoại đang mở: đóng nó cùng màn cũ.
+      document.querySelectorAll(".overlay .modal-close").forEach(btn => btn.click());
+      render();
+    });
     if (!location.hash) location.hash = "#/";
     else render();
   }
@@ -1202,6 +1269,20 @@ window.addEventListener("linguaflow:official-metrics", (event) => {
   if ((before !== sig(LF.store.getProgress()) || ["path","dashboard","rewards","profile"].includes(LF.router.parse())) && OFFICIAL_SAFE_ROUTES.includes(LF.router.parse()) && !typing) LF.router.render();
 });
 
+// Đổi sáng/tối chỉ cập nhật các nút, không vẽ lại màn hình để giữ bài đang làm.
+window.addEventListener("lf-surface", () => {
+  const dark = document.documentElement.dataset.surface === "dark";
+  document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+    btn.innerHTML = LF.icon(dark ? "sun" : "moon");
+    btn.setAttribute("aria-label", dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
+  });
+  document.querySelectorAll("[data-appearance]").forEach(btn => {
+    const on = btn.dataset.appearance === window.LFSession.preference();
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+  });
+});
+
 window.addEventListener("DOMContentLoaded", () => {
   if (document.documentElement.dataset.memberAccess !== "allowed") return;
   LF.store.load();
@@ -1220,7 +1301,6 @@ window.addEventListener("DOMContentLoaded", () => {
       LF.store.setTheme(next);
       LF.ui.sfx("tap");
       LF.ui.toast(next === "dark" ? "Đã bật giao diện tối." : "Đã bật giao diện sáng.", { icon: next === "dark" ? "moon" : "sun" });
-      LF.router.render();
       return;
     }
 
@@ -1255,6 +1335,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (e.target.closest("[data-lumi]")) { openLumi(); return; }
 
-    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) panel.hidden = true;
+    if (panel && !panel.hidden && !e.target.closest(".notif-wrap")) {
+      panel.hidden = true;
+      document.querySelector("[data-notif-toggle]")?.setAttribute("aria-expanded", "false");
+    }
   });
 });

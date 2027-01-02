@@ -52,7 +52,11 @@ function playOne(text,opts,token){
       if(!u.voice){done(false);return;}
       u.onstart=start;
       u.onend=()=>done(true);
-      u.onerror=()=>done(false);
+      u.onerror=e=>{
+        // Trang tự ngắt câu đọc (đổi màn, bấm phát video) thì không phải lỗi giọng đọc.
+        if(["interrupted","canceled"].includes(e.error)&&token===serial)++serial;
+        done(false);
+      };
       synth.speak(u);
     }else done(false);
   });

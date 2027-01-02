@@ -1,6 +1,6 @@
 import { esc, empty } from "../ui.js";
 export function barChart(rows, label, max = null) {
-  if (!rows.length) return empty("Chưa có dữ liệu biểu đồ");
+  if (!rows.length) return empty("Chưa có dữ liệu biểu đồ", "Biểu đồ sẽ hiện khi có kết quả đầu tiên.");
   const ceiling = max || Math.max(1, ...rows.map((r) => r.value));
   return `<div class="chart" role="img" aria-label="${esc(label)}: ${esc(rows.map((r) => `${r.label}: ${r.value ?? "chưa có dữ liệu"}`).join(", "))}">${rows.map((r) => `<div class="chart-col"><span class="chart-value">${r.value ?? "—"}</span><div class="chart-bar" style="height:${r.value == null ? 0 : Math.max(2, (r.value / ceiling) * 120)}px"></div><small>${esc(r.label)}</small></div>`).join("")}</div>`;
 }

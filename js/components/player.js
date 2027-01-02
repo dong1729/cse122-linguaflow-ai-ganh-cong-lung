@@ -52,7 +52,8 @@ export function mountPlayer(host, {
   const media = () => mode === "fallback" ? fallback : mode === "audio" ? audio : null;
   if(![...speed.options].some(o=>o.value===String(rate)))speed.add(new Option(rate+"x",String(rate)));
   speed.value = String(rate);
-  note.textContent = audio ? "Điều khiển bản thu của bài." : "Thời gian và nút lùi của giọng tổng hợp là ước lượng.";
+  const mainNote = audio ? "Điều khiển bản thu của bài." : "Thời gian và nút lùi của giọng tổng hợp là ước lượng.";
+  note.textContent = mainNote;
 
   function setPlaying(next) {
     playing = next;
@@ -148,6 +149,13 @@ export function mountPlayer(host, {
   function play() {
     if (disposed || playing) return;
     stopVoice();
+    if (mode === "fallback") {
+      // Nút Phát luôn trở về bản chính, bản dự phòng có nút riêng.
+      fallback.pause();
+      mode = audio ? "audio" : "speech";
+      note.textContent = mainNote;
+      time();
+    }
     const active = media();
     if (active) playMedia(active);
     else playSpeech();

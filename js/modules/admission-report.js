@@ -11,6 +11,9 @@ export function mountReport(host){
   let stamp=0,period={};
   async function load(stage=0,page=1){
     const current=++stamp;
+    // Các nút được vẽ lại sau khi tải, nhớ nút vừa bấm để trả lại tiêu điểm.
+    const active=document.activeElement,fromGrid=grid.contains(active),fromPager=list.contains(active);
+    const pagerIndex=[...list.querySelectorAll("button")].indexOf(active);
     list.textContent="Đang tổng hợp…";
     try{
       const params=new URLSearchParams({...period,stage,page});
@@ -27,6 +30,9 @@ export function mountReport(host){
           ${r.application?`<a href="reviews.html?application=${encodeURIComponent(r.application)}">Xem hồ sơ →</a>`:"<span>Lượt ẩn danh</span>"}</div>`).join("")||"<p>Chưa có lượt phù hợp.</p>"}`;
       grid.querySelectorAll("button").forEach(b=>b.onclick=()=>load(Number(b.dataset.stage)));
       list.querySelectorAll("button").forEach(b=>b.onclick=()=>load(stage,Number(b.dataset.page)));
+      const pager=[...list.querySelectorAll("button")];
+      if(fromGrid)grid.children[stage].focus();
+      else if(fromPager)(pager[pagerIndex]?.disabled?pager.find(b=>!b.disabled):pager[pagerIndex])?.focus();
     }catch(e){if(current===stamp){grid.replaceChildren();list.textContent=e.message}}
   }
   form.onsubmit=e=>{e.preventDefault();period=Object.fromEntries(new FormData(form));load()};

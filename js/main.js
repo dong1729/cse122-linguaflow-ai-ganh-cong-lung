@@ -48,7 +48,7 @@ const navigation = {
 };
 if(sharedBackend) for(const role of ["teacher","admin"])
   navigation[role][0].items.push(["reviews","Hồ sơ đầu vào","clipboard"]);
-if(sharedBackend)navigation.admin[0].items.push(["features","Điều hành","settings"]);
+if(sharedBackend)navigation.admin[0].items.push(["features","Điều hành","settings"],["admin-ai","Trợ lý AI","sparkles"]);
 if(sharedBackend)for(const role of ["teacher","admin"])navigation[role][1].items.push(["student-grammar","Giáo trình ngữ pháp","book"]);
 const navItems = (name) => navigation[name].flatMap((group) => group.items);
 const navMarkup = (groups, currentPage) =>
@@ -71,12 +71,14 @@ const roleNames = {
   teacher: "Giảng viên",
   admin: "Quản trị viên",
 };
+// Bỏ phần vai trò khi tên tài khoản đã chính là vai trò.
+const accountLabel = (u) => u.name === roleNames[u.role] ? u.name : `${u.name} · ${roleNames[u.role]}`;
 const demoOptions = (db) =>
   db.users
     .filter((u) => u.status === "active")
     .map(
       (u) =>
-        `<option value="${u.id}">${esc(u.name)} · ${roleNames[u.role]}</option>`,
+        `<option value="${u.id}">${esc(accountLabel(u))}</option>`,
     )
     .join("");
 // Cùng cách viết tắt với khu tự học (chữ đầu của họ và tên) để ảnh đại diện không đổi khi chuyển trang.
@@ -96,7 +98,7 @@ const accountCard = (user, db, g) => {
   return `<div class="sidebar-foot sidebar-account"><div class="account-card"><div class="account-top"><span class="avatar" aria-hidden="true">${esc(initials)}</span><span class="account-meta"><strong>${esc(user.name)}</strong><span>${roleNames[user.role]}</span></span></div>${
     g
       ? accountXp(g)
-      : `<p class="account-note">Không gian ${roleNames[user.role].toLowerCase()} · Quản lý lớp học và học liệu.</p>`
+      : `<p class="account-note">Không gian ${roleNames[user.role].toLowerCase()} · ${user.role === "admin" ? "Quản lý tài khoản và danh mục" : "Quản lý lớp học và học liệu"}.</p>`
   }<label class="account-demo">Đổi vai trò demo<select id="demo-user-sidebar" class="demo-select"><option value="">Chọn tài khoản</option>${demoOptions(db)}</select></label></div></div>`;
 };
 export const brand = `<a class="brand" href="${href("index")}"><span class="brand-icon" aria-hidden="true"><img src="${new URL("../assets/images/brand/logo-mark.svg", import.meta.url).href}" width="32" height="32" alt=""></span>LinguaFlow<span class="brand-dot">.</span></a>`;
@@ -144,7 +146,7 @@ function shell(user, db) {
       document.querySelectorAll('a[href$="/reviews.html"]').forEach(a=>a.append(" ("+count+")"));
     }).catch(()=>{});
   }
-  const firstName = user.name.split(" ").at(-1);
+  const firstName = user.name === roleNames[user.role] ? user.name.toLowerCase() : user.name.trim().split(/\s+/).at(-1);
   const initials = initialsOf(user.name);
   const avatar = `<span class="avatar" title="${esc(user.name)} · ${roleNames[user.role]}">${esc(initials)}</span>`;
   $("#app").innerHTML =
@@ -161,6 +163,7 @@ function shell(user, db) {
   LFSession.revealNav($("#app-sidebar nav"));
   $("#demo-user-sidebar")?.addEventListener("change", switchDemo);
   if (sharedBackend) {
+    $('label[for="demo-user"]')?.remove();
     $("#demo-user").remove();
     $("#demo-user-sidebar")?.closest(".account-demo")?.remove();
     $(".demo-bar span").textContent = "Tiến độ được lưu theo tài khoản";
@@ -218,6 +221,7 @@ const desktopQuery = window.matchMedia("(min-width: 1025px)");
 desktopQuery.addEventListener("change", (event) => {
   if (event.matches) setNavOpen(false);
 });
+let syncTheme;
 export function bindTheme() {
   const b = $("#theme");
   if (!b) return;
@@ -227,7 +231,9 @@ export function bindTheme() {
     b.innerHTML = icon(dark ? "sun" : "moon");
   };
   sync();
-  window.addEventListener("lf-surface",sync);
+  // Mỗi lần lưu sẽ vẽ lại trang. Gỡ hàm của nút cũ để không cộng dồn.
+  window.removeEventListener("lf-surface",syncTheme);
+  window.addEventListener("lf-surface",syncTheme=sync);
   b.onclick = () => {
     LFSession.apply(undefined,document.body.classList.contains("dark")?"light":"dark");
     sync();
@@ -302,7 +308,7 @@ async function render() {
           .filter((u) => u.status === "active" && declaredRoles.includes(u.role))
           .map(
             (u) =>
-              `<button class="btn primary" data-login="${u.id}">${esc(u.name)} · ${roleNames[u.role]}</button>`,
+              `<button class="btn primary" data-login="${u.id}">${esc(accountLabel(u))}</button>`,
           )
           .join(
             "",
@@ -344,6 +350,11 @@ async function render() {
     };
     if (sharedBackend && page === "content-sources") context.api = await managementApi();
     if (sharedBackend && page === "student-video") context.sharedLibrary = await request("library");
+    if(page==="admin-ai"){
+      if(sharedBackend)await (await import("./modules/admin-ai.js")).mountAdminAI($("#content"));
+      else $("#content").innerHTML=empty("Cần chạy bản máy chủ","Bản trình duyệt không gọi AI nên chưa có số liệu để theo dõi.");
+      return;
+    }
     // Màn dùng chung có nhiều vai trò: chọn module theo vai trò của người đang đăng nhập.
     if(sharedBackend && page==="student-grammar" && !(user.role==="student" && location.search.includes("classic=1"))){
       await (await import("./components/grammar/index.js")).mountGrammar(context);

@@ -106,3 +106,19 @@ Ca kiểm tra trong tests/weekly-quiz.test.mjs dùng hai lượt 7 và 10 đư�
 - [169](prompts-log.md#prompt-169) · 30/12/2026 14:23 +0700 · Codex tích hợp ba nhà cung cấp và nhận dạng tiếng Anh có xác nhận. Kiểm thử mô phỏng, nhóm cần tự xác nhận khóa và micro thật.
 
 - [170](prompts-log.md#prompt-170) · 30/12/2026 21:13 +0700 · Claude rà soát và sửa lỗi ở màn sinh viên, giảng viên, quản trị và máy chủ, mỗi lỗi một commit kèm kiểm thử. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [171](prompts-log.md#prompt-171) · 30/12/2026 22:26 +0700 · Claude rà soát và sửa lỗi ở duyệt hồ sơ, quản trị, biên tập và soạn quiz, mỗi lỗi một commit kèm kiểm thử. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [172](prompts-log.md#prompt-172) · 30/12/2026 23:04 +0700 · Claude rà soát và sửa lỗi khu tự học, mỗi lỗi một commit kèm kịch bản trình duyệt. Nhóm cần tự đọc và thử với micro thật trước khi gộp.
+
+- [173](prompts-log.md#prompt-173) · 31/12/2026 02:12 +0700 · Claude rà soát sáu công cụ quản trị và sửa 18 lỗi, mỗi lỗi một commit kèm kịch bản trình duyệt. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [174](prompts-log.md#prompt-174) · 31/12/2026 07:13 +0700 · Claude rà soát qua đêm 44 đợt, 159 commit sửa lỗi và kiểm thử, `npm test` đạt 340/340. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [175](prompts-log.md#prompt-175) · 01/01/2027 23:27 +0700 · Claude sửa lỗi khu tự học, 30 commit kèm kịch bản bàn phím, `npm test` đạt 341/341. Nhóm cần tự đọc và thử lại trước khi gộp.
+
+- [173-SV3](prompts-log.md#prompt-173-sv3) · 31/12/2026 00:50 +0700 · Claude tái hiện và sửa lỗi ở màn Người dùng và Cấu hình, mỗi lỗi một commit kèm kiểm thử. SV3 cần tự thử lại và giải thích trước khi gộp.
+
+- [174-SV3](prompts-log.md#prompt-174-sv3) · 31/12/2026 01:05 +0700 · Claude cải tiến thêm ba màn quản trị, mỗi việc một commit, mở rộng kiểm thử trình duyệt. SV3 cần tự thử lại và giải thích trước khi gộp.
+
+- [175-SV3](prompts-log.md#prompt-175-sv3) · 31/12/2026 01:55 +0700 · Claude tách quy tắc quản trị khỏi giao diện, sửa lỗi tiêu điểm và số liệu, thêm kiểm thử trên máy chủ thật. SV3 cần tự thử lại và giải thích trước khi gộp.

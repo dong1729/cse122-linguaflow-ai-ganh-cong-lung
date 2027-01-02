@@ -62,12 +62,10 @@ module.exports=async({p,b,base,ctx,q,visit,snap,click,sleep,errors,args})=>{
    const other=await b.newContext();await auth(other,"register",second);
    await ctx.clearCookies();await ctx.addCookies(await other.cookies());await other.close();
    await ctx.setOffline(false);
-   await q('[data-pref-action="refresh"]').waitFor();
-   assert.match(await q("#pref-warning").innerText(),/Phiên đăng nhập/);
+   // Trang cũ phải bị khóa khi tài khoản đã đổi ở tab khác (js/session-guard.js).
+   await q('#session-changed').waitFor();
    assert.deepEqual(await get(ctx),{rev:0});
-   await click('[data-pref-action="refresh"]');await p.waitForFunction(()=>window.LF?.store?.getProfile()?.name.includes("Second"));await q("[data-adjust]").waitFor();assert.equal(await p.evaluate(()=>LF.store.getProfile().minutes),20);
-   assert.equal(await p.locator("#pref-warning").count(),0);
-   assert.equal(await q("body").innerText().then(t=>t.includes(alias)),false);
+   assert.equal(await q('#session-changed').innerText().then(t=>t.includes(alias)),false);
    assert.equal((await get(device)).minutes,20);
    console.log("PASS pending profile did not transfer into another signed-in account");
    for(const slug of ["admin-dashboard","admin-config","admin-user-management"]){

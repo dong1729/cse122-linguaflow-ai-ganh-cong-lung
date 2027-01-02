@@ -13,6 +13,10 @@ const preview=l=>`<article class="stack reader-paper"><div class="between"><span
   <div class="stack">${l.options.map((opt,i)=>`<button id="pick${i}" lang="en" class="reader-option ${l.pick===i?"picked":""}" ${l.answer!=null?"disabled":""}>${"ABC"[i]} · ${esc(opt)}${l.answer===i?" ✓":""}</button>`).join("")}</div>
   ${l.answer!=null?`<div id="reader-result" class="slab"><b>${l.pick==null?"Lời giải":l.correct?"Chính xác!":"Cùng xem lại"} · ${"ABC"[l.answer]}</b><p lang="en">“${esc(l.evidence)}”</p>${esc(l.explain)}</div>`:""}</article>`;
 const call=d=>api("reader",d);
+// Bài đang soạn chỉ nằm trên biểu mẫu, nên hỏi trước khi mở bài khác hoặc rời trang.
+let dirty=false;
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+const leave=()=>!dirty||confirm("Bài đang soạn chưa lưu nháp. Bỏ thay đổi?");
 function edit(rows,source=null,message=""){
   $("#back").href="features.html";$("#back").textContent="Điều hành";
   const l=source?.lesson||sample;
@@ -40,15 +44,18 @@ function edit(rows,source=null,message=""){
     const version=Math.max(0,...rows.filter(r=>r.code===code).map(r=>r.version));
     return {code,version,lesson:{...rest,answer:Number(answer),options:[option0,option1,option2]}};
   }
-  form.oninput=()=>$("#preview").innerHTML=preview(data().lesson);form.oninput();
+  const draw=()=>$("#preview").innerHTML=preview(data().lesson);
+  dirty=false;draw();
+  form.oninput=()=>{dirty=true;draw()};
   on("#compose",async()=>{
     const out=await call({...data(),action:"draft"});
     edit(out.rows,out.rows[0],"Đã lưu bản nháp. Kiểm tra nội dung trước khi xuất bản.");
     $("#editions").scrollIntoView({block:"start"});
   });
   rows.forEach((r,i)=>{
-    on("#edit"+i,()=>edit(rows,r));
+    on("#edit"+i,()=>{if(leave())edit(rows,r)});
     on("#change"+i,async()=>{
+      if(!leave())return;
       const action=({live:"hide",draft:"publish",past:"restore"})[r.stage];
       const live=rows.find(row=>row.code===r.code&&row.stage==="live");
       if(!confirm(`${$("#change"+i).textContent} “${r.lesson.title}” v${r.version}? ${live?.pending||0} lượt đang làm vẫn giữ đề cũ.`))return;

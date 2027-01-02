@@ -33,7 +33,7 @@ async function render(d){
         <small>${status(r)}${r.starts?" · "+display(r.starts)+" → "+display(r.ends):""}${["*","guest"].includes(r.scope)?" · "+r.limit+" lượt":""}</small></button>`).join("")}
       <p id="empty" ${all.length?"hidden":""}>${all.length?"Không có chính sách khớp với từ khóa.":"Mọi tính năng đang mở theo mặc định."}</p>
       <p role="status" id="saved-rule">${!d?"":d.mode==="inherit"?"Đã gỡ chính sách.":"Đã lưu chính sách."}</p>
-    <h3>Trạng thái thư</h3><div class="row">${mail.map(m=>`<span class="pill">${esc(mailNames[m.state]||({opened:"Đã mở",replaced:"Đã thay thế"}[m.state])||m.state)} · ${m.n}</span>`).join("")||"Chưa có thư"}</div>
+    <h3>Trạng thái thư</h3><div class="row">${mail.map(m=>`<span class="pill">${esc(mailNames[m.state]||m.state)} · ${m.n}</span>`).join("")||"Chưa có thư"}</div>
     <a href="tour-editor.html">Hướng dẫn Lumi →</a><a href="reader.html">Biên tập bài đọc →</a><a href="trial.html">Xem như khách</a><a href="packages.html">Xưởng Lumi → Nhập từ AI</a></div></div></div>`);
   mountReport($("#report"));
   const f=$("#settings").elements;
@@ -48,18 +48,27 @@ async function render(d){
     $("#schedule").hidden=!scheduled()||removing;
     f.starts.required=f.ends.required=!$("#schedule").hidden;
     f.limit.closest("label").hidden=!["*","guest"].includes(scope);
+    // Ô đang ẩn mà sai giá trị sẽ chặn nút Lưu nhưng không hiện lỗi nào.
+    if(f.limit.closest("label").hidden&&!f.limit.checkValidity())f.limit.value=f.limit.max;
     $("#effect").textContent=(scope==="guest"?"Chỉ áp dụng cho khách. ":n+" học viên trong phạm vi. ")+
       (locked?groups[f.module.value][0]+" đang bị khóa toàn hệ thống. Cần mở lại ở * trước.":removing?
         (scheduled()?"Gỡ lịch tạm và giữ chính sách thường trực.":"Gỡ chính sách thường trực tại phạm vi này."):"Chính sách dự kiến · "+names[f.mode.value]);
   }
   f.mode.onchange=f.starts.onchange=effect;
+  let loaded;
   function set(){
     const r=find();
     f.limit.max=groups[f.module.value][1];f.limit.value=r?.limit??f.limit.max;
     f.message.value=r?.message||"";f.mode.value=r?.mode||"open";
-    f.starts.value=local(r?.starts??Date.now());f.ends.value=local(r?.ends??Date.now()+3600000);effect();
+    f.starts.value=local(r?.starts??Date.now());f.ends.value=local(r?.ends??Date.now()+3600000);
+    loaded=r;effect();
   }
-  f.scope.oninput=f.module.onchange=f.timed.onchange=set;set();
+  // Đang soạn chính sách mới thì gõ mã lớp không được xóa chế độ và thông báo đã nhập.
+  f.scope.oninput=()=>find()||loaded?set():effect();
+  f.module.onchange=f.timed.onchange=set;
+  // Lưu xong vẫn ở đúng phạm vi và tính năng vừa sửa.
+  if(d){f.scope.value=d.scope;f.module.value=d.module;f.timed.checked=d.timed}
+  set();
   all.forEach((r,i)=>on('[data-row="'+i+'"]',()=>{f.scope.value=r.scope;f.module.value=r.module;f.timed.checked=!!r.starts;set();f.mode.focus()}));
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
   $("#search-rule").oninput=e=>{
@@ -70,11 +79,13 @@ async function render(d){
     $("#empty").hidden=count>0;
   };
   on("#settings",async el=>{
+    f.scope.value=f.scope.value.trim();
     const d=Object.fromEntries(new FormData(el));d.limit=Number(d.limit);d.timed=scheduled();d.rev=rev;
     if(d.timed&&d.mode!=="inherit"){
       d.starts=+new Date(d.starts);d.ends=+new Date(d.ends);
       if(d.ends<=d.starts||d.ends<=Date.now())throw Error("Chọn thời điểm kết thúc sau giờ bắt đầu và sau hiện tại.");
     }else{delete d.starts;delete d.ends}
+    if(d.mode==="inherit"&&!find())throw Error("Phạm vi này chưa có "+(d.timed?"lịch tạm":"chính sách thường trực")+" để gỡ.");
     if(["*","@students"].includes(d.scope)&&!confirm("Áp dụng thay đổi này cho "+total+" học viên"+(d.scope==="*"?" và khách":"")+"?"))return;
     if(d.timed&&find()&&!confirm(d.mode==="inherit"?"Gỡ lịch tạm này?":"Thay thế lịch hiện có?"))return;
     await render(d);

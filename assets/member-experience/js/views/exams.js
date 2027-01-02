@@ -20,7 +20,7 @@ LF.views.exams = (function () {
       <section class="card card-pad">
         <h3 class="section-title">Phòng luyện đề</h3>
         <p class="section-sub">Đề rút gọn · Mỗi câu đúng được 1 điểm, bỏ trống tính sai. Trả lời đủ để nhận XP. Không quy đổi thành chứng chỉ.</p>
-        <div class="flex gap-8 wrap mt-16">
+        <div class="flex items-center gap-8 wrap mt-16">
           <span class="pill pill-primary">${LF.icon("check")} ${count} lượt đã nộp</span>
           <button class="btn btn-ghost btn-sm" data-test-sound>${LF.icon("volume")} Kiểm tra âm thanh</button>
           <small role="status" data-sound-note>${online?"Lưu vào tài khoản theo giờ máy chủ":"Bản thử · Lưu riêng trên thiết bị"}</small>
@@ -97,9 +97,9 @@ LF.views.exams = (function () {
             <div class="qnav-card">
               <h4>${LF.icon("grid")} Bảng câu hỏi</h4>
               <div class="qnav-grid">
-                ${state.questions.map((_, i) => `<button class="${i === state.idx ? "current" : ""} ${state.answers[i] !== undefined ? "answered" : ""}" data-goto="${i}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
+                ${state.questions.map((_, i) => `<button class="${i === state.idx ? "current" : ""} ${state.answers[i] !== undefined ? "answered" : ""}" data-goto="${i}" ${i === state.idx ? 'aria-current="true"' : ""} aria-label="Câu ${i + 1}${state.answers[i] !== undefined ? ", đã trả lời" : ", chưa trả lời"}${state.flags[i] ? ", đã đánh dấu" : ""}">${state.flags[i]?"⚑":""}${i + 1}</button>`).join("")}
               </div>
-              <p class="qnav-foot">Bấm số để chuyển câu. Hết giờ, hệ thống chấm các câu đã lưu.</p><button class="btn btn-soft btn-sm mt-16" data-submit>Nộp sớm</button><p class="tiny"></p>
+              <p class="qnav-foot">Bấm số để chuyển câu. Hết giờ, hệ thống chấm các câu đã lưu.</p><button class="btn btn-soft btn-sm mt-16" data-submit>Nộp sớm</button>
             </div>
             <div class="qnav-card">
               <h4>${LF.icon("info")} Quy ước</h4>

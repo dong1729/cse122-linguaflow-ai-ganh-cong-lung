@@ -63,7 +63,7 @@ export function report(error,res,write=console.error){
   const at=String(error?.stack||"").split("\n").filter(line=>/^\s+at /.test(line)).slice(0,6).map(line=>line.trim());
   write(JSON.stringify({id:res.getHeader("X-Request-Id")||null,level:"error",name:error?.name||"Error",code:error?.code||null,at}));
 }
-const groups=new Set(["admin","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
+const groups=new Set(["admin","ai","auth","coach","coursework","health","library","me","preferences","rewards","sources","studio","video","voice","youtube","recordings"]);
 export function measure(req,res,pathname){
   const id=randomUUID();
   res.setHeader("X-Request-Id",id);
@@ -91,7 +91,7 @@ let pending;
 export async function diagnostics(dir,shared,studio){
   if(pending)return pending;
   const tools=process.env.LF_VIDEO_TOOLS||join(dir,"video-tools");
-  const python=join(tools,"bin/python");
+  const python=join(tools,process.platform==="win32"?"Scripts/python.exe":"bin/python");
   pending=Promise.all([
     ready(dir,shared,studio),statfs(dir).catch(()=>null),probe("ffmpeg",["-version"]),
     probe("ffprobe",["-version"]),probe(python,["-c","from pywhispercpp.model import Model"]),

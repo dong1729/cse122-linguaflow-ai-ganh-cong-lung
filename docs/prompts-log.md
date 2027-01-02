@@ -296,3 +296,67 @@
 - AI (Claude) — Đọc lại màn sinh viên, giảng viên, quản trị và máy chủ trên dev 8eada09, sửa lỗi trên nhánh `feature/sv2-ra-soat-3012`, mỗi lỗi một commit. Nhóm lỗi chính: bài đã khóa được mở sẵn và nhắc làm, máy chủ không cập nhật câu nghe chép khi giảng viên sửa transcript, gói ôn có bước rỗng hoặc ẩn thẻ, bản nháp trắc nghiệm bị ghi đè, bốn bài đọc sai tên, ngày học ghi theo múi giờ của máy, ô tìm kiếm phải gõ đúng dấu. Thêm `tests/student-flow.test.mjs`, `tests/study-days.test.mjs`, `tests/teacher-material-sync.test.mjs` và `tests/browser/student-flow.cjs`.
 - Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 315/315. `student-flow.cjs` đạt ở 390 và 1440 px, bảy tình huống sửa lỗi đều hỏng khi chạy trên dev cũ. `teacher-edits.cjs` và `shared-coursework.cjs` đạt.
 - Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Trang hồ sơ đầu vào chưa được thử bằng trình duyệt; các ô tìm khác mới thử nhanh một từ khóa ở cỡ máy tính.
+
+<a id="prompt-171"></a>
+## Prompt 171 · 30/12/2026 22:26 +0700 (ghi nhận) · Mốc 4 · Rà soát duyệt hồ sơ và quản trị
+
+- Nguyên văn — "commit tiếp di".
+- AI (Claude) — Đọc trang duyệt hồ sơ, quản trị, Điều hành, Xưởng Lumi, biên tập bài đọc, học thử và trình soạn quiz trên dev 0c3c6ad, sửa lỗi trên nhánh `feature/sv2-quan-tri-3012`, mỗi lỗi một commit. Nhóm lỗi chính: lời giải quiz tự sinh giữ chữ "Đúng" sau khi đổi đáp án, hủy xác nhận làm mất biểu mẫu, bộ lọc thiếu cấp độ và trạng thái, nhật ký hiện mã thao tác, xem trước quyết định không báo phần thiếu, nội dung đang soạn bị xóa, lỗi máy chủ hiện bằng tiếng Anh. Thêm `tests/quiz-editor.test.mjs` và `tests/browser/admin-entry.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `admin-entry.cjs` đạt 39/39 bước ở 390 và 1440 px; chạy trên dev cũ thì hỏng 38 bước, chỉ bước lưu quyết định đạt. `teacher-edits.cjs`, `shared-coursework.cjs` và `student-flow.cjs` đạt.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Nút "Đã lưu" ở học thử chưa được thử bằng trình duyệt.
+
+<a id="prompt-172"></a>
+## Prompt 172 · 30/12/2026 23:04 +0700 (ghi nhận) · Mốc 4 · Rà soát khu tự học
+
+- Nguyên văn — "commit tài khoản tôi tiếp đi", sau đó "làm sao chạy cho tôi càng nhiều commit từ giờ đến 11h10".
+- AI (Claude) — Đọc khu tự học của sinh viên và sửa lỗi trên nhánh `feature/sv2-luyen-tap-3012` nối tiếp PR 34, mỗi lỗi một commit. Nhóm lỗi chính: biểu đồ tuần dời sai chiều, thưởng tuần nhận lại mỗi ngày, mốc ngày theo múi giờ của máy, mất phần đã nhận giọng, nháp viết bị ghi đè, thông báo nêu số liệu mẫu, tên bộ thẻ bị dựng thành HTML. Ở danh mục bài học, xóa ô tìm bằng nút × nay bỏ luôn bộ lọc. Bản sửa đầu của biểu đồ tuần tính sai số ngày nghỉ, kịch bản trình duyệt phát hiện và đã sửa ở commit sau. Thêm `tests/browser/practice-tools.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `practice-tools.cjs` đạt 50/50 bước ở 390 và 1440 px với micro giả; 46 bước đầu đều hỏng trên dev cũ, 4 bước thêm sau chưa chạy trên dev cũ.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại với micro thật và giải thích được trước khi gộp.
+
+<a id="prompt-173"></a>
+## Prompt 173 · 31/12/2026 02:12 +0700 (ghi nhận) · Mốc 4 · Rà soát công cụ quản trị
+
+- Nguyên văn — "ccommit tiêp cho tk luuphu".
+- AI (Claude) — Ba màn Tổng quan, Người dùng, Cấu hình đã có PR 36, 37, 38 nên không làm trùng. Đọc sáu công cụ còn lại (Hồ sơ đầu vào, Điều hành, Xưởng Lumi, Biên tập bài đọc, Hướng dẫn Lumi, Nguồn học liệu) và sửa 18 lỗi trên nhánh `feature/sv2-cong-cu-quan-tri-3112` nối tiếp PR 35, mỗi lỗi một commit. Nhóm lỗi chính: mất ghi chú hoặc gói đang soạn mà không hỏi, lưu xong nhảy về mục đầu, nút Lưu bị chặn mà không báo lỗi, báo đã gỡ khi không có gì để gỡ, sao chép hỏng khi mở web qua http trong mạng lớp, mất tiêu điểm bàn phím. Biên tập bài đọc không sửa gì. Thêm `tests/browser/admin-tools.cjs` và sửa hai bước chờ sai trong `admin-entry.cjs`.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 318/318. `admin-tools.cjs` đạt 28/28 bước ở 390 và 1440 px với máy chủ và dữ liệu tạm; trên bản trước khi sửa thì 26 bước hỏng (bước gộp nhiều lỗi dừng ở lỗi đầu tiên). `admin-entry.cjs` trước đó lúc đạt lúc hỏng, sau khi sửa đạt 6/6 lần chạy; `teacher-edits.cjs` đạt.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Sao chép qua http được thử bằng cách tắt bộ nhớ tạm của trình duyệt, chưa thử trên máy khác trong mạng lớp.
+
+<a id="prompt-174"></a>
+## Prompt 174 · 31/12/2026 07:13 +0700 (ghi nhận) · Mốc 4 · Rà soát qua đêm
+
+- Nguyên văn — "hãy chạy cho tôi từ giờ đến sáng nay liên tục cập nhật tìm lỗi và commit liên tục để đẩy lên github , tôi chấp nhận hết yêu cầu của bạn liên quan đến công việc nên là không phải hỏi lại đâu tôi luôn duyệt và hãy đừng để máy tính tắt khi làm việc", sau đó "hãy làm sao để ít xin quyền nhất có thể".
+- AI (Claude) — Chạy 44 đợt rà soát trên nhánh `feature/sv2-ra-soat-dem-3112` nối tiếp PR 39, tổng 159 commit, không thêm tính năng. Nhóm lỗi chính: nút nghe và luyện nói; giảng viên mất nhận xét đang viết khi sinh viên nộp bản mới; sửa bài nghe hoặc video làm mất tên người nói và phần sinh viên đã luyện; câu bị cắt ở "Dr. Smith"; phút luyện bị cộng dư; thẻ của bộ từ lưu trữ vẫn bị đếm; đường dẫn tới bài đã gỡ không có lời báo; dữ liệu dài làm tràn màn hình; nhiều chỗ lệch bố cục ở điện thoại, máy tính bảng và chế độ tối. Một lỗi ngày huy hiệu do chính AI gây ra trong đêm đã được tìm thấy và sửa.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 340/340. Lượt cuối các kịch bản trình duyệt `member-core`, `long-content`, `student-flow`, `study-review`, `shared-coursework`, `teacher-edits`, `sample-content` đều đạt. Trên GitHub, `grammar-cms.cjs` hỏng một lần do hết thời gian chờ, các lượt sau đạt, chạy lại trên máy 5/5 lần đạt; chưa chắc nguyên nhân, đã nới thời gian chờ và cho in lý do khi hỏng (chạy 3/3 lần đạt khi máy bị ép tải). Chưa chạy được `perf`, `grammar-before`, `offline`, `subtitle-retry` và `campus-online` vì thiếu công cụ hoặc máy chủ thật.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp. Micro, giọng đọc và máy chủ phụ đề trong kịch bản là giả lập, cần thử lại trên máy thật.
+
+<a id="prompt-175"></a>
+## Prompt 175 · 01/01/2027 23:27 +0700 (ghi nhận) · Mốc 4 · Rà soát khu tự học
+
+- Nguyên văn — "commit tiep cho toi de di".
+- AI (Claude) — Tìm và sửa lỗi trên nhánh `feature/sv2-ra-soat-0101` nối tiếp PR 40, 30 commit sửa lỗi và kiểm thử, không thêm tính năng. Nhóm lỗi chính: khu tự học làm mất tiêu điểm bàn phím sau mỗi thao tác; câu trả lời đúng bị chấm sai vì dấu nháy cong hoặc khoảng trắng trước dấu chấm; hết giờ kiểm tra đầu vào khi đang hỏi thoát thì dễ mất kết quả; trắc nghiệm thẻ từ có thể thiếu hoặc trùng đáp án; bộ thẻ mới không đúng bốn từ đã hiện; nút Phát kẹt ở audio dự phòng; chọn lại cùng một tệp không được nạp.
+- Kết quả đã chạy — `npm test` trên Windows, Node 26 đạt 341/341. Kịch bản mới `tests/browser/keyboard-focus.cjs` đạt 11/11 phần; 8 phần viết đầu tiên khi chạy trên bản trước khi sửa đều không đạt. Các kịch bản `member-core`, `practice-tools`, `student-flow`, `study-review`, `long-content`, `teacher-edits`, `sample-content`, `grammar-cms` đều đạt. Chưa thử trên trình duyệt: bảng so sánh cài đặt hai thiết bị, nạp lại tệp JSON ngữ pháp và tệp phụ đề, ôn lỗi quiz với dấu nháy cong.
+- Nhóm kiểm chứng — SV2 đọc từng commit, tự thử lại và giải thích được trước khi gộp, nhất là các phần chưa thử trên trình duyệt ở trên.
+
+<a id="prompt-173-sv3"></a>
+## Prompt 173-SV3 · 31/12/2026 00:50 +0700 (ghi nhận) · Mốc 4 · Quản trị: bộ lọc, xác nhận và bảng trên điện thoại
+
+- Nguyên văn — "làm theo" kèm hướng dẫn GitHub và VS Code cho SV3, sau đó "commit được càng nhiều càng tốt".
+- AI (Claude) — Chạy bản máy chủ, thử A01, A02, A03, tái hiện từng lỗi rồi sửa, mỗi lỗi một commit: lưu xong mất bộ lọc ở Người dùng và Cấu hình; chuyển trang mất tiêu điểm bàn phím; nút xác nhận chỉ ghi "Lưu thay đổi"; lỗi danh mục không nêu ô sai; lưu danh mục xóa thông báo đang soạn; lịch sử tài khoản không ghi tên và nằm ngoài tầm nhìn; nút thao tác nằm ngoài màn hình ở 390 px. Thêm `tests/taxonomy-messages.test.mjs` và `tests/browser/admin-screens.cjs`.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Thử giữ thông báo đang soạn bằng tay trên bản máy chủ, chưa có kiểm thử tự động.
+- Nhóm kiểm chứng — SV3 tự lặp lại, đọc và giải thích được từng commit. SV1 review trước khi gộp. Số 171 và 172 đã dùng ở nhánh của SV2.
+
+<a id="prompt-174-sv3"></a>
+## Prompt 174-SV3 · 31/12/2026 01:05 +0700 (ghi nhận) · Mốc 4 · Quản trị: đợt cải tiến thứ hai
+
+- Nguyên văn — "trên 60 commit nhé". Chỉ commit thay đổi có nội dung, không tạo commit rỗng để đủ số.
+- AI (Claude) — Rà lại Tổng quan, Người dùng và Cấu hình: hộp thoại có tên và báo đang xử lý; lưu xong tiêu điểm về đúng dòng; tài khoản mới đứng đầu danh sách; xem được mật khẩu tạm; Tổng quan dẫn tới đúng nhóm vai trò; chi tiết số liệu ghi tên học viên và bài; hỏi lại khi rời trang có thông báo chưa lưu; đếm mục khi lọc.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 316/316. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. Mật khẩu tạm, phím Enter ở ô khóa API và câu hỏi khi rời trang được thử trên bản máy chủ, chưa có kiểm thử tự động.
+- Nhóm kiểm chứng — SV3 đọc, tự thử và giải thích được từng commit. SV1 review trước khi gộp.
+
+<a id="prompt-175-sv3"></a>
+## Prompt 175-SV3 · 31/12/2026 01:55 +0700 (ghi nhận) · Mốc 4 · Quản trị: tách quy tắc, sửa tiêu điểm và kiểm thử trên máy chủ
+
+- Nguyên văn — "thế thêm cho tôi pull requests và commit nốt đi".
+- AI (Claude) — Tách quy tắc tài khoản, chia trang và số liệu Tổng quan khỏi giao diện để kiểm thử được. Sửa lỗi tái hiện được: mất tiêu điểm sau khi lưu lỗi, lưu thông báo, dùng Trợ lý AI và kiểm tra máy chủ; đổi kỳ làm đóng mục đang xem; bản mẫu đếm 0 flashcard hoạt động; email thiếu tên miền chỉ báo lỗi chung. Thêm mật khẩu tạm ngẫu nhiên, bỏ thay đổi và đếm ký tự thông báo, số tài khoản đang khóa. Thêm `tests/browser/admin-server.cjs` cho bốn phần ở Prompt 174 còn thiếu kiểm thử tự động.
+- Kết quả đã chạy — Linux, Node 24: `npm test` đạt 328/328. `admin-screens.cjs` đạt ở 360, 390, 768 và 1440 px. `admin-server.cjs` đạt ở 1440 px.
+- Nhóm kiểm chứng — SV3 thử theo `docs/admin-manual-check.md`, đọc và giải thích được từng commit. SV1 review trước khi gộp.

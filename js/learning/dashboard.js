@@ -5,7 +5,6 @@ import {practice} from "./bridge.js";
 import {coachPanel} from "../services/coach.js";
 import {
   $,
-  $$,
   esc,
   href,
   stat,
@@ -24,7 +23,6 @@ import { acceptsWork, isLate } from "../domain/assessment.js";
 import { barChart, skillBars } from "../components/charts.js";
 import { mountAI } from "../components/ai-panel.js";
 import { refreshGamify } from "../components/gamify.js";
-import { learningArt } from "../components/learning-art.js";
 import { summarizeSrs } from "../domain/srs.js";
 function renderChecklist(steps) {
   const count = steps.filter((step) => step.done).length;
@@ -137,7 +135,7 @@ export function dashboard({ api, user }) {
                     : feedback,
                 at = new Date(
                   sub.gradedAt || sub.submittedAt,
-                ).toLocaleDateString("vi-VN");
+                ).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
               return `<a class="task" href="${href("student-submission")}?assignment=${assignment.id}"><span class="task-icon">${icon("clipboard")}</span><div class="task-main"><div class="row between"><h3>${esc(assignment.title)}</h3>${badge(sub.status)}</div><p>${graded ? `Điểm chính thức <strong>${sub.score}/10</strong> · ${at}` : `Đã nộp ${at} · chờ giảng viên chấm`}${isLate(sub, sub.brief || assignment) ? ' <span class="badge amber">Nộp muộn</span>' : ""}</p>${graded && preview ? `<p class="small muted">“${esc(preview)}”</p>` : ""}</div></a>`;
             })
             .join("")
@@ -146,12 +144,12 @@ export function dashboard({ api, user }) {
             "Bài nộp và phản hồi của giảng viên sẽ xuất hiện tại đây.",
           )
     }</section></div>
-    <div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section>
+    <div class="grid four mb">${stat("Từ đã ghi nhớ", s.learned, "Theo lịch sử và đánh giá mới nhất", "book")}${stat("Điểm quiz TB", s.average ?? "—", "Thang điểm 10", "checks")}${stat("Thời gian luyện", `${s.minutes.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} phút`, "Ước lượng từ phiên luyện", "clock")}${stat("Chuỗi ngày học", `${s.streak} ngày`, "Ngày học liên tiếp", "flame")}</div><section class="card mb" id="today-plan"><div id="plan-ai"></div><div id="saved-plan"></div></section>
     <details class="card mb lf-more-stats"><summary><h2>Biểu đồ và hồ sơ kỹ năng</h2></summary>
     <div class="dashboard-grid"><div class="stack"><section class="card"><div class="card-head"><h2>Từ vựng theo tuần</h2><span class="badge gray">4 tuần gần đây</span></div>${barChart(s.weeks, "Số từ ghi nhớ riêng biệt theo tuần")}<p class="small muted mt">Mỗi từ chỉ tính một lần trong một tuần; số từ hiện còn nhớ lấy theo đánh giá mới nhất.</p></section><section class="card"><h2>Điểm quiz trung bình theo tuần</h2>
       ${s.quizWeeks.some(w => w.count)
         ? barChart(s.quizWeeks, "Điểm trung bình trên 10 theo tuần", 10)
-        : empty("Chưa làm quiz trong 28 ngày gần đây")}
+        : empty("Chưa làm quiz trong 28 ngày gần đây", "Làm một quiz ngắn để thấy điểm theo từng tuần.")}
       <p class="small muted">Mỗi tuần gồm 7 ngày. Tuần 4 kết thúc hôm nay. Dấu — là tuần chưa làm bài.</p>
       <h3>Điểm quiz qua các lượt</h3>${
       s.results.length
@@ -163,7 +161,7 @@ export function dashboard({ api, user }) {
             "Điểm quiz",
             10,
           )
-        : empty("Chưa có lượt quiz")
+        : empty("Chưa có lượt quiz", "Kết quả từng lượt sẽ hiện ở đây sau khi bạn nộp quiz đầu tiên.")
     }</section></div><aside class="stack"><section class="card"><h2>Hồ sơ kỹ năng</h2>${skillBars(s.skills)}<hr class="divider"><h3>Phân bổ lượt thực hành</h3>${barChart(s.activity, "Số lượt thực hành theo kỹ năng")}<p class="small muted">Nghe: bài luyện có điểm. Từ vựng: quiz/bài từ vựng. Nói, viết: điểm giảng viên. Chưa có lượt được ghi rõ thay vì gán điểm 0.</p></section><section class="card"><h2>Nhịp học trong tuần</h2>${chart(s.logs)}</section></aside></div></details>`;
   root.insertAdjacentHTML("beforeend",referenceShelf());
   if(location.hash==="#cambridge")$("#cambridge").scrollIntoView();
@@ -179,7 +177,7 @@ export function dashboard({ api, user }) {
         .reviewPlans.filter((p) => p.studentId === user.id),
       p = plans.at(-1);
     $("#saved-plan").innerHTML = p
-      ? `<hr class="divider"><div class="row between"><h3>Gói ôn đã lưu · ${new Date(p.createdAt).toLocaleDateString("vi-VN")}</h3><span class="badge">${p.status === "completed" ? "Hoàn thành" : "10 phút"}</span></div>${p.steps.map((step, i) => `<div class="plan-step"><span class="plan-minutes">${step.minutes}′</span><div class="task-main"><strong>${esc(step.title)}</strong>${step.kind === "cards" ? `<p><a href="${href("student-flashcard")}?cards=${p.cardIds.join(",")}">Mở thẻ trong gói</a></p>` : step.kind === "quiz" ? `<p><a href="${href("student-quiz")}?plan=${p.id}">Luyện lại câu sai</a></p>` : ""}</div></div>`).join("")}${textarea("reflection", "Hai câu thực hành / ghi chú", p.reflection || "", 'maxlength="1000"')}<button class="btn primary" id="complete-plan" ${p.status === "completed" ? "disabled" : ""}>Lưu ghi chú & hoàn thành gói</button>`
+      ? `<hr class="divider"><div class="row between"><h3>Gói ôn đã lưu · ${new Date(p.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</h3><span class="badge">${p.status === "completed" ? "Hoàn thành" : "10 phút"}</span></div>${p.steps.map((step, i) => `<div class="plan-step"><span class="plan-minutes">${step.minutes}′</span><div class="task-main"><strong>${esc(step.title)}</strong>${step.kind === "cards" ? `<p><a href="${href("student-flashcard")}?cards=${p.cardIds.join(",")}">Mở thẻ trong gói</a></p>` : step.kind === "quiz" ? `<p><a href="${href("student-quiz")}?plan=${p.id}">Luyện lại câu sai</a></p>` : ""}</div></div>`).join("")}${textarea("reflection", "Hai câu thực hành / ghi chú", p.reflection || "", 'maxlength="1000"')}<button class="btn primary" id="complete-plan" ${p.status === "completed" ? "disabled" : ""}>Lưu ghi chú & hoàn thành gói</button>`
       : empty(
           "Chưa có gói ôn đã lưu",
           "Tạo gợi ý, xem xét rồi chấp nhận để lưu.",

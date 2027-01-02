@@ -1,7 +1,8 @@
 import {server} from "../runtime.js";
+import {readObject} from "../services/device-memory.js";
 import {begin,display,choose,finish} from "../domain/placement-demo.js";
 import {speakLines,stop} from "../services/speech.js";
-import {api,esc,icon,$,show,on,problem,stateNames,mailNames,skillNames,score,labels} from "./entry-ui.js";
+import {api,esc,icon,$,show,on,onListen,problem,stateNames,mailNames,skillNames,score,labels} from "./entry-ui.js";
 const params=new URLSearchParams(location.search);
 let attempt,config={},sample,lines,player;
 const demoKey="lf.sample.placement.1";
@@ -17,7 +18,7 @@ async function paper(action="",data){
     const url="placement/attempts"+(data?"/"+attempt.id+(action==="submit"?"/submit":""):"");
     return (await api(url,action?(data||{}):undefined,action==="choose"?"PATCH":action?"POST":"GET")).attempt;
   }
-  const a=JSON.parse(localStorage.getItem(demoKey)) || (action==="start"?begin(sample,true):null);
+  const a=readObject(demoKey) || (action==="start"?begin(sample,true):null);
   if(!a)return null;
   if(action==="choose")choose(a,data,sample);
   if(action==="submit")finish(a);
@@ -33,17 +34,21 @@ function intro(){
     <p><small>Không cần tài khoản. Từng câu được lưu sau khi bấm tiếp tục. Quay lại bằng cùng trình duyệt để làm tiếp.</small></p>
     <a href="trial.html">Học thử cùng Lumi</a></div>${flight}</section>`);
   on("#start",async()=>{attempt=await paper("start");render()});
-  on("#listen",()=>listen(true));
+  onListen("#listen",()=>listen(true));
 }
-function silence(){stop();player?.pause()}
+let ticket=0;
+function silence(){ticket++;stop();player?.pause()}
 async function listen(test=false){
   silence();
+  const mine=ticket;
   const line=test?"The next train leaves at ten. Can you hear this announcement?":server?(await api("placement/listen")).line:lines[attempt.question.track];
+  // Người học đã bấm nghe lại hoặc sang câu khác trong lúc chờ máy chủ.
+  if(mine!==ticket)return;
   if(server){
     try{
       player=new Audio("../api/placement/audio"+(test?"?test=1":""));
       await player.play();return;
-    }catch{}
+    }catch{if(mine!==ticket)return}
   }
   if(await speakLines([line])===false)throw Error("Chưa phát được âm thanh. Kiểm tra loa hoặc chọn Chưa đo để bỏ qua phần này.");
 }
@@ -75,7 +80,7 @@ function render(){
     attempt=await paper("choose",{choice:value,question:q.id});
     render();
   };
-  on("#listen",()=>listen());
+  onListen("#listen",()=>listen());
   on("#skip",()=>answer(null));
   on("#next",()=>answer(choice));
 }

@@ -225,7 +225,7 @@ export function contentSources({ api, cleanup }) {
         const draft = validateSourceDraft(data, db(), row.id ? row : undefined);
         if (row.id) draft.id = row.id;
         await api.save("contentSources", draft);
-        toast(row.id ? "Đã cập nhật nguồn." : "Đã thêm nguồn, trạng thái chờ duyệt.");
+        toast(row.id ? "Đã cập nhật nguồn." : `Đã thêm nguồn · ${sourceStatusName[draft.status] || draft.status}.`);
         render();
       },
       row.id ? "Lưu thay đổi" : "Thêm nguồn",
@@ -364,6 +364,7 @@ export function contentSources({ api, cleanup }) {
       b.onclick = () => {
         expanded = expanded === source.key ? "" : source.key;
         render();
+        $(`[data-source-expand="${source.id}"]`, root)?.focus();
       };
     });
     $$("[data-item-toggle]", root).forEach((b) => {
@@ -380,6 +381,7 @@ export function contentSources({ api, cleanup }) {
               : "Đã cho video xuất hiện lại.",
           );
           render();
+          $$("[data-item-toggle]", root).find((el) => el.dataset.itemToggle === item.key)?.focus();
         });
     });
     $$("[data-item-url]", root).forEach((b) => {

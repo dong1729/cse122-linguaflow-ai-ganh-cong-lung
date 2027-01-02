@@ -17,9 +17,11 @@ export function resumeActivity(db,user,now=Date.now()) {
   const upcoming=db.assignments.filter(a=>acceptsWork(a,now) && a.studentIds.includes(user.id) &&
     !db.submissions.some(s=>s.studentId===user.id&&s.assignmentId===a.id&&s.status!=="draft"))
     .sort((a,b)=>Date.parse(a.dueAt)-Date.parse(b.dueAt))[0];
-  const lastVideo=(db.videoProgress||[]).filter(v=>v.studentId===user.id&&v.status==="in_progress"&&(v.practiceCue||v.position>0))
+  // Chỉ xét video còn mở, để một video vừa bị gỡ không che mất video đang xem dở khác.
+  const openVideos=new Map((db.videoLessons||[]).filter(l=>l.status==="active").map(l=>[l.id,l]));
+  const lastVideo=(db.videoProgress||[]).filter(v=>v.studentId===user.id&&openVideos.has(v.lessonId)&&v.status==="in_progress"&&(v.practiceCue||v.position>0))
     .sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
-  const video=db.videoLessons?.find(l=>l.status==="active"&&l.id===lastVideo?.lessonId);
+  const video=openVideos.get(lastVideo?.lessonId);
   const resumeVideo=video&&((!regular&&!plans)||finished||lastVideo.updatedAt>(regular?listening:plans)?.updatedAt);
   const priorityDue=!resumeVideo&&!regular&&(!plans||finished)&&upcoming;
   let meta,detail,action,tag;

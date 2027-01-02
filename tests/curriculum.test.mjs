@@ -253,6 +253,8 @@ test("Demo dates anchor to first-use day without modifying editorial content or 
 });
 test("AI-1 uses authored curriculum contexts, real meanings and mistake notes for phrases too", () => {
   const card = runtime.flashcards.find((c) => c.word === "on time");
+  const curly = { flashcards: [{ word: "o'clock", context_examples: {}, meaning: "giờ", synonyms: [], antonyms: [] }] };
+  assert.equal(lookupWord("O’clock", curly).meaning, "giờ");
   const entry = lookupWord("on time", runtime);
   assert.equal(entry.known, true);
   assert.equal(entry.meaning, card.meaning_vi);

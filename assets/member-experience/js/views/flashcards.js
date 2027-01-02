@@ -103,9 +103,7 @@ LF.views.flashcards = (function () {
 
   function rate(cardId, box) {
     const days = LF.data.boxMeta[box - 1].days;
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    LF.store.updateCards({ [cardId]: { box, due: LF.util.dateKey(d) } });
+    LF.store.updateCards({ [cardId]: { box, due: LF.util.dayAfter(days) } });
   }
 
   function bumpBox(cardId) {
@@ -132,7 +130,7 @@ LF.views.flashcards = (function () {
         <section class="card card-pad">
           <div class="section-head" style="flex-wrap:wrap">
             <div>
-              <h3 class="section-title">Thư viện thẻ của bạn</h3>
+              <h3 class="section-title" tabindex="-1" data-landing>Thư viện thẻ của bạn</h3>
               <p class="section-sub">Các bộ có nhãn Lịch chung dùng cùng lịch với Thẻ từ. Bộ luyện thêm giữ lịch cũ trên máy.</p>
             </div>
             ${saved?`<button class="btn btn-primary" data-resume-cards>Học tiếp · ${esc(saved.deck.title)} · ${saved.d.idx+1}/${saved.queue.length}</button>`:""}
@@ -164,8 +162,8 @@ LF.views.flashcards = (function () {
                 <div class="deck-foot">
                   <span>${LF.icon("clock")} ${due} đến hạn</span>
                   <span>${deckKnown(d)} đã nhớ</span>
-                  ${d.set!=null?`<a class="btn btn-soft btn-sm" href="student-flashcard.html?set=${encodeURIComponent(d.set)}">Thẻ từ</a>`:""}
-                  <button class="btn btn-primary btn-sm" data-deck="${esc(d.id)}" ${d.cards.length ? "" : "disabled"}>Học ngay</button>
+                  <div class="deck-acts">${d.set!=null?`<a class="btn btn-soft btn-sm" href="student-flashcard.html?set=${encodeURIComponent(d.set)}">Thẻ từ</a>`:""}
+                  <button class="btn btn-primary btn-sm" data-deck="${esc(d.id)}" ${d.cards.length ? "" : "disabled"}>Học ngay</button></div>
                 </div>
               </article>`;
           }).join("")}
@@ -188,15 +186,17 @@ LF.views.flashcards = (function () {
     if (!card) return;
     if (state.mode === "quiz") {
       const pool = state.queue.filter(c => c.id !== card.id).map(c => c.vi);
-      const distractors = shuffle(LF.data.allCards().map(c => c.vi).filter(v => v !== card.vi && !pool.includes(v))).slice(0, 3);
-      state.options = shuffle([card.vi].concat(distractors.slice(0, 3)));
+      // Ưu tiên nghĩa ngoài lượt ôn; thiếu thì lấy thêm trong lượt. Set loại hai đáp án trùng nhau.
+      const others = shuffle(LF.data.allCards().map(c => c.vi).filter(v => !pool.includes(v)));
+      const distractors = [...new Set(others.concat(shuffle(pool)))].filter(v => v !== card.vi).slice(0, 3);
+      state.options = shuffle([card.vi].concat(distractors));
     }
     if (state.mode === "match") prepareMatch();
   }
 
   function prepareMatch() {
     const cards = state.queue.slice(state.idx, state.idx + 4);
-    state.match = { cards, sel: null, done: [], errors: 0, complete: false };
+    state.match = { cards, defs: shuffle(cards), sel: null, done: [], errors: 0, complete: false };
   }
 
   function studyHeadHTML() {
@@ -232,7 +232,7 @@ LF.views.flashcards = (function () {
     return `
       <div class="flash-stage">
         <div class="fc-scene">
-          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip role="button" tabindex="0" aria-label="Lật thẻ ${esc(card.word)}">
+          <div class="fc-card ${state.flipped ? "flipped" : ""}" data-flip data-landing role="button" tabindex="0" aria-label="${state.flipped ? `${esc(card.word)}: ${esc(card.vi)}. Bấm để quay về từ` : `Lật thẻ ${esc(card.word)}`}">
             <div class="fc-face front">
               ${boxTag(card)}
               ${card.star ? `<span class="star-flag">${LF.icon("star")}</span>` : ""}
@@ -268,7 +268,7 @@ LF.views.flashcards = (function () {
           <div class="fc-face" style="position:static;min-height:0;align-items:stretch">
             ${boxTag(card)}
             <span class="tiny faint" style="align-self:center">Nghĩa của từ này là gì?</span>
-            <div class="fc-word" style="align-self:center">${esc(card.word)}</div>
+            <div class="fc-word" style="align-self:center" ${answered ? "" : 'tabindex="-1" data-landing'}>${esc(card.word)}</div>
             <div class="fc-ipa" style="align-self:center">${esc(card.ipa)}</div>
             <div class="quiz-options">
               ${state.options.map((opt, i) => {
@@ -283,7 +283,7 @@ LF.views.flashcards = (function () {
               }).join("")}
             </div>
             ${answered ? `<div class="fb ${answered.correct ? "ok" : "bad"}" style="margin-top:12px">${LF.icon(answered.correct ? "check" : "x")}<div><b>${answered.correct ? "Chính xác!" : "Chưa đúng"}</b>${esc(card.word)} = ${esc(card.vi)}. “${esc(card.example)}”</div></div>
-              <button class="btn btn-primary mt-16" data-next style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>` : ""}
+              <button class="btn btn-primary mt-16" data-next data-landing style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>` : ""}
           </div>
         </div>
       </div>`;
@@ -300,11 +300,11 @@ LF.views.flashcards = (function () {
             <div class="fc-vi" style="align-self:center">${esc(card.vi)}</div>
             <div class="fc-def" style="align-self:center">${esc(card.def)}</div>
             <div class="type-answer">
-              <input class="input" id="fcType" placeholder="Nhập từ…" autocomplete="off" spellcheck="false" ${answered ? "disabled" : ""} value="${answered ? esc(answered.typed) : ""}">
+              <input class="input" id="fcType" placeholder="Nhập từ…" autocomplete="off" spellcheck="false" aria-label="Từ tiếng Anh" ${answered ? "disabled" : "data-landing"} value="${answered ? esc(answered.typed) : ""}">
             </div>
             ${answered ? `
               <div class="fb ${answered.correct ? "ok" : "bad"}" style="margin-top:12px">${LF.icon(answered.correct ? "check" : "x")}<div><b>${answered.correct ? "Đúng rồi!" : "Đáp án đúng: " + esc(card.word)}</b>${esc(card.ipa)} · ${esc(card.vi)}</div></div>
-              <button class="btn btn-primary mt-16" data-next style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>`
+              <button class="btn btn-primary mt-16" data-next data-landing style="align-self:center">${LF.icon("arrow-right")} ${state.idx + 1 >= state.queue.length ? "Xem kết quả" : "Thẻ tiếp theo"}</button>`
             : `<button class="btn btn-primary mt-16" data-type-submit style="align-self:center">${LF.icon("check")} Kiểm tra</button>`}
           </div>
         </div>
@@ -314,7 +314,7 @@ LF.views.flashcards = (function () {
   function matchHTML() {
     const m = state.match;
     const words = m.cards;
-    const defs = shuffle(m.cards);
+    const defs = m.defs;
     const btn = (item, isWord) => {
       const done = m.done.includes(item.id);
       const on = m.sel && m.sel.id === item.id && m.sel.type === (isWord ? "word" : "def");
@@ -325,7 +325,7 @@ LF.views.flashcards = (function () {
     return `
       <div class="study-head" style="margin-top:18px;box-shadow:none;background:var(--bg-elev)">
         <div class="grow">
-          <b>Ghép từ với nghĩa</b>
+          <b ${m.complete ? "" : 'tabindex="-1" data-landing'}>Ghép từ với nghĩa</b>
           <span class="tiny muted">Chọn một từ rồi chọn nghĩa tương ứng. ${m.done.length}/${m.cards.length} cặp.</span>
         </div>
         <span class="pill pill-ghost pill-sm">${LF.icon("layers")} ${m.errors} lần nhầm</span>
@@ -334,7 +334,7 @@ LF.views.flashcards = (function () {
         ${words.map(w => btn(w, true)).join("")}
         ${defs.map(d => btn(d, false)).join("")}
       </div>
-      ${m.complete ? `<div class="flex center mt-20"><button class="btn btn-primary" data-match-next>${LF.icon("arrow-right")} ${state.idx + 4 >= state.queue.length ? "Xem kết quả" : "Nhóm tiếp theo"}</button></div>` : ""}`;
+      ${m.complete ? `<div class="flex center mt-20"><button class="btn btn-primary" data-match-next data-landing>${LF.icon("arrow-right")} ${state.idx + 4 >= state.queue.length ? "Xem kết quả" : "Nhóm tiếp theo"}</button></div>` : ""}`;
   }
 
   function studyHTML() {
@@ -356,7 +356,7 @@ LF.views.flashcards = (function () {
         <div class="result-card">
           ${LF.ui.ring(pct, { size: 132, stroke: 10, label: pct + "%", sub: "chính xác" })}
           <span class="eyebrow">Buổi ôn hoàn tất</span>
-          <h2>${pct >= 80 ? "Trí nhớ đang rất tốt!" : pct >= 50 ? "Đà này ổn — ôn thêm một vòng nhé." : "Không sao, thẻ khó cần gặp lại."}</h2>
+          <h2 tabindex="-1" data-landing>${pct >= 80 ? "Trí nhớ đang rất tốt!" : pct >= 50 ? "Đà này ổn — ôn thêm một vòng nhé." : "Không sao, thẻ khó cần gặp lại."}</h2>
           <p class="muted">${esc(state.deck.title)} · ${state.mode === "flip" ? "Lật thẻ" : state.mode === "quiz" ? "Trắc nghiệm" : state.mode === "type" ? "Tự luận" : "Ghép thẻ"}</p>
           <div class="result-stats">
             <div><b>${state.correct}</b><span>đúng</span></div>
@@ -386,7 +386,7 @@ LF.views.flashcards = (function () {
   function paint() {
     if (!rootEl) return;
     keep();
-    rootEl.innerHTML = body();
+    LF.ui.keepFocus(rootEl, () => { rootEl.innerHTML = body(); });
     if(state.screen==="study"&&state.mode!=="match"&&currentCard()){
       const link=document.createElement("a");
       link.className="btn btn-ghost btn-sm";link.textContent="Tra từ này";
@@ -545,7 +545,7 @@ LF.views.flashcards = (function () {
 
   function openCreateDeck() {
     LF.ui.sfx("tap");
-    const picks = LF.data.dictionary.slice(0, 6);
+    const picks = shuffle(LF.data.dictionary).slice(0, 4);
     LF.ui.modal({
       eyebrow: "Bộ thẻ mới",
       title: "Tạo bộ thẻ của bạn",
@@ -557,7 +557,7 @@ LF.views.flashcards = (function () {
         </div>
         <div class="field mt-16">
           <label class="label">Thẻ khởi tạo</label>
-          <div class="flex gap-6 wrap">${picks.slice(0, 4).map(w => `<span class="pill pill-ghost pill-sm">${esc(w.word)}</span>`).join("")}</div>
+          <div class="flex gap-6 wrap">${picks.map(w => `<span class="pill pill-ghost pill-sm">${esc(w.word)}</span>`).join("")}</div>
         </div>`,
       actions: [
         { label: "Huỷ", class: "btn-ghost" },
@@ -568,11 +568,11 @@ LF.views.flashcards = (function () {
             const name = input ? input.value.trim() : "";
             if (name.length < 3) { LF.ui.toast("Tên bộ thẻ cần ít nhất 3 ký tự.", { icon: "info" }); return false; }
             const id = "custom_" + Date.now();
-            const words = shuffle(LF.data.dictionary).slice(0, 4);
+
             LF.data.flashcardDecks.push({
               id, title: name, level: "Của bạn", icon: "star", tone: "sun",
               desc: "Bộ thẻ bạn vừa tạo trong bản demo.",
-              cards: words.map((w, i) => ({
+              cards: picks.map((w, i) => ({
                 id: id + "_" + i, word: w.word, ipa: w.ipa, vi: w.vi,
                 def: w.def, example: w.example, star: true
               }))
@@ -658,11 +658,12 @@ LF.views.flashcards = (function () {
       }
     });
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target && e.target.id === "fcType") { e.preventDefault(); answerType(); }
+      if (e.key === "Enter" && !e.isComposing && e.target && e.target.id === "fcType") { e.preventDefault(); answerType(); }
       if ((e.key === " " || e.key === "Enter") && e.target && e.target.classList && e.target.classList.contains("fc-card")) {
         e.preventDefault();
         state.flipped = !state.flipped;
         paint();
+        rootEl.querySelector(".fc-card")?.focus({ preventScroll: true });
       }
     });
     return {

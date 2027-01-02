@@ -13,7 +13,7 @@ LF.views.conversation = (function () {
       scenario: null, nodeId: null,
       messages: [], score: 0, turns: 0,
       typing: false, showVi: true, draft: "",
-      end: false, timer: null
+      end: false, timer: null, returnTo: ""
     };
   }
 
@@ -27,7 +27,7 @@ LF.views.conversation = (function () {
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>${esc(sub)}</span>
-          <h2>${esc(title)}</h2>
+          <h2 role="heading" aria-level="1">${esc(title)}</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} ${right || "Hội thoại AI"}</span>
@@ -170,7 +170,7 @@ LF.views.conversation = (function () {
         <div class="result-card card">
           ${LF.ui.ring(pct, { size: 128, stroke: 10, label: pct + "%", sub: "điểm phản xạ" })}
           <span class="eyebrow mt-12"><span class="dot"></span>Hoàn thành nhập vai</span>
-          <h2 class="display">${pct >= 80 ? "Bạn phản xạ rất tự nhiên!" : pct >= 60 ? "Cuộc hội thoại diễn ra tốt." : "Đã hoàn thành — thêm một bước tự tin."}</h2>
+          <h2 class="display" tabindex="-1" data-landing>${pct >= 80 ? "Bạn phản xạ rất tự nhiên!" : pct >= 60 ? "Cuộc hội thoại diễn ra tốt." : "Đã hoàn thành — thêm một bước tự tin."}</h2>
           <p class="muted small">Bạn đã hoàn thành ${state.turns} lượt trao đổi trong tình huống “${esc(s.title)}”. Những câu lịch sự và tự nhiên được cộng điểm phản xạ.</p>
           <div class="result-stats">
             <div><b>${state.turns}</b><span>lượt trao đổi</span></div>
@@ -193,16 +193,20 @@ LF.views.conversation = (function () {
   }
 
   function draw(root) {
-    if (state.phase === "pick") root.innerHTML = pickHTML();
-    else if (state.phase === "summary") root.innerHTML = summaryHTML();
-    else {
-      root.innerHTML = chatHTML();
+    const html = state.phase === "pick" ? pickHTML() : state.phase === "summary" ? summaryHTML() : chatHTML();
+    LF.ui.keepFocus(root, () => { root.innerHTML = html; });
+    if (state.phase === "chat") {
       const box=root.querySelector("[data-tutor]");
       import("../../../../js/services/coach.js").then(({coachPanel})=>{
         if(box?.isConnected)coachPanel(box,{task:"chat",
           read:()=>[state.scenario.title,...state.messages.slice(-3).map(x=>x.en),root.querySelector("#chatInput")?.value].filter(Boolean).join("\n"),
           format:r=>r.reply+" · "+r.hint});
       }).catch(()=>{});
+    }
+    // Lượt của bạn: đưa con trỏ về chỗ vừa trả lời để nói tiếp ngay.
+    if (state.returnTo && !state.typing && state.phase === "chat") {
+      (root.querySelector("[data-end]") || root.querySelector(state.returnTo))?.focus({ preventScroll: true });
+      state.returnTo = "";
     }
     scrollBottom(root);
   }
@@ -225,6 +229,7 @@ LF.views.conversation = (function () {
     state.turns = 0;
     state.end = false;
     state.typing = false;
+    state.returnTo = ".chat-choice";
     state.draft = "";
     const node = scenario.nodes[scenario.start];
     state.messages = [{ who: "ai", en: node.ai, vi: node.vi }];
@@ -232,7 +237,7 @@ LF.views.conversation = (function () {
   }
 
   function advance(nextId, root) {
-    if (!nextId) return;
+    if (!nextId) { draw(root); return; }
     state.typing = true;
     draw(root);
     state.timer = setTimeout(() => {
@@ -257,7 +262,7 @@ LF.views.conversation = (function () {
     state.turns += 1;
     if (choice.note) state.messages.push({ who: "coach", text: choice.note });
     LF.ui.sfx(choice.quality === "good" ? "correct" : "tap");
-    draw(root);
+    state.returnTo = ".chat-choice";
     advance(choice.next, root);
   }
 
@@ -294,7 +299,7 @@ LF.views.conversation = (function () {
     state.draft = "";
     input.value = "";
     LF.ui.sfx(quality === "good" ? "correct" : "tap");
-    draw(root);
+    state.returnTo = "#chatInput";
     advance(nextId, root);
   }
 
@@ -323,7 +328,7 @@ LF.views.conversation = (function () {
     });
 
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.id === "chatInput") {
+      if (e.key === "Enter" && !e.isComposing && e.target.id === "chatInput") {
         e.preventDefault();
         handleSend(root);
       }

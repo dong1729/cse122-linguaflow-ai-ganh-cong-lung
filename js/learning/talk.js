@@ -1,6 +1,7 @@
 import { dayKey } from "../domain/week.js";
 import {recordPanel} from "./pronunciation-audio.js";
 import {coachPanel} from "../services/coach.js";
+import {mountTutor} from "./tutor.js";
 import {providerName,sharedBackend} from "../services/shared-backend.js";
 import {
   $,
@@ -27,7 +28,7 @@ function buildScenarios(db) {
       )
       .slice(0, 3);
   const featuredCards = cardsOf(
-    db.vocabSets.find((set) => set.topicId === 101)?.id,
+    db.vocabSets.find((set) => set.topicId === 101 && set.status === "active")?.id,
   );
   const featured = {
     id: "demo-neighbor",
@@ -71,6 +72,8 @@ function buildScenarios(db) {
 export function talk({ api, user, cleanup }) {
   const plans = buildScenarios(api.snapshot());
   let selected = null, release=()=>{};
+  // Giữ bộ lọc và câu đang gõ của từng kịch bản khi người học đổi qua lại.
+  const filter = { query: "", level: "" }, answers = new Map();
   cleanup(()=>release());
 
   function scenarioLogs(scenario) {
@@ -117,8 +120,9 @@ export function talk({ api, user, cleanup }) {
       </div>`;
 
     function renderGrid() {
-      const query = searchable($("#talk-search").value);
-      const level = $("#talk-level").value;
+      filter.query = $("#talk-search").value;
+      const query = searchable(filter.query);
+      const level = filter.level = $("#talk-level").value;
       const rows = plans.filter(
         (plan) =>
           (!level || plan.level === level) &&
@@ -143,6 +147,8 @@ export function talk({ api, user, cleanup }) {
           showSession(plans.find((plan) => plan.id === button.dataset.open));
       });
     }
+    $("#talk-search").value = filter.query;
+    $("#talk-level").value = filter.level;
     $("#talk-search").oninput = renderGrid;
     $("#talk-level").onchange = renderGrid;
     renderGrid();
@@ -193,6 +199,7 @@ export function talk({ api, user, cleanup }) {
           <section class="stack" id="talk-recorder"></section>
           <label>Câu trả lời của bạn<textarea id="talk-answer" maxlength="1200" placeholder="Gõ câu trả lời hoặc dùng lời nhận dạng"></textarea></label>
           <div id="talk-coach"></div>
+          <div id="talk-tutor"></div>
           <section class="talk-samples">
             <div class="row between"><h3>Câu mẫu để luyện</h3><span class="badge gray">${plan.cards.length} câu</span></div>
             ${
@@ -200,7 +207,7 @@ export function talk({ api, user, cleanup }) {
                 ? `<ul>${plan.cards
                     .map(
                       (card, index) => `<li>
-                        <div><strong lang="en">${esc(card.example_en)}</strong><small>${esc(card.example_vi)}</small></div>
+                        <div><strong lang="en">${esc((card.example || card.example_en))}</strong><small>${esc(card.example_vi)}</small></div>
                         <button class="btn sm" type="button" data-say-index="${index}">${icon("volume")} Nghe mẫu</button>
                       </li>`,
                     )
@@ -262,25 +269,30 @@ export function talk({ api, user, cleanup }) {
       </div>
     </div>`;
 
+    if(sharedBackend)mountTutor($("#talk-tutor"),plan);
+
     const answer=$("#talk-answer");
     const reset=coachPanel($("#talk-coach"),{task:"chat",
       read:()=>answer.value.trim()?plan.title+" · "+answer.value.trim():"",
       format:r=>r.reply+" · "+r.hint});
+    answer.value=answers.get(plan.id)||"";
     answer.oninput=reset;
     const dispose=recordPanel($("#talk-recorder"),{member:sharedBackend,
       clear:reset,stopSample:()=>speechSynthesis.cancel(),
       compare:text=>{if(!answer.value||confirm("Thay câu đang viết bằng lời vừa đối chiếu?")){answer.value=text;reset()}}
     });
-    release=()=>{dispose();reset();release=()=>{}};
-    $("[data-back]").forEach((button) => (button.onclick = showLibrary));
+    release=()=>{answers.set(plan.id,answer.value);dispose();reset();release=()=>{}};
+    $$("[data-back]").forEach((button) => (button.onclick = showLibrary));
     $$("[data-say-index]").forEach((button) => {
       button.onclick = () => {
         const card = plan.cards[Number(button.dataset.sayIndex)];
-        if (card) speak(card.example_en);
+        if (card) speak((card.example || card.example_en));
       };
     });
-    $("#talk-mark").onclick = (event) =>
-      busy(event.currentTarget, async () => {
+    $("#talk-mark").onclick = async (event) => {
+      const mark = event.currentTarget;
+      let saved = false;
+      await busy(mark, async () => {
         await api.save("progressLogs", {
           studentId: user.id,
           kind: "speaking",
@@ -292,8 +304,14 @@ export function talk({ api, user, cleanup }) {
         toast(
           "Đã lưu lượt tự luyện nói (ước tính 5 phút). Đây không phải điểm nói.",
         );
-        showSession(plan);
+        // Chỉ đổi nút và số lượt, vẽ lại cả trang sẽ xóa câu trả lời và bản thu đang có.
+        saved = true;
+        if (!mark.isConnected) return; // Đã đổi kịch bản trong lúc lưu.
+        mark.textContent = "Đã luyện hôm nay";
+        $(".talk-meta").textContent = $(".talk-meta").textContent.replace(/\d+ lượt đã lưu/, `${scenarioLogs(plan).length} lượt đã lưu`);
       });
+      mark.disabled = saved;
+    };
   }
 
   cleanup(() => speechSynthesis.cancel());

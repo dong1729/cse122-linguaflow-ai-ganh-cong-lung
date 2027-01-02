@@ -72,3 +72,105 @@
   }
   .top-actions .btn-ghost { position: relative; }
 }
+
+/* Tên bài, đề bài và bài nộp do người dùng nhập có thể chứa đường dẫn hoặc chuỗi rất dài.
+   Cho phép ngắt giữa chuỗi khi không còn chỗ. Bảng giữ nguyên vì đã cuộn ngang được. */
+#app main,
+#modal {
+  overflow-wrap: anywhere;
+}
+:where(#app main, #modal) :where(.badge:not(.gray), .pill, table, .sr-only) {
+  overflow-wrap: normal;
+}
+/* Nhãn xám chứa tên bộ từ và tên chủ đề, dài quá thì xuống dòng. */
+#app main .badge.gray {
+  max-width: 100%;
+  white-space: normal;
+}
+#app .demo-select {
+  max-width: 220px;
+  text-overflow: ellipsis;
+}
+#app .demo-login .btn {
+  white-space: normal;
+}
+:is(#app main, #modal) fieldset {
+  min-width: 0;
+}
+:is(#app main, #modal) legend {
+  max-width: 100%;
+}
+#app .channel-pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .profile-greeting {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bảng quản lý đã cuộn ngang trên điện thoại, nên cột tên và cột nhãn giữ đủ rộng để đọc được.
+   Trước đây mỗi từ xuống một dòng và một hàng cao tới 300px. */
+@media (max-width: 760px) {
+  :is(#class-table, #content-table) td:first-child {
+    min-width: 180px;
+  }
+  :is(#config-table, #vocab-table) td:nth-child(2) {
+    min-width: 200px;
+  }
+  .table-wrap td .row {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Từ tra nhanh dùng đúng phông của đoạn đọc, không lẫn phông nút. */
+body #app button.word-tag {
+  font-family: inherit;
+}
+
+/* Ô tròn và ô vuông giữ đúng cỡ. Trên điện thoại chúng bị kéo cao 44px như ô nhập chữ,
+   đẩy dấu chọn lệch xuống dưới chữ. Cả nhãn đã bấm được nên vùng chạm vẫn đủ lớn. */
+body :is(#app, #modal) input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  min-height: 0;
+}
+body :is(#app, #modal) .option {
+  align-items: center;
+}
+
+/* Nút ở đầu thẻ và trong bảng giữ chữ trên một dòng, tiêu đề bên cạnh tự xuống dòng. */
+@media (max-width: 760px) {
+  :is(.card-head, .table-wrap td, td) > .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+/* Màn Người dùng: ở điện thoại mỗi tài khoản thành một khối, để nút thao tác không nằm ngoài màn hình. */
+@media (max-width: 640px) {
+  #app #users-table :is(table, tbody, td) { display: block; }
+  #app #users-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #app #users-table tr { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px 14px; padding: 16px 0; border-bottom: 1px solid var(--line, #dce5f5); }
+  #app #users-table td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  #app #users-table td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+}
+
+/* Màn Cấu hình: mã và trạng thái một hàng, nhãn một hàng, nơi dùng và thao tác một hàng. */
+@media (max-width: 640px) {
+  #app #config-table :is(table, tbody, td) { display: block; }
+  #app #config-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #app #config-table tr { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "code status" "label label" "refs actions"; align-items: center; gap: 10px 14px; padding: 16px 0; border-bottom: 1px solid var(--line, #dce5f5); }
+  #app #config-table td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  #app #config-table td:nth-child(1) { grid-area: code; }
+  #app #config-table td:nth-child(2) { grid-area: label; }
+  #app #config-table td:nth-child(3) { grid-area: status; }
+  #app #config-table td:nth-child(4) { grid-area: refs; }
+  #app #config-table td:nth-child(5) { grid-area: actions; }
+}
+
+/* Tổng quan: bảng học liệu bốn cột vừa màn hình điện thoại, không phải cuộn ngang. */
+@media (max-width: 480px) {
+  #app .dashboard-grid .table-wrap :is(th, td) { padding-inline: 5px; font-size: 12px; }
+}

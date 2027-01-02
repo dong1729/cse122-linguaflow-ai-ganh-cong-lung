@@ -17,7 +17,8 @@ body:not(.dark) {
   --ink: var(--ds-ink);
   --ink-2: var(--ds-ink-2);
   --muted: var(--ds-muted);
-  --faint: #8a94ab;
+  --faint: #5f6b85; /* chữ phụ cỡ nhỏ, đủ 4,5:1 trên nền trắng và nền nhạt */
+  --on-primary: #ffffff;
   --line: var(--ds-line);
   --line-strong: #cfd8e6;
   --primary: var(--ds-primary);
@@ -46,7 +47,8 @@ body.dark {
   --ink: var(--ds-ink);
   --ink-2: var(--ds-ink-2);
   --muted: var(--ds-muted);
-  --faint: #6f7a99;
+  --faint: #95a1c0;
+  --on-primary: var(--ds-on-primary);
   --line: var(--ds-line);
   --line-strong: rgba(200, 212, 245, 0.24);
   --card-border: 1px solid var(--ds-line);

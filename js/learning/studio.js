@@ -2,7 +2,7 @@ import {postcard} from "./postcard.js";
 import {figure,decorate} from "../components/wardrobe.js";
 import {wallet,readyCoins,transact,readWallet} from "../services/wallet.js";
 import {request} from "../services/shared-backend.js";
-import {esc,dateTime} from "../ui.js";
+import {esc,date,dateTime} from "../ui.js";
 const tabs={earn:"Kiếm xu",shop:"Cửa hàng",closet:"Tủ đồ",history:"Lịch sử"};
 const slots={neck:"Khăn",body:"Áo",pin:"Ghim",scene:"Bối cảnh",frame:"Khung"};
 const button=(act,text,main=false,key="")=>`<button type="button" class="lf-btn${main?" lf-main":""}" data-do="${act}" data-key="${esc(key)}">${text}</button>`;
@@ -34,7 +34,7 @@ function earn(w){
     ${readyCoins(w)?button("all","Nhận hết",true):button("tab","Thử đồ cho Lumi",true,"shop")}
     <p>Hoàn thành hoạt động rồi nhận xu trong ngày. Nhiệm vụ tuần làm mới vào thứ Hai, theo giờ Việt Nam.</p>
     <div class="lf-week">${w.activity.map((v,i)=>`<span class="${v?"done":""}">${i===6?"CN":"T"+(i+2)} ${v?"✓":""}</span>`).join("")}</div>
-    <h3>Huy hiệu hành trình</h3>${w.badges.map(b=>`<div class="lf-mission"><div><b>${b.title}</b><small>${b.hint}</small></div><b>${b.date?"✓ "+b.date:b.percent+"%"}</b></div>`).join("")}
+    <h3>Huy hiệu hành trình</h3>${w.badges.map(b=>`<div class="lf-mission"><div><b>${b.title}</b><small>${b.hint}</small></div><b>${b.date?"✓ "+date(b.date):b.percent+"%"}</b></div>`).join("")}
     ${button("post","Tạo bưu thiếp riêng")}</section>
     <section class="lf-panel"><h2>Nhiệm vụ</h2>${w.missions.map(m=>`<div class="lf-mission"><div><b>${m.title}</b><small>${m.value}/${m.goal} · +${m.coins} xu</small></div>
       ${m.claimed?"✓ Đã nhận":m.value>=m.goal?button("claim","Nhận",true,m.key):`<a class="lf-btn" href="${m.url}">Luyện →</a>`}</div>`).join("")}</section></div>`;

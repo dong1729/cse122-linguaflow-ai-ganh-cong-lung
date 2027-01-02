@@ -147,7 +147,7 @@ LF.data = (function () {
   /* -------------------------------- Articles ------------------------------ */
   const articles = {
     travel: {
-      id: "travel", topic: "travel", level: "B1", minutes: 4, words: 168,
+      id: "travel", topic: "travel", level: "B1", minutes: 4, words: 137,
       title: "Slow travel: see less, feel more",
       subtitle: "Vì sao đi chậm lại lại giúp bạn học ngôn ngữ nhanh hơn?",
       cover: "../assets/member-experience/img/scene-travel.jpg",
@@ -170,7 +170,7 @@ LF.data = (function () {
       ]
     },
     tech: {
-      id: "tech", topic: "tech", level: "B1", minutes: 4, words: 156,
+      id: "tech", topic: "tech", level: "B1", minutes: 4, words: 112,
       title: "The quiet skills behind good technology",
       subtitle: "Sản phẩm tốt không đến từ một ý tưởng lớn, mà từ những quan sát nhỏ.",
       cover: null, icon: "cpu", tone: "violet",
@@ -192,7 +192,7 @@ LF.data = (function () {
       ]
     },
     food: {
-      id: "food", topic: "food", level: "B1", minutes: 4, words: 160,
+      id: "food", topic: "food", level: "B1", minutes: 4, words: 125,
       title: "A table is a classroom",
       subtitle: "Một quán ăn vỉa hè có thể là lớp học ngôn ngữ tốt nhất.",
       cover: "../assets/member-experience/img/scene-cafe.jpg",
@@ -200,7 +200,7 @@ LF.data = (function () {
       paragraphs: [
         `Street food is often the cheapest way to taste a city. It is also one of the fastest ways to learn its language. At a busy <button type="button" class="vocab" data-v="stall">stall</button> in Hoi An, the menu is not on the wall; it is in the conversations around you.`,
         `I ordered by pointing at first. Then I learned five words: spicy, fresh, no sugar, extra herbs and “the same as hers”. Those five words opened dozens of conversations. <button type="button" class="vocab" data-v="vendor">Vendors</button> corrected me, laughed at my mistakes and <button type="button" class="vocab" data-v="insist">insisted</button> I try one more dish.`,
-        `Language learning works best when it is attached to something you love. If you love food, read recipes, watch cooking videos and describe <button type="button" class="vocab" data-v="flavour">flavours</button>. A table can be a classroom — and every meal can be a lesson.`
+        `Language learning works best when it is <button type="button" class="vocab" data-v="attach">attached</button> to something you love. If you love food, read recipes, watch cooking videos and describe <button type="button" class="vocab" data-v="flavour">flavours</button>. A table can be a classroom — and every meal can be a lesson.`
       ],
       vocab: {
         stall: { word: "stall", ipa: "/stɔːl/", vi: "quầy hàng", def: "a small open shop or table", example: "We ate at a noodle stall." },
@@ -300,7 +300,7 @@ LF.data = (function () {
       keywords: ["check-in", "transfer", "arrive", "confirm", "late"],
       connectors: ["so", "however", "also", "because"],
       rubric: defaultWritingRubric,
-      sample: "Dear Sunrise Hotel,\n\nI have a reservation for two nights from 12 December. My flight arrives at 11 p.m., so I would like to check in late. Could you confirm that late check-in is available? I would also like to ask about an airport transfer and its price.\n\nThank you for your help.\n\nKind regards,\nMinh Anh"
+      sample: "Dear Sunrise Hotel,\n\nI have a reservation for two nights from 12 December. My flight arrives at 11 p.m., so I would like to check in late. Could you confirm that late check-in is available? I would also like to ask about an airport transfer and its price. I will be travelling alone with one suitcase.\n\nThank you for your help.\n\nKind regards,\nMinh Anh"
     },
     career: {
       id: "career", title: "Tin nhắn đổi lịch họp", level: "B1 – B2", genre: "email", targetMin: 60, targetMax: 90, xp: 25,
@@ -309,7 +309,7 @@ LF.data = (function () {
       keywords: ["meeting", "Monday", "prepare", "update", "blockers"],
       connectors: ["therefore", "because", "in addition", "if"],
       rubric: defaultWritingRubric,
-      sample: "Hi team,\n\nA quick update: Friday's planning meeting has moved to Monday at 10 a.m. in the same room. Please prepare one short update on your current work — what you finished, what is next, and any blockers. If Monday does not work for you, let me know by Thursday. I will share the agenda on Friday.\n\nThanks,\nMinh"
+      sample: "Hi team,\n\nA quick update: Friday's planning meeting has moved to Monday at 10 a.m. in the same room. Please prepare one short update on your current work — what you finished, what is next, and any blockers. The new time should suit everyone because the client call ends at nine. If Monday does not work for you, let me know by Thursday. I will share the agenda on Friday.\n\nThanks,\nMinh"
     },
     daily: {
       id: "daily", title: "Đánh giá quán cà phê", level: "B1", genre: "paragraph", targetMin: 60, targetMax: 90, xp: 25,
@@ -327,7 +327,7 @@ LF.data = (function () {
       keywords: ["feedback", "independent", "verify", "limitation", "improve"],
       connectors: ["however", "for example", "therefore", "although"],
       rubric: defaultWritingRubric,
-      sample: "Used carefully, digital feedback tools can help university students improve their writing speed and notice common mistakes. For example, instant draft checks highlight missing keywords and repetitive phrasing before submission. However, automated suggestions have clear limitations because they cannot judge deep reasoning or real-world context. Therefore, learners should always verify every correction against reliable dictionaries and class rubrics. Ultimately, independent review remains essential for lasting language progress."
+      sample: "Used carefully, digital feedback tools can help university students improve their writing speed and notice common mistakes. For example, instant draft checks highlight missing keywords and repetitive phrasing before submission. However, automated suggestions have clear limitations because they cannot judge deep reasoning or real-world context. Therefore, learners should always verify every correction against reliable dictionaries and class rubrics. Although these tools save a great deal of time, they should support careful thinking rather than replace it. Ultimately, independent review remains essential for lasting language progress."
     },
     exam: {
       id: "exam", title: "Đề xuất cải thiện không gian tự học tại trường", level: "B2 – C1", genre: "paragraph", targetMin: 90, targetMax: 140, xp: 35,
@@ -336,7 +336,7 @@ LF.data = (function () {
       keywords: ["evidence", "collaborate", "quiet", "schedule", "resource"],
       connectors: ["firstly", "moreover", "for instance", "as a result"],
       rubric: defaultWritingRubric,
-      sample: "Recent student feedback suggests that our library study area could better support independent English practice. Firstly, dividing the space into quiet reading zones and small discussion booths would allow learners to collaborate without disturbing others. Moreover, providing a weekly speaking schedule and curated listening resources would give students clearer direction. For instance, short peer-review sessions twice a week could build confidence before class presentations. As a result, more students would use the library consistently throughout the semester."
+      sample: "Recent student feedback suggests that our library study area could better support independent English practice. Firstly, dividing the space into quiet reading zones and small discussion booths would allow learners to collaborate without disturbing others. Moreover, providing a weekly speaking schedule and curated listening resources would give students clearer direction. For instance, short peer-review sessions twice a week could build confidence before class presentations. Evidence from a short monthly survey would then show which activities deserve more time. As a result, more students would use the library consistently throughout the semester."
     }
   };
 
@@ -393,8 +393,8 @@ LF.data = (function () {
           ]
         },
         n5: {
-          ai: "Thanks, Minh! Your order will be ready in about three minutes.",
-          vi: "Cảm ơn Minh! Đơn của bạn sẽ sẵn sàng trong khoảng ba phút.",
+          ai: "Thanks! Your order will be ready in about three minutes.",
+          vi: "Cảm ơn! Đơn của bạn sẽ sẵn sàng trong khoảng ba phút.",
           choices: [
             { text: "Great, thank you! Do you have Wi-Fi here?", vi: "Tuyệt, cảm ơn! Ở đây có Wi-Fi không?", next: "n6", quality: "good" },
             { text: "Thanks! Have a nice day.", vi: "Cảm ơn! Chúc bạn một ngày tốt lành.", next: "end", quality: "good" }
@@ -452,7 +452,15 @@ LF.data = (function () {
           vi: "Cảm ơn. Hôm nay bạn có ký gửi hành lý không?",
           choices: [
             { text: "Yes, just this one suitcase.", vi: "Có, chỉ một chiếc vali này.", next: "n3", quality: "good" },
-            { text: "No, only carry-on.", vi: "Không, chỉ hành lý xách tay.", next: "n3", quality: "good" }
+            { text: "No, only carry-on.", vi: "Không, chỉ hành lý xách tay.", next: "n3c", quality: "good" }
+          ]
+        },
+        n3c: {
+          ai: "No problem. Would you prefer a window or an aisle seat?",
+          vi: "Không vấn đề gì. Bạn muốn ghế cạnh cửa sổ hay ghế sát lối đi?",
+          choices: [
+            { text: "An aisle seat, please.", vi: "Cho tôi ghế sát lối đi.", next: "n4", quality: "good" },
+            { text: "A window seat, please. I love the view.", vi: "Ghế cạnh cửa sổ nhé. Tôi thích ngắm cảnh.", next: "n4", quality: "good" }
           ]
         },
         n3: {
@@ -719,7 +727,7 @@ LF.data = (function () {
         id: "u5", kicker: "Unit 5", title: "Thử thách cấp độ", sub: `Kiểm tra tổng hợp ${level}`,
         icon: "trophy", tone: "warm",
         lessons: [
-          { id: "l13", type: "checkpoint", title: "Bài kiểm tra cấp độ", meta: "15 phút · mở khoá huy hiệu", xp: 50 }
+          { id: "l13", type: "checkpoint", title: "Bài kiểm tra cấp độ", meta: "3 câu hỏi · khoảng 3 phút", xp: 50 }
         ]
       }
     ];
@@ -729,29 +737,29 @@ LF.data = (function () {
   /* ------------------------------ Notifications --------------------------- */
   const notifications = [
     {
-      id: "n1", icon: "flame", tone: "warm", title: "Chuỗi 12 ngày đang chờ",
-      body: "Học 20 XP hôm nay là đủ giữ chuỗi. Lumi đã xếp sẵn buổi học ngắn.",
-      time: "8 phút trước", route: "dashboard"
+      id: "n1", icon: "flame", tone: "warm", title: "Giữ chuỗi học hôm nay",
+      body: "Hoàn thành một hoạt động ngắn là đủ giữ chuỗi ngày học.",
+      time: "Gợi ý", route: "dashboard"
     },
     {
-      id: "n2", icon: "layers", tone: "violet", title: "9 thẻ từ đến hạn ôn",
-      body: "Hộp 1 đang có thẻ sắp quên. Ôn 5 phút để đưa chúng lên hộp ngọc.",
-      time: "1 giờ trước", route: "flashcards"
+      id: "n2", icon: "layers", tone: "violet", title: "Ôn thẻ từ đến hạn",
+      body: "Mở Thẻ từ vựng để xem số thẻ cần ôn hôm nay.",
+      time: "Gợi ý", route: "flashcards"
     },
     {
-      id: "n3", icon: "calendar", tone: "primary", title: "Lịch học được dời",
-      body: "Buổi tối nay dời sang 21:00 vì bạn đang bận. Không mất tiến độ.",
-      time: "3 giờ trước", route: "planner"
+      id: "n3", icon: "calendar", tone: "primary", title: "Xếp lại lịch học",
+      body: "Bận hôm nay? Dời buổi học trong Lịch học, tiến độ vẫn giữ nguyên.",
+      time: "Gợi ý", route: "planner"
     },
     {
-      id: "n4", icon: "graduation", tone: "sun", title: "Mini test IELTS mới",
-      body: "Đề Reading 6 câu, 15 phút, có chấm điểm và giải thích từng câu.",
-      time: "Hôm qua", route: "exams"
+      id: "n4", icon: "graduation", tone: "sun", title: "Luyện đề rút gọn",
+      body: "Đề có đồng hồ, chấm điểm và giải thích từng câu.",
+      time: "Gợi ý", route: "exams"
     },
     {
-      id: "n5", icon: "users", tone: "primary", title: "Phòng tập trung có 3 bạn",
-      body: "Phòng “Cùng nhau 25 phút” đang mở. Vào học chung cho đỡ lười.",
-      time: "Hôm qua", route: "focus"
+      id: "n5", icon: "users", tone: "primary", title: "Phòng tự học",
+      body: "Đặt đồng hồ 25 phút để tập trung vào một bài.",
+      time: "Gợi ý", route: "focus"
     }
   ];
 
@@ -972,7 +980,7 @@ LF.data = (function () {
         { en: "I saw a dog. The dog was friendly.", vi: "Tôi thấy một con chó. Con chó đó thân thiện." },
         { en: "She is an engineer.", vi: "Cô ấy là kỹ sư." }
       ],
-      quiz: { prompt: "He is ___ honest person.", options: ["a", "an", "the", "—"], answer: 1, explain: "“honest” bắt đầu bằng nguyên âm → an." }
+      quiz: { prompt: "He is ___ honest person.", options: ["a", "an", "the", "—"], answer: 1, explain: "“honest” có h câm, bắt đầu bằng âm nguyên âm /ɒ/ → an." }
     },
     {
       id: "compare", title: "So sánh hơn và so sánh nhất", level: "A2 – B1", tone: "violet", icon: "chart",
@@ -1036,7 +1044,9 @@ LF.data = (function () {
     return (progress && progress.cards && progress.cards[id]) || null;
   }
 
+  // Lịch ôn chung (LF.reviews) là nguồn chính, giống màn Thẻ từ. Chỉ đếm bộ luyện thêm khi lịch chung chưa nạp.
   function dueCount(progress) {
+    if (LF.reviews) return LF.reviews.due.length;
     const today = LF.util.todayKey();
     return allCards().filter(c => {
       const st = cardState(progress, c.id);

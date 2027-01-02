@@ -137,7 +137,7 @@ export const api = {
       const next = latest(),
         now = new Date().toISOString();
       const put = (entity, data) => {
-        data = withDerivedFields(entity, clone(data));
+        data = withDerivedFields(entity, clone(data), next[entity]?.find((r) => r.id === Number(data.id)));
         if (entity === "cardReviews") {
           if (data.ease !== undefined) data.easeFactor = data.ease;
           if (data.nextReviewAt !== undefined)

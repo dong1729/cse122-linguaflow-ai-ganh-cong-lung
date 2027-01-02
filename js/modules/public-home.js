@@ -1,5 +1,6 @@
 import {showcase,showcaseTabs,pathway,placementBlock,voiceBlock,exploreMore,footer,bindDiscovery} from "./home-discover.js";
 import { publicTrial } from "../services/shared-backend.js";
+import { remember } from "../services/device-memory.js";
 import { speakLines, stop } from "../services/speech.js";
 import { esc, href, icon, toast } from "../ui.js";
 import { topicCover, skillArt } from "../components/learning-art.js";
@@ -179,7 +180,7 @@ function setupHero(host) {
   };
   motion.onclick = () => {
     paused = !paused;
-    localStorage.setItem("lf-welcome-motion", paused ? "off" : "on");
+    remember("lf-welcome-motion", paused ? "off" : "on");
     sync();
   };
   dots.forEach((b, i) => (b.onclick = () => select(i)));

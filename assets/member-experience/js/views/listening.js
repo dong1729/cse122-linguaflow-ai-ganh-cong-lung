@@ -10,13 +10,15 @@ LF.views.listening = (function () {
     state = { idx: 0, selected: null, checked: false, input: "", correct: 0, results: [], heard: [], rate: 1, read: false, phase: "lesson", score: 0, hint: false };
   }
 
+  const wordCount = () => state.input.trim().split(/\s+/).filter(Boolean).length;
+
   function headerHTML() {
     return `
       <div class="practice-top">
         <button class="btn-icon" data-exit aria-label="Quay lại lộ trình">${LF.icon("arrow-left")}</button>
         <div class="practice-title">
           <span class="eyebrow"><span class="dot"></span>Luyện nghe · ${lesson.level}</span>
-          <h2>${esc(lesson.title)}</h2>
+          <h2 role="heading" aria-level="1">${esc(lesson.title)}</h2>
         </div>
         <div class="practice-top-right">
           <span class="pill pill-primary">${LF.icon("bolt")} +${lesson.xp} XP</span>
@@ -69,7 +71,7 @@ LF.views.listening = (function () {
         <textarea class="textarea" id="dictInput" placeholder="Gõ lại câu bạn nghe được…" aria-label="Câu bạn nghe được" ${state.checked ? "disabled" : ""}>${esc(state.input)}</textarea>
         <div class="dictation-meta">
           <span>${state.checked ? "Đã kiểm tra" : "Không cần gõ dấu câu hoàn hảo"}</span>
-          <span>${state.input ? state.input.trim().split(/\s+/).filter(Boolean).length : 0} từ</span>
+          <span data-word-count>${wordCount()} từ</span>
         </div>
       </div>`;
 
@@ -89,7 +91,7 @@ LF.views.listening = (function () {
               <span class="pill pill-primary pill-sm">${esc(step.chip)}</span>
               <span class="tiny muted">${state.idx + 1} / ${total}</span>
             </div>
-            <p class="practice-instruction">${esc(step.instruction)}</p>
+            <p class="practice-instruction" ${state.checked ? "" : 'tabindex="-1" data-landing'}>${esc(step.instruction)}</p>
             ${audioHTML(step)}
             ${isMcq
               ? `<p class="pl-prompt">${esc(step.question)}</p>`
@@ -99,7 +101,7 @@ LF.views.listening = (function () {
             <div class="practice-foot">
               <button class="btn btn-ghost btn-sm" data-hint>${LF.icon("lightbulb")} Gợi ý</button>
               ${state.checked
-                ? `<button class="btn btn-primary" data-next>${state.idx + 1 >= total ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>`
+                ? `<button class="btn btn-primary" data-next data-landing>${state.idx + 1 >= total ? "Xem kết quả" : "Câu tiếp theo"} ${LF.icon("arrow-right")}</button>`
                 : `<button class="btn btn-primary" data-check data-label="Kiểm tra">${LF.icon("check")} Kiểm tra</button>`}
             </div>
             ${state.hint ? `<p class="hint-box">${LF.icon("info")} ${esc(step.hint)}</p>` : ""}
@@ -172,7 +174,7 @@ LF.views.listening = (function () {
         <div class="result-card card">
           ${LF.ui.ring(pct, { size: 128, stroke: 10, label: `${state.correct}/${total}`, sub: "câu đúng" })}
           <span class="eyebrow mt-12"><span class="dot"></span>${state.saved?"Hoàn thành bài nghe":"Luyện với bản chữ"}</span>
-          <h2 class="display">${pct === 100 ? "Tuyệt vời — bạn nghe rất tốt!" : pct >= 66 ? "Bạn đã bắt được ý chính." : "Cần thêm một lượt luyện nữa."}</h2>
+          <h2 class="display" tabindex="-1" data-landing>${pct === 100 ? "Tuyệt vời — bạn nghe rất tốt!" : pct >= 66 ? "Bạn đã bắt được ý chính." : "Cần thêm một lượt luyện nữa."}</h2>
           <p class="muted small">${state.saved?"Đã ghi lượt nghe trên máy.":"Bạn cần nghe hết từng đoạn để ghi lượt nghe. Bạn vẫn có thể ôn các câu bên dưới."}</p>
           <div class="result-stats">
             <div><b>${state.correct}/${total}</b><span>câu đúng</span></div>
@@ -197,7 +199,7 @@ LF.views.listening = (function () {
   }
 
   function draw(root) {
-    root.innerHTML = state.phase === "result" ? resultHTML() : stepHTML();
+    LF.ui.keepFocus(root, () => { root.innerHTML = state.phase === "result" ? resultHTML() : stepHTML(); });
   }
 
   function finish(root) {
@@ -227,7 +229,9 @@ LF.views.listening = (function () {
       root.querySelector(".audio-player")?.classList.remove("playing");
     });
     root.addEventListener("input", (e) => {
-      if (e.target && e.target.id === "dictInput") state.input = e.target.value;
+      if (e.target?.id !== "dictInput") return;
+      state.input = e.target.value;
+      root.querySelector("[data-word-count]").textContent = wordCount() + " từ";
     });
 
     root.addEventListener("click", (e) => {
